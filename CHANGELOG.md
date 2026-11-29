@@ -11,6 +11,10 @@ create.
 
 ## [Unreleased]
 
+### Changed
+
+- `npm run check:tokens` and the guard engine the modules share (`scripts/lib/theme-token-guard.cjs`) now check the condensed face, `normal`/`bold` weights, and a weight whose family comes from an enclosing rule (or, in the theme's Sass, from the BEM block or element it extends). The engine also reads an `@media` nested inside a selector for the focus-outline and scope rules, and no longer reads commented-out fallback tables. **Run `npm run sync:tokens` and rebuild IwacSearch and IwacVisualizations before releasing**: the stricter rules may fail their builds.
+
 ### Fixed
 
 - Buttons inside IwacSearch and IwacVisualizations show their own hover again (blue text or the light blue wash) instead of all turning grey: the theme's default button hover no longer outweighs a module component's styles. The same applied to the theme's own controls, whose designed hovers now show too: the theme toggle and language switcher (blue wash), the citation copy button and back-to-top (blue outline and text), the citation style tabs, and images that open full screen (no grey fill behind the picture).
@@ -23,6 +27,7 @@ create.
 - Printing a section page while the site is in dark mode no longer puts the page title on a dark blue band.
 - Printed pages spell out the address of Wikidata and DOI links and of an embed's "open" link; it was cut down to the size of the little arrow icon.
 - Printed pages leave out the Linked resources filter chips, the "Cite" shortcut, the full-screen image hint and viewer, the previous/next page links and the web-archive player.
+- The dots between dateline segments on a record page and the slash in a carousel's "3 / 12" counter use a weight the theme actually loads, instead of one the browser had to fake or swap.
 
 ## [2.38.2] - 2026-11-24
 

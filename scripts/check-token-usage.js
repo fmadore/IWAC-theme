@@ -428,6 +428,14 @@ const INTERACTIVE_RE = /(?:^|[\s>+~,(])(?:a|button|input|select|textarea|summary
 function parseBlocks(src) {
     const blocks = [];
     const stack = [];
+    // The open blocks themselves: a declaration belongs to the innermost one.
+    // (Looking the owner up by selector chain merged two same-chain blocks in
+    // one file into the first.)
+    const open = [];
+    const declare = (text) => {
+        const m = /^([\w-]+)\s*:\s*([\s\S]+)$/.exec(text.trim());
+        if (m && open.length) open[open.length - 1].decls.push({ prop: m[1], value: m[2].trim(), line, start });
+    };
     let frame = '';
     let line = 1;
     // The line a statement STARTS on (`line` is where its `;` lands): a
@@ -449,21 +457,19 @@ function parseBlocks(src) {
             continue;
         }
         if (ch === '{') {
-            const block = { chain: [...stack, frame.trim()], decls: [] };
+            const block = { chain: [...stack, frame.trim()], decls: [], parent: open[open.length - 1] || null };
             blocks.push(block);
             stack.push(frame.trim());
+            open.push(block);
             frame = '';
         } else if (ch === '}') {
+            // A last declaration may close its block without a `;`.
+            declare(frame);
             stack.pop();
+            open.pop();
             frame = '';
         } else if (ch === ';') {
-            const decl = frame.trim();
-            const m = /^([\w-]+)\s*:\s*([\s\S]+)$/.exec(decl);
-            if (m) {
-                const owner = blocks.find((b) => b.chain.length === stack.length
-                    && b.chain.every((s, k) => s === stack[k]));
-                if (owner) owner.decls.push({ prop: m[1], value: m[2].trim(), line, start });
-            }
+            declare(frame);
             frame = '';
         } else {
             frame += ch;
@@ -862,9 +868,14 @@ if (tokens) {
 /*  module                                                             */
 /*  guards apply the same rule downstream.                             */
 /*                                                                    */
-/*  Scope: a block that sets BOTH the family (as the Sass variable or  */
-/*  the custom property) and a numeric weight. A weight inherited from */
-/*  another block is out of its sight.                                 */
+/*  Scope: a block that sets a weight (100–900, `normal`, `bold`) and  */
+/*  a family — its own, or inherited: from an enclosing Sass block, or */
+/*  for a top-level BEM selector `.b__e-x` / `.b__e--m`, from the rule */
+/*  for the element or block it extends in the same file (`.b__e`,     */
+/*  `.b`), since that is where it sits in the markup. Both live misses */
+/*  this rule had were that shape (`.carousel__counter-sep` inside     */
+/*  Besley's `.carousel__counter`, `.item-dateline__sep` inside the    */
+/*  condensed dateline).                                               */
 /* ------------------------------------------------------------------ */
 
 const weightFailures = [];
@@ -873,7 +884,29 @@ if (tokens && tokens.fonts) {
         [/--font-headings|\$font__headings\b/, '--font-headings'],
         [/--font-serif-text|\$font__serif-text\b/, '--font-serif-text'],
         [/--font-body|\$font__body\b/, '--font-body'],
+        [/--font-condensed|\$font__condensed\b/, '--font-condensed'],
     ];
+    const WEIGHT_KEYWORDS = { normal: 400, bold: 700 };
+    const numericWeight = (value) => {
+        const v = value.trim().toLowerCase().replace(/\s*!important$/, '');
+        return /^\d{3}$/.test(v) ? parseInt(v, 10) : (WEIGHT_KEYWORDS[v] ?? null);
+    };
+    // `.carousel__counter-sep` → [".carousel__counter", ".carousel"]: the BEM
+    // element (or block) a single-class selector extends, nearest first.
+    const bemAncestors = (selector) => {
+        const m = /^\.([a-z][\w-]*?)__([\w-]+)$/i.exec(selector.trim());
+        if (!m) return [];
+        const out = [];
+        let element = m[2];
+        for (;;) {
+            const cut = Math.max(element.lastIndexOf('--'), element.lastIndexOf('-'));
+            if (cut <= 0) break;
+            element = element.slice(0, cut).replace(/-$/, '');
+            out.push(`.${m[1]}__${element}`);
+        }
+        out.push(`.${m[1]}`);
+        return out;
+    };
     const loaded = (token, weight, style) => (tokens.fonts[token][style] || [])
         .some(([lo, hi]) => weight >= lo && weight <= hi);
     const describe = (token) => ['normal', 'italic']
@@ -881,21 +914,40 @@ if (tokens && tokens.fonts) {
         .join(', ');
     for (const file of walk(SASS_DIR, ['.scss'])) {
         const rel = path.relative(ROOT, file);
-        for (const block of parseBlocks(blankComments(fs.readFileSync(file, 'utf8')))) {
-            const family = block.decls.find((d) => d.prop === 'font-family');
+        const blocks = parseBlocks(blankComments(fs.readFileSync(file, 'utf8')));
+        const topLevel = new Map();
+        for (const b of blocks) if (!b.parent) topLevel.set(b.chain[0], [...(topLevel.get(b.chain[0]) || []), b]);
+        // Where `prop` comes from for this block: itself, its Sass parents,
+        // then (top-level BEM selectors only) the rules it extends.
+        const sources = (block) => {
+            const out = [];
+            for (let b = block; b; b = b.parent) out.push(b);
+            if (!block.parent) for (const sel of bemAncestors(block.chain[0])) out.push(...(topLevel.get(sel) || []));
+            return out;
+        };
+        const find = (block, prop) => {
+            for (const b of sources(block)) {
+                const d = b.decls.find((x) => x.prop === prop);
+                if (d) return d;
+            }
+            return null;
+        };
+        for (const block of blocks) {
+            const family = find(block, 'font-family');
             if (!family) continue;
             const hit = FAMILY_OF.find(([re]) => re.test(family.value));
             const token = hit && hit[1];
             if (!token || !tokens.fonts[token]) continue;
-            const italic = block.decls.some((d) => d.prop === 'font-style' && /\bitalic\b/.test(d.value));
+            const styleDecl = find(block, 'font-style');
+            const italic = Boolean(styleDecl && /\bitalic\b/.test(styleDecl.value));
             const style = italic ? 'italic' : 'normal';
-            const weightDecl = block.decls.find((d) => d.prop === 'font-weight' && /^\d{3}\b/.test(d.value));
-            if (weightDecl && !loaded(token, parseInt(weightDecl.value, 10), style)) {
+            const weightDecl = block.decls.find((d) => d.prop === 'font-weight' && numericWeight(d.value) !== null);
+            if (weightDecl && !loaded(token, numericWeight(weightDecl.value), style)) {
                 weightFailures.push(
                     `${rel}:${weightDecl.line}  font-weight: ${weightDecl.value} on ${token} (${tokens.fonts[token].family})`
                     + ` — not a loaded ${style} weight (${describe(token)}); the browser substitutes the nearest one`,
                 );
-            } else if (italic && !(tokens.fonts[token].italic || []).length) {
+            } else if (italic && block.decls.includes(styleDecl) && !(tokens.fonts[token].italic || []).length) {
                 weightFailures.push(
                     `${rel}  font-style: italic on ${token} (${tokens.fonts[token].family}) — no italic is loaded, so it is synthesised`,
                 );
