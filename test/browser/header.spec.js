@@ -5,7 +5,7 @@
 // jsdom (test/navigation.test.js, test/interactions.test.js) cannot see.
 
 const { test, expect } = require('@playwright/test');
-const { openFixture, hasNoHorizontalScroll } = require('./fixtures');
+const { openFixture, serveFixture, hasNoHorizontalScroll } = require('./fixtures');
 
 const NARROW = [320, 390, 768];
 const WIDE = [1024, 1440];
@@ -165,13 +165,13 @@ test('the pre-paint script applies the system theme when storage is blocked', as
         Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });
     });
     await page.emulateMedia({ colorScheme: 'dark' });
-    await openFixture(page, 'item.en', {
-        html: (html) => {
-            const tag = /<script[^>]*theme-toggle\.min\.js[^>]*><\/script>/;
-            if (!tag.test(html)) throw new Error('theme-toggle script tag not found in the fixture');
-            return html.replace(tag, '');
-        },
-    });
+    const { url } = await serveFixture(page, 'item.en');
+    // Withhold the script at the network rather than editing the page: a
+    // route added later takes precedence over the fixture's catch-all.
+    let withheld = 0;
+    await page.route('**/theme-toggle.min.js', (route) => { withheld++; return route.abort(); });
+    await page.goto(url, { waitUntil: 'load' });
+    expect(withheld, 'the page must request theme-toggle.min.js for this test to mean anything').toBe(1);
     const body = page.locator('body');
     await expect(body).toHaveAttribute('data-theme', 'dark');
     await expect(body).toHaveAttribute('data-theme-mode', 'system');
