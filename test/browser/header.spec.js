@@ -171,7 +171,8 @@ test('the pre-paint script applies the system theme when storage is blocked', as
     let withheld = 0;
     await page.route('**/theme-toggle.min.js', (route) => { withheld++; return route.abort(); });
     await page.goto(url, { waitUntil: 'load' });
-    expect(withheld, 'the page must request theme-toggle.min.js for this test to mean anything').toBe(1);
+    // At least once: Firefox and WebKit ask twice (preload scanner, then parser).
+    expect(withheld, 'the page must request theme-toggle.min.js for this test to mean anything').toBeGreaterThan(0);
     const body = page.locator('body');
     await expect(body).toHaveAttribute('data-theme', 'dark');
     await expect(body).toHaveAttribute('data-theme-mode', 'system');

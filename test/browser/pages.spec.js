@@ -728,7 +728,10 @@ test('print: an external identifier link spells out its address, not clipped to 
         const style = getComputedStyle(link, '::after');
         return { content: style.content, mask: style.maskImage || style.webkitMaskImage, width: style.width, display: style.display };
     });
-    expect(after.content).toContain('(http');
+    // Engines serialise `" (" attr(href) ")"` differently — one string in
+    // Chromium, three in Firefox and WebKit — but each resolves the address.
+    expect(after.content).toContain('https://www.wikidata.org/wiki/Q131234567');
+    expect(after.content).toContain('(');
     expect(after.mask).toBe('none');
     expect(after.display).toBe('inline');
 });
@@ -749,10 +752,24 @@ test('an annotation panel opening upward does not cover its own trigger', async 
     const trigger = page.locator('.annotation-trigger').first();
     // Put the trigger low in the viewport, so the panel has room above it.
     await trigger.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 700));
-    await trigger.click();
+    // Open it without Playwright's actionability scrolling: on the old script
+    // the panel covered the trigger on hover, and the retrying click scrolled
+    // the page until it opened downward instead — passing for the wrong reason.
+    await trigger.evaluate((el) => el.click());
     const panel = page.locator('.annotation-btn.is-active .annotation-tooltip__wrapper');
     await expect(panel).toBeVisible();
     await page.waitForTimeout(300);
-    const [t, p] = [await trigger.boundingBox(), await panel.boundingBox()];
-    expect(p.y + p.height, 'panel bottom sits above the trigger').toBeLessThanOrEqual(t.y);
+    const result = await trigger.evaluate((el) => {
+        const t = el.getBoundingClientRect();
+        const p = el.closest('.annotation-btn').querySelector('.annotation-tooltip__wrapper').getBoundingClientRect();
+        const hit = document.elementFromPoint(t.x + t.width / 2, t.y + t.height / 2);
+        // "Covers" is 2-D: WebKit draws the panel inside a balanced multi-column
+        // description in another column, beside the trigger.
+        const overlaps = Math.min(t.right, p.right) > Math.max(t.left, p.left)
+            && Math.min(t.bottom, p.bottom) > Math.max(t.top, p.top);
+        return { reachable: el.contains(hit), overlaps, above: p.top < t.top };
+    });
+    expect(result.above, 'the trigger sits low enough for the panel to open upward').toBe(true);
+    expect(result.reachable, 'the trigger is still the element under its own centre').toBe(true);
+    expect(result.overlaps).toBe(false);
 });
