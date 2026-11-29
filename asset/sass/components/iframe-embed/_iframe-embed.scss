@@ -132,7 +132,7 @@
 
         // Show URL in print
         &::after {
-            content: " (" attr(href) ")";
+            @include print-url-after;
             font-family: inherit;
             font-size: 0.75em;
         }

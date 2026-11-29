@@ -234,7 +234,9 @@ function records(string $locale): array
             new Value('Burkinabè state committee organising the pilgrimage to Mecca, installed in December 2025 by the Ministry of Territorial Administration for the 2026 and 2027 seasons. It replaces the national pilgrimage follow-up committee as the State takes back the organisation of the hajj, and is chaired by Amadou Sidibé.', 'en', null, null, $drafted(110402)),
         ])
         ->with('dcterms:isPartOf', [Value::link($r('items', 15834, 'Organisation islamique', 'Concept'))])
-        ->with('dcterms:spatial', [Value::link($r('items', 1287, 'Burkina Faso', 'Place'))]);
+        ->with('dcterms:spatial', [Value::link($r('items', 1287, 'Burkina Faso', 'Place'))])
+        // A Wikidata entity, which resource-values prints as an .ext-id link.
+        ->with('dcterms:identifier', [Value::fromUri('https://www.wikidata.org/wiki/Q131234567')]);
 
     return ['item' => $tabaski, 'itemSet' => $carrefour, 'articles' => $articles, 'browse' => $browse, 'authority' => $authority];
 }

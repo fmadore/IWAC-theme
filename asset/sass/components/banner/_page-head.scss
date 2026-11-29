@@ -240,6 +240,15 @@ body.has-page-head .blocks-inner > .block-pageTitle:first-child {
         }
     }
 
+    // press-plate-dark paints the navy ground at (0,2,1), which the bare
+    // `.page-head` reset above cannot beat — a dark-mode reader printed the
+    // section title as near-black on a navy band. The ground is a Sass
+    // constant, so re-applying the light tokens for print never reaches it.
+    body[data-theme] .page-head,
+    body:not([data-theme="light"]) .page-head {
+        background-color: transparent;
+    }
+
     .page-head > .page-head__title {
         color: var(--ink-strong);
         border-block-start: 2px solid var(--ink-strong);

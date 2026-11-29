@@ -584,10 +584,16 @@ test('forced colours: the plate drops its layers and the title and crumbs keep s
     expect(plate.title).not.toBe(plate.canvas);
 });
 
-test('print: the plate prints as ink, with no blue band', async ({ page }) => {
+// Light, the OS dark preference, and the manual toggle: the dark plate ground
+// is painted at (0,2,1) in the last two, which a bare print reset lost to.
+const PLATE_PRINT_CASES = [['light', 'light', null], ['dark preference', 'dark', null], ['dark toggle', 'light', 'dark']];
+for (const [label, colorScheme, manual] of PLATE_PRINT_CASES) test(`print: the plate prints as ink, with no blue band (${label})`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
+    await page.emulateMedia({ colorScheme });
+    if (manual) await page.addInitScript((mode) => localStorage.setItem('iwac-theme-preference', mode), manual);
     await openFixture(page, 'page-exhibit.en');
-    await page.emulateMedia({ media: 'print' });
+    if (manual) await expect(page.locator('body')).toHaveAttribute('data-theme', manual);
+    await page.emulateMedia({ media: 'print', colorScheme });
     const plate = await page.evaluate(() => {
         const head = document.querySelector('.page-head');
         const style = getComputedStyle(head);
@@ -713,3 +719,26 @@ for (const colorScheme of ['light', 'dark']) {
         expect(ratio).toBeGreaterThanOrEqual(3);
     });
 }
+
+test('print: an external identifier link spells out its address, not clipped to the arrow glyph', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'item-authority.en');
+    await page.emulateMedia({ media: 'print' });
+    const after = await page.locator('main a.ext-id[href^="http"]').first().evaluate((link) => {
+        const style = getComputedStyle(link, '::after');
+        return { content: style.content, mask: style.maskImage || style.webkitMaskImage, width: style.width, display: style.display };
+    });
+    expect(after.content).toContain('(http');
+    expect(after.mask).toBe('none');
+    expect(after.display).toBe('inline');
+});
+
+test('print: screen-only controls stay off the sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'item-set.en');
+    await page.emulateMedia({ media: 'print' });
+    const controls = await page.evaluate(() => [...document.querySelectorAll('.linked-resources__facets, .item-dateline__cite')]
+        .map((element) => [element.className, getComputedStyle(element).display]));
+    expect(controls.length).toBeGreaterThan(0);
+    expect(controls.filter(([, display]) => display !== 'none')).toEqual([]);
+});

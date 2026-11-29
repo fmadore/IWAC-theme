@@ -54,6 +54,22 @@
     }
 }
 
+// Print: turn a link's ::after into " (href)". The pseudo-element may already
+// be an icon-mask() box (an external-link arrow), and replacing only its
+// `content` prints the address clipped to the glyph — so undo the box as well.
+@mixin print-url-after {
+    content: " (" attr(href) ")";
+    display: inline;
+    width: auto;
+    height: auto;
+    margin-inline-start: 0;
+    mask: none;
+    -webkit-mask: none;
+    background: none;
+    opacity: 1;
+    transform: none;
+}
+
 @mixin button {
     -webkit-appearance: none;
     -moz-appearance: none;

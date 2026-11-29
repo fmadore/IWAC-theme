@@ -20,6 +20,9 @@ create.
 - In dark mode the drop-down arrow on every select box (sort menus, advanced search) is visible again; it was drawn in black on the dark page.
 - The focus ring inside the full-screen image viewer is now a light blue that stands out against the black backdrop; it was a dark blue at under 3:1.
 - In Windows high-contrast mode, the "Cite" link icon, the collection icons on hierarchy cards and the expand/collapse arrows take the link colour, like the links they belong to.
+- Printing a section page while the site is in dark mode no longer puts the page title on a dark blue band.
+- Printed pages spell out the address of Wikidata and DOI links and of an embed's "open" link; it was cut down to the size of the little arrow icon.
+- Printed pages leave out the Linked resources filter chips, the "Cite" shortcut, the full-screen image hint and viewer, the previous/next page links and the web-archive player.
 
 ## [2.38.2] - 2026-11-24
 
