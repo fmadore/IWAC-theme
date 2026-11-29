@@ -28,6 +28,8 @@ create.
 - Printed pages spell out the address of Wikidata and DOI links and of an embed's "open" link; it was cut down to the size of the little arrow icon.
 - Printed pages leave out the Linked resources filter chips, the "Cite" shortcut, the full-screen image hint and viewer, the previous/next page links and the web-archive player.
 - The dots between dateline segments on a record page and the slash in a carousel's "3 / 12" counter use a weight the theme actually loads, instead of one the browser had to fake or swap.
+- On a wide screen, moving keyboard focus into the masthead after it has slid away on scroll brings it back into view, and it stays in view while the search field has focus.
+- A note opened on an AI-generated value now opens fully above its "i" button instead of partly covering it.
 
 ## [2.38.2] - 2026-11-24
 

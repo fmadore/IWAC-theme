@@ -742,3 +742,17 @@ test('print: screen-only controls stay off the sheet', async ({ page }) => {
     expect(controls.length).toBeGreaterThan(0);
     expect(controls.filter(([, display]) => display !== 'none')).toEqual([]);
 });
+
+test('an annotation panel opening upward does not cover its own trigger', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'item.en');
+    const trigger = page.locator('.annotation-trigger').first();
+    // Put the trigger low in the viewport, so the panel has room above it.
+    await trigger.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 700));
+    await trigger.click();
+    const panel = page.locator('.annotation-btn.is-active .annotation-tooltip__wrapper');
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(300);
+    const [t, p] = [await trigger.boundingBox(), await panel.boundingBox()];
+    expect(p.y + p.height, 'panel bottom sits above the trigger').toBeLessThanOrEqual(t.y);
+});

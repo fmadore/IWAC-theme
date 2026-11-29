@@ -177,6 +177,28 @@ test('the pre-paint script applies the system theme when storage is blocked', as
     await expect(body).toHaveAttribute('data-theme-mode', 'system');
 });
 
+test('focusing the masthead after it slid away brings it back on screen (WCAG 2.4.11)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await openFixture(page, 'item.en');
+    const header = page.locator('.main-header');
+    // Scroll down in steps so the script sees a downward direction.
+    for (const y of [200, 400, 600]) {
+        await page.evaluate((top) => window.scrollTo(0, top), y);
+        await page.waitForTimeout(50);
+    }
+    await expect.poll(() => header.evaluate((el) => parseFloat(el.style.top) || 0)).toBeLessThan(0);
+    const field = page.locator('.main-header input[type="text"]').first();
+    await field.focus();
+    await expect.poll(() => header.evaluate((el) => parseFloat(el.style.top) || 0)).toBe(0);
+    await page.waitForTimeout(400); // the slide transition
+    const box = await field.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    // Still there after another scroll down with focus in the field.
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.waitForTimeout(400);
+    expect((await field.boundingBox()).y).toBeGreaterThanOrEqual(0);
+});
+
 test('the language switcher is a disclosure: click, Escape, focus back', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openFixture(page, 'item.en');

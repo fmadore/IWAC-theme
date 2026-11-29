@@ -63,6 +63,23 @@ test('annotation disclosure stays inside a narrow viewport', () => {
     dom.window.close();
 });
 
+test('an annotation panel opening above its trigger leaves the offset to the stylesheet (regression: inline 10px covered the trigger)', () => {
+    const dom = annotatedItem((dom) => {
+        const annotation = dom.window.document.querySelector('.annotation-btn');
+        const wrapper = annotation.querySelector('.annotation-tooltip__wrapper');
+        // Far down the page: room above, so the panel opens upward.
+        annotation.getBoundingClientRect = () => ({ top: 600, left: 40, right: 64, bottom: 624, width: 24, height: 24 });
+        Object.defineProperty(wrapper, 'offsetWidth', { configurable: true, value: 288 });
+        Object.defineProperty(wrapper, 'offsetHeight', { configurable: true, value: 100 });
+    });
+    const annotation = dom.window.document.querySelector('.annotation-btn');
+    annotation.querySelector('.annotation-trigger').click();
+    assert.equal(annotation.querySelector('.annotation-tooltip').style.bottom, '');
+    assert.equal(annotation.querySelector('.below-button'), null);
+
+    dom.window.close();
+});
+
 /** A rendered page with theme-toggle.js running against an in-memory store. */
 function themed(name, { prefersDark = false } = {}) {
     const dom = fixtureDom(name);

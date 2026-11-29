@@ -28,8 +28,15 @@ const freedomScripts = () => {
             return;
         }
 
-        // Skip header auto-hide when an input is focused to prevent scroll jitter
+        const canCollapse = stripVisible.matches && navStrip;
         const activeElement = document.activeElement;
+        // Keyboard focus inside the masthead must be able to see it: never
+        // slide it away with focus there (WCAG 2.4.11).
+        const focusInHeader = Boolean(activeElement && mainHeader.contains(activeElement));
+
+        // Skip header auto-hide when an input is focused to prevent scroll
+        // jitter — but only while the bar could collapse at all; one that may
+        // not (below $lg, no strip) is always restored.
         const isInputFocused = activeElement && (
             activeElement.tagName === 'INPUT' ||
             activeElement.tagName === 'TEXTAREA' ||
@@ -37,13 +44,11 @@ const freedomScripts = () => {
             activeElement.isContentEditable
         );
 
-        if (isInputFocused) {
+        if (canCollapse && isInputFocused && !focusInHeader) {
             return;
         }
 
-        const canCollapse = stripVisible.matches && navStrip;
-
-        if (canCollapse && scrollPos > 60 && scrollDirection == 'down') {
+        if (canCollapse && !focusInHeader && scrollPos > 60 && scrollDirection == 'down') {
             mainHeader.style.top = - (userBarHeight + mainHeaderMainBar.offsetHeight) + 'px';
         } else {
             mainHeader.style.top = 0;
@@ -122,6 +127,12 @@ const freedomScripts = () => {
     if (mainHeader) {
         mainHeader.addEventListener('focusin', () => {
             document.documentElement.style.scrollPaddingTop = '0px';
+            // Tabbing (or Shift+Tabbing) into a masthead that slid away on
+            // scroll brings it back, so the focused control is on screen.
+            if (mainHeader.style.top && mainHeader.style.top !== '0px') {
+                mainHeader.style.top = 0;
+                syncMenuDrawer();
+            }
         });
         mainHeader.addEventListener('focusout', () => {
             refreshScrollPadding();
@@ -249,14 +260,11 @@ const freedomScripts = () => {
             const headerClearance = mainHeader ? mainHeader.offsetHeight + mainHeader.offsetTop : 0;
             if ((top - headerClearance) < (annotationTooltipWrapper.offsetHeight + 15)) {
                 annotationTooltip.style.bottom = (- annotationTooltipWrapper.offsetHeight - 20) + 'px';
-                annotationTooltipWrapper.classList.add('below-button');
             } else {
-                annotationTooltip.style.bottom = '10px';
-                annotationTooltipWrapper.classList.remove('below-button');
-
-                if (annotationTooltip.style.left == '0px') {
-                    annotationTooltip.style.bottom = '5px';
-                }
+                // Above: the stylesheet's `bottom: calc(100% + --space-2)`
+                // clears the trigger. An inline 10px measured from the
+                // button's own bottom edge laid the panel over it.
+                annotationTooltip.style.bottom = '';
             }
         }
 
