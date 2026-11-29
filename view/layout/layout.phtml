@@ -291,7 +291,7 @@ if ($layoutIsHomepage) {
 			document.body.setAttribute('data-theme-mode', manual ? stored : 'system');
 		})();
 		</script>
-		<a id="skipnav" href="#content"><?php echo $this->translate('Skip to main content'); ?></a>
+		<a id="skipnav" href="#content"><?php echo $this->escapeHtml($this->translate('Skip to main content')); ?></a>
 
 		<?php echo $this->partial('common/header', ['userBar' => $userBar, 'site' => $site]); ?>
 

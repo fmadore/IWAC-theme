@@ -199,7 +199,7 @@ $pageResultsText = $this->translate('{count} resources on this page');
            class="linked-resources__facet<?php echo $isAllActive ? ' is-active' : ''; ?>"
            <?php echo $isAllActive ? 'aria-current="true"' : ''; ?>>
             <span class="linked-resources__facet-label"><?php echo $this->escapeHtml($this->translate('All')); ?></span>
-            <span class="linked-resources__facet-count"><?php echo $this->escapeHtml($allCount); ?></span>
+            <span class="linked-resources__facet-count"><?php echo $this->escapeHtml($this->Figure($allCount)); ?></span>
         </a>
         <?php foreach ($facetChips as $chip): ?>
             <?php

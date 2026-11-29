@@ -166,7 +166,7 @@ foreach ($socialNetworks as $social_network) {
 				<?php if ($footer_copyright = $this->themeSetting('footer_copyright')): ?>
 					<?php echo $footer_copyright; ?>
 				<?php else: ?>
-					<?php echo $this->translate('Powered by Omeka S'); ?>
+					<?php echo $this->escapeHtml($this->translate('Powered by Omeka S')); ?>
 				<?php endif; ?>
 			</div>
 		</div>

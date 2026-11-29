@@ -340,11 +340,15 @@ msgstr ""
 msgid "Pages"
 msgstr ""
 
+#: view/omeka/site/page/show.phtml:44
+msgid "Pages in this section"
+msgstr ""
+
 #: view/common/pagination.phtml:17
 msgid "Pagination"
 msgstr ""
 
-#: view/omeka/site/media/show.phtml:31
+#: view/omeka/site/media/show.phtml:33
 msgid "Part of %s"
 msgstr ""
 
@@ -500,7 +504,7 @@ msgstr ""
 msgid "Value Annotations"
 msgstr ""
 
-#: view/omeka/site/index/search.phtml:74
+#: view/omeka/site/index/search.phtml:75
 msgid "View all results (%s total)"
 msgstr ""
 
@@ -528,7 +532,7 @@ msgstr ""
 msgid "Zoom in"
 msgstr ""
 
-#: helper/HierarchyTree.php:170 view/common/resource-card.phtml:31
+#: helper/HierarchyTree.php:170 view/common/resource-card.phtml:32
 msgid "[Untitled]"
 msgstr ""
 

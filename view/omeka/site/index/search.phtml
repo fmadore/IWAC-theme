@@ -36,7 +36,7 @@ if (is_array($decoration) && in_array('media', $decoration)) {
     ];
     ?>
     <?php foreach ($results as $resourceName => $result): ?>
-        <div class="<?php echo $resourceName; ?> results">
+        <div class="<?php echo $this->escapeHtmlAttr($resourceName); ?> results">
             <h2><?php echo $this->escapeHtml($translate($resourceLabels[$resourceName])); ?></h2>
             <ul class="resources resource-list">
                 <?php foreach ($result['resources'] as $resource):
@@ -62,7 +62,8 @@ if (is_array($decoration) && in_array('media', $decoration)) {
                                 if ($resourceName === 'site_pages') {
                                     echo $resource->link($resource->title());
                                 } else {
-                                    echo $resource->link($resource->displayTitle(null, $valueLang)); 
+                                    // The title in the record's language (helper/ResourceLanguage.php).
+                                    echo $resource->link($resource->displayTitle(null, $valueLang), null, $this->plugin('ResourceLanguage')->attributes($resource));
                                 }
                                 ?>
                             </div>

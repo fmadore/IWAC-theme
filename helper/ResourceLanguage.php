@@ -88,6 +88,24 @@ final class ResourceLanguage extends AbstractHelper
         return $this->attributesFor($resource ? $this->codeFor($resource) : '');
     }
 
+    /**
+     * A value's own language tag (`$value->lang()`) as attributes, on the same
+     * rule: nothing when it is empty or the page's own language by primary
+     * subtag — an "en" title on the English site needs no `lang`.
+     *
+     *     $this->plugin('ResourceLanguage')->forTag('fr')  // ['lang' => 'fr', 'dir' => 'auto'], or []
+     *
+     * @return array<string,string>
+     */
+    public function forTag(string $tag): array
+    {
+        $tag = trim(str_replace('_', '-', $tag));
+        if ($tag === '' || strtolower(explode('-', $tag)[0]) === $this->pageLanguage()) {
+            return [];
+        }
+        return ['lang' => $tag, 'dir' => 'auto'];
+    }
+
     /** @return array<string,string> */
     private function attributesFor(string $code): array
     {

@@ -33,7 +33,7 @@ $subjectValues = $resource->displaySubjectValues($options);
           // level that is right in every permutation the sites actually ship.
           // The visual weight is set by .resources-linked__heading, not by the tag. ?>
     <div class="resources-linked__header">
-        <h2 class="resources-linked__heading"><?php echo $this->translate('Linked resources'); ?></h2>
+        <h2 class="resources-linked__heading"><?php echo $this->escapeHtml($this->translate('Linked resources')); ?></h2>
     </div>
     <?php echo $subjectValues; ?>
 </div>

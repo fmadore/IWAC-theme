@@ -21,14 +21,16 @@ $valueLang = $filterLocale ? [$lang, ''] : null;
 <?php // Same identity device as the item page — dateline from the parent
       // item (the media inherits its press context), not resource-tag pills. ?>
 <?php echo $this->partial('common/item-dateline', ['resource' => $item, 'valueLang' => $valueLang]); ?>
-<?php echo $this->pageTitle($this->FrenchSpacing($media->displayTitle(null, $valueLang)), 1); ?>
+<?php // In the record's language, as on the item page: a media takes its
+      // item's (helper/ResourceLanguage.php). ?>
+<h1<?php echo $this->ResourceLanguage($media, true); ?>><span class="title"><?php echo $this->pageTitle($this->FrenchSpacing($media->displayTitle(null, $valueLang)), 0); ?></span></h1>
 
 <?php $this->trigger('view.show.before'); ?>
 
 <?php echo $this->partial('common/resource-regions', ['resource' => $media]); ?>
 
 <p class="media-parent-item textcenter">
-    <?php echo sprintf($translate('Part of %s'), $item->link($item->displayTitle(null, $valueLang))); ?>
+    <?php echo sprintf($this->escapeHtml($translate('Part of %s')), $item->link($item->displayTitle(null, $valueLang), null, $this->plugin('ResourceLanguage')->attributes($item))); ?>
 </p>
 
 <?php $this->trigger('view.show.after'); ?>
