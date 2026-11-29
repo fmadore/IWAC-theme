@@ -30,15 +30,17 @@
 	<body class="has-page-head page site-page-hajj-bf">		<script>
 		// Apply theme synchronously before first paint to prevent FOUC.
 		// Mirrors getMode()/resolveTheme() in js/theme-toggle.js.
+		// Only the storage read is guarded: where it throws (blocked site data),
+		// the system preference must still be applied before first paint.
 		(function () {
-			try {
-				var stored = localStorage.getItem('iwac-theme-preference');
-				var theme = (stored === 'light' || stored === 'dark')
-					? stored
-					: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-				document.body.setAttribute('data-theme', theme);
-				document.body.setAttribute('data-theme-mode', (stored === 'light' || stored === 'dark') ? stored : 'system');
-			} catch (e) {}
+			var stored = null;
+			try { stored = localStorage.getItem('iwac-theme-preference'); } catch (e) {}
+			var manual = stored === 'light' || stored === 'dark';
+			var theme = manual
+				? stored
+				: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+			document.body.setAttribute('data-theme', theme);
+			document.body.setAttribute('data-theme-mode', manual ? stored : 'system');
 		})();
 		</script>
 		<a id="skipnav" href="#content">Skip to main content</a>

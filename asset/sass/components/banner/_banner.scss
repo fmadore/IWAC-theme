@@ -450,9 +450,10 @@
         // narrower than its neighbours and reads as un-bolded ("13 930"). The
         // heavier the face, the worse; there is no safe weight. These counts
         // are static markup, so tabular alignment bought nothing anyway.
-        // Declared as font-feature-settings rather than font-variant-numeric
-        // because body's inherited "onum"/"pnum" settings override the
-        // high-level property (same reason _headings.scss spells out "lnum").
+        // Declared as font-feature-settings, which replaces body's inherited
+        // list wholesale; "lnum" here outranks the inherited
+        // `font-variant-numeric: oldstyle-nums` (body sets old-style figures
+        // through that property alone).
         font-feature-settings: "kern" 1, "liga" 1, "lnum" 1;
         color: var(--white);
 

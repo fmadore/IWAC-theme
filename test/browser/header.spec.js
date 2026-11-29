@@ -158,6 +158,25 @@ test('the theme toggle still works when storage is blocked', async ({ page }) =>
     expect(errors).toEqual([]);
 });
 
+test('the pre-paint script applies the system theme when storage is blocked', async ({ page }) => {
+    // The inline script alone, with theme-toggle.js withheld: a throwing
+    // localStorage must not skip the attributes (it did through 2.38).
+    await page.addInitScript(() => {
+        Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });
+    });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await openFixture(page, 'item.en', {
+        html: (html) => {
+            const tag = /<script[^>]*theme-toggle\.min\.js[^>]*><\/script>/;
+            if (!tag.test(html)) throw new Error('theme-toggle script tag not found in the fixture');
+            return html.replace(tag, '');
+        },
+    });
+    const body = page.locator('body');
+    await expect(body).toHaveAttribute('data-theme', 'dark');
+    await expect(body).toHaveAttribute('data-theme-mode', 'system');
+});
+
 test('the language switcher is a disclosure: click, Escape, focus back', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openFixture(page, 'item.en');

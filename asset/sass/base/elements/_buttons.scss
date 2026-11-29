@@ -45,13 +45,17 @@ input[type="submit"] {
         border-color var(--transition-fast),
         color var(--transition-fast);
 
-    &:hover:not(:disabled):not(.disabled) {
+    // The guards sit in :where() so they add no weight: the base hover stays
+    // `button:hover` (0,1,1), a default any single class can override. With
+    // them counted it was (0,3,1) and beat every module component's own
+    // `.cls.svelte-x:hover` (0,3,0) — IwacSearch's controls all hovered grey.
+    &:hover:where(:not(:disabled):not(.disabled)) {
         background: var(--surface-sunken);
         border-color: var(--border-strong);
         color: var(--ink-strong);
     }
 
-    &:active:not(:disabled):not(.disabled) {
+    &:active:where(:not(:disabled):not(.disabled)) {
         background: var(--surface-sunken);
         border-color: var(--border-strong);
     }

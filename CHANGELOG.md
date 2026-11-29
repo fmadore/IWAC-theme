@@ -11,6 +11,13 @@ create.
 
 ## [Unreleased]
 
+### Fixed
+
+- Buttons inside IwacSearch and IwacVisualizations show their own hover again (blue text or the light blue wash) instead of all turning grey: the theme's default button hover no longer outweighs a module component's styles. The same applied to the theme's own controls, whose designed hovers now show too: the theme toggle and language switcher (blue wash), the citation copy button and back-to-top (blue outline and text), the citation style tabs, and images that open full screen (no grey fill behind the picture).
+- Numbers in tables, and in module counts set to tabular figures, are no longer also asked for proportional old-style figures by the page's base style, so the figure style a component asks for is the one it gets. Running text keeps its old-style figures.
+- A titled IwacSearch block further down a page opens on one rule instead of two.
+- When the browser blocks site storage, the page still takes the visitor's light or dark system setting before it first appears, rather than only once the theme toggle script has loaded.
+
 ## [2.38.2] - 2026-11-24
 
 ### Fixed

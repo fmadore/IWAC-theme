@@ -72,7 +72,7 @@ msgstr ""
 msgid "Available languages"
 msgstr ""
 
-#: view/layout/layout.phtml:315
+#: view/layout/layout.phtml:317
 msgid "Back to top"
 msgstr ""
 
@@ -420,7 +420,7 @@ msgstr ""
 msgid "Site pages"
 msgstr ""
 
-#: view/layout/layout.phtml:292
+#: view/layout/layout.phtml:294
 msgid "Skip to main content"
 msgstr ""
 
