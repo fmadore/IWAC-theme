@@ -762,14 +762,13 @@ test('an annotation panel opening upward does not cover its own trigger', async 
     const result = await trigger.evaluate((el) => {
         const t = el.getBoundingClientRect();
         const p = el.closest('.annotation-btn').querySelector('.annotation-tooltip__wrapper').getBoundingClientRect();
+        // "Covers" asked of what is painted, not of the boxes: inside the
+        // balanced multi-column description WebKit paints the panel in another
+        // column, while getBoundingClientRect() still reports both elements in
+        // one-column flow coordinates, so a box-overlap test misfires there.
         const hit = document.elementFromPoint(t.x + t.width / 2, t.y + t.height / 2);
-        // "Covers" is 2-D: WebKit draws the panel inside a balanced multi-column
-        // description in another column, beside the trigger.
-        const overlaps = Math.min(t.right, p.right) > Math.max(t.left, p.left)
-            && Math.min(t.bottom, p.bottom) > Math.max(t.top, p.top);
-        return { reachable: el.contains(hit), overlaps, above: p.top < t.top };
+        return { reachable: el.contains(hit), above: p.top < t.top };
     });
     expect(result.above, 'the trigger sits low enough for the panel to open upward').toBe(true);
     expect(result.reachable, 'the trigger is still the element under its own centre').toBe(true);
-    expect(result.overlaps).toBe(false);
 });
