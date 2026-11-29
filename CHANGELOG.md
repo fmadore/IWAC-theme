@@ -30,6 +30,7 @@ create.
 - The dots between dateline segments on a record page and the slash in a carousel's "3 / 12" counter use a weight the theme actually loads, instead of one the browser had to fake or swap.
 - On a wide screen, moving keyboard focus into the masthead after it has slid away on scroll brings it back into view, and it stays in view while the search field has focus.
 - A note opened on an AI-generated value now opens fully above its "i" button instead of partly covering it.
+- Linked resources: choosing a relation filter or the next/previous page from the keyboard keeps focus on that control once the list updates, instead of dropping it to the top of the block. A search or page change that finishes after you have moved elsewhere on the page no longer pulls focus back.
 
 ## [2.38.2] - 2026-11-24
 

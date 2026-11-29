@@ -254,6 +254,22 @@
         swapContent(root.id, composeUrl(root, url));
     }
 
+    /**
+     * Where focus goes after a swap for a control that has no id: a facet
+     * chip lands on the chip now active (the one activated), a pager arrow on
+     * the same arrow — or, when that came back disabled (no link), the other.
+     * Selectors in order of preference; null for anything else.
+     */
+    function equivalentControls(active) {
+        if (!active.matches) return null;
+        if (active.matches('.linked-resources__facet')) {
+            return ['.linked-resources__facet.is-active', '.linked-resources__facet'];
+        }
+        if (active.matches('a.pagination-nav.next')) return ['a.pagination-nav.next', 'a.pagination-nav.previous'];
+        if (active.matches('a.pagination-nav.previous')) return ['a.pagination-nav.previous', 'a.pagination-nav.next'];
+        return null;
+    }
+
     async function swapContent(rootId, url, options) {
         const root = document.getElementById(rootId);
         if (!root) return;
@@ -302,7 +318,12 @@
             // and caret, and ask again if it moved on. A reader on the sort
             // select stays on it.
             const active = document.activeElement;
-            const activeId = active && active !== current && current.contains(active) && active.id ? active.id : null;
+            // Only a swap of the root the reader is in may move focus: a
+            // debounced search answering after they tabbed on, or a Back /
+            // Forward swap, leaves focus where it is.
+            const hadFocus = Boolean(active && current.contains(active));
+            const activeId = hadFocus && active !== current && active.id ? active.id : null;
+            const focusKey = hadFocus && !activeId ? equivalentControls(active) : null;
             const liveInput = active && active.classList && active.classList.contains('linked-resources__search-input')
                 ? active
                 : null;
@@ -328,7 +349,10 @@
             }
             bindRoot(replacement);
 
-            const refocus = activeId ? replacement.querySelector(`[id="${activeId}"]`) : null;
+            let refocus = activeId ? replacement.querySelector(`[id="${activeId}"]`) : null;
+            if (!refocus && focusKey) {
+                refocus = focusKey.map((selector) => replacement.querySelector(selector)).find(Boolean) || null;
+            }
             if (refocus) {
                 if (liveInput && refocus.classList.contains('linked-resources__search-input')) {
                     const { selectionStart, selectionEnd } = liveInput;
@@ -346,7 +370,7 @@
                 } else {
                     refocus.focus({ preventScroll: true });
                 }
-            } else {
+            } else if (hadFocus) {
                 // The clicked control was destroyed by the swap — put
                 // keyboard focus back on the region so tabbing resumes in
                 // place.
