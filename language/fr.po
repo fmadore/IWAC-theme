@@ -70,7 +70,7 @@ msgstr "Minutes audiovisuelles"
 msgid "Available languages"
 msgstr "Langues disponibles"
 
-#: view/layout/layout.phtml:315
+#: view/layout/layout.phtml:317
 msgid "Back to top"
 msgstr "Haut de page"
 
@@ -338,11 +338,15 @@ msgstr "Page non trouvée"
 msgid "Pages"
 msgstr ""
 
+#: view/omeka/site/page/show.phtml:44
+msgid "Pages in this section"
+msgstr "Pages de cette section"
+
 #: view/common/pagination.phtml:17
 msgid "Pagination"
 msgstr "Pagination"
 
-#: view/omeka/site/media/show.phtml:31
+#: view/omeka/site/media/show.phtml:33
 msgid "Part of %s"
 msgstr "Fait partie de %s"
 
@@ -418,7 +422,7 @@ msgstr "Menu du site"
 msgid "Site pages"
 msgstr ""
 
-#: view/layout/layout.phtml:292
+#: view/layout/layout.phtml:294
 msgid "Skip to main content"
 msgstr "Aller au contenu principal"
 
@@ -498,7 +502,7 @@ msgstr ""
 msgid "Value Annotations"
 msgstr "Annotations de valeur"
 
-#: view/omeka/site/index/search.phtml:74
+#: view/omeka/site/index/search.phtml:75
 msgid "View all results (%s total)"
 msgstr "Voir tous les résultats (%s au total)"
 
@@ -526,7 +530,7 @@ msgstr "Vidéo YouTube : %s"
 msgid "Zoom in"
 msgstr "Agrandir"
 
-#: helper/HierarchyTree.php:170 view/common/resource-card.phtml:31
+#: helper/HierarchyTree.php:170 view/common/resource-card.phtml:32
 msgid "[Untitled]"
 msgstr ""
 

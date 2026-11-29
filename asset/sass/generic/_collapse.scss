@@ -24,11 +24,11 @@
 // Chevron mask (Bootstrap Icons) — replaces the Font Awesome caret glyphs so the
 // whole theme draws from one icon set and no longer needs the icon font.
 .expand::after {
-	@include icon-mask("../img/chevron-right.svg");
+	@include icon-mask("../img/chevron-right.svg", LinkText);
 }
 
 .collapse::after {
-	@include icon-mask("../img/chevron-down.svg");
+	@include icon-mask("../img/chevron-down.svg", LinkText);
 }
 
 .collapsible {

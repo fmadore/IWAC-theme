@@ -286,6 +286,13 @@ function unitsOf(rel, raw) {
  * block-level rule (font-family + font-weight in one block). Nested at-rules
  * simply open another block.
  */
+/** `font-weight` as a number: 100–900, or the keywords `normal` (400) and `bold` (700). */
+function numericWeight(value) {
+    const v = String(value).trim().toLowerCase().replace(/\s*!important$/, '');
+    if (/^\d{3}$/.test(v)) return parseInt(v, 10);
+    return { normal: 400, bold: 700 }[v] ?? null;
+}
+
 function cssBlocks(region, { dropComments = false } = {}) {
     const blocks = [];
     const stack = [];
@@ -298,7 +305,9 @@ function cssBlocks(region, { dropComments = false } = {}) {
     for (const ch of region.text) {
         if (ch === '\n') { line++; frame += ' '; continue; }
         if (ch === '{') {
-            const block = { selector: clean(frame), decls: [] };
+            // `parent` lets a nested rule inherit its parent's family, and an
+            // `@media` nested inside a selector be read under that selector.
+            const block = { selector: clean(frame), decls: [], parent: stack[stack.length - 1] || null };
             blocks.push(block);
             stack.push(block);
             frame = '';
@@ -601,19 +610,28 @@ function runGuard({ files, tokens, ownPrefix }) {
         if (T) {
             for (const region of f.cssRegions) {
                 for (const block of cssBlocks(region)) {
-                    const family = block.decls.find((d) => d.prop === 'font-family');
+                    // The family and style may come from an enclosing rule.
+                    const inherited = (prop) => {
+                        for (let b = block; b; b = b.parent) {
+                            const d = b.decls.find((x) => x.prop === prop);
+                            if (d) return d;
+                        }
+                        return null;
+                    };
+                    const family = inherited('font-family');
                     const fam = family && /var\(\s*(--font-[\w-]+)/.exec(family.value);
                     const spec = fam && fonts[fam[1]];
                     if (!spec) continue;
-                    const italic = block.decls.some((d) => d.prop === 'font-style' && /\bitalic\b/.test(d.value));
+                    const styleDecl = inherited('font-style');
+                    const italic = Boolean(styleDecl && /\bitalic\b/.test(styleDecl.value));
                     const style = italic ? 'italic' : 'normal';
-                    const weight = block.decls.find((d) => d.prop === 'font-weight' && /^\d{3}\b/.test(d.value));
+                    const weight = block.decls.find((d) => d.prop === 'font-weight' && numericWeight(d.value) !== null);
                     const ranges = spec[style] || [];
                     const loaded = (w) => ranges.some(([lo, hi]) => w >= lo && w <= hi);
                     const describe = ranges.map(([a, b]) => (a === b ? a : `${a}–${b}`)).join('/') || 'none';
-                    if (weight && !loaded(parseInt(weight.value, 10))) {
+                    if (weight && !loaded(numericWeight(weight.value))) {
                         flag(file, weight.line, 'font-weight', `font-weight: ${weight.value} on ${fam[1]} (${spec.family}) is not a loaded ${style} weight (${describe}) — the browser substitutes the nearest face`, `${block.selector} { font-weight: ${weight.value} }`);
-                    } else if (italic && !ranges.length) {
+                    } else if (italic && !ranges.length && block.decls.includes(styleDecl)) {
                         flag(file, family.line, 'font-weight', `italic ${fam[1]} (${spec.family}) — no italic is loaded, so it is synthesised`, block.selector);
                     }
                 }
@@ -621,7 +639,8 @@ function runGuard({ files, tokens, ownPrefix }) {
         }
 
         // fallback-object (file level, scripts only)
-        if (T && /\.(js|ts|mjs|cjs)$/.test(file)) checkRuntimeTables(f.text, file, T, flag);
+        // Comments blanked (line positions kept), so a commented-out table is not read.
+        if (T && /\.(js|ts|mjs|cjs)$/.test(file)) checkRuntimeTables(blankComments(f.text), file, T, flag);
     }
 
     // The two block-level rules below read every CSS region at once: a
@@ -631,8 +650,12 @@ function runGuard({ files, tokens, ownPrefix }) {
     for (const f of parsed) {
         for (const region of f.cssRegions) {
             for (const block of cssBlocks(region, { dropComments: true })) {
-                if (!block.selector || block.selector.startsWith('@')) continue;
-                allBlocks.push({ file: f.rel, block, complex: complexSelectors(block.selector) });
+                // An at-rule nested inside a selector (`.a:focus { @media … { … } }`)
+                // applies to that selector; a top-level one holds rules of its own.
+                let selector = block.selector;
+                for (let b = block; selector && selector.startsWith('@') && b.parent; b = b.parent) selector = b.parent.selector;
+                if (!selector || selector.startsWith('@')) continue;
+                allBlocks.push({ file: f.rel, block: { ...block, selector }, complex: complexSelectors(selector) });
             }
         }
     }

@@ -35,7 +35,12 @@
     --plate-ink-quiet: oklch(72% 0.010 75);
     --plate-chip:      oklch(20% 0.013 72 / 0.82);
     --plate-hairline:  oklch(100% 0 0 / 0.16);
-    --plate-accent:    color-mix(in oklab, var(--primary-base), white 12%);
+    // The dark theme's own primary recipe (abstracts/variables/_colors.scss):
+    // the seed's hue and chroma at a fixed 78% lightness. Mixing the seed
+    // with 12% white was right for the old orange seed and gave press blue
+    // #314bab — 2.69:1 on the scrim, 2.44:1 on a chip, under the 3:1 a focus
+    // indicator needs. This is #7aa2ff on the default seed: 8.3:1 / 7.6:1.
+    --plate-accent:    color-mix(in oklab, var(--primary-base) 10%, oklab(78% none none));
     // The outline idiom, re-based for a surface the token system does not
     // model. --focus-outline is the default everywhere else and stays so; it
     // just resolves to the LIGHT primary on a light page, which is 3.4:1

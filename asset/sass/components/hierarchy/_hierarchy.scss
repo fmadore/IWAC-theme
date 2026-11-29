@@ -198,11 +198,11 @@
 			transition: none;
 		}
 
-		&--newspaper   { @include icon-mask("../img/newspaper.svg"); }
-		&--publication { @include icon-mask("../img/book.svg"); }
-		&--document    { @include icon-mask("../img/file-earmark-text.svg"); }
-		&--photo       { @include icon-mask("../img/camera.svg"); }
-		&--reference   { @include icon-mask("../img/bookmark.svg"); }
+		&--newspaper   { @include icon-mask("../img/newspaper.svg", LinkText); }
+		&--publication { @include icon-mask("../img/book.svg", LinkText); }
+		&--document    { @include icon-mask("../img/file-earmark-text.svg", LinkText); }
+		&--photo       { @include icon-mask("../img/camera.svg", LinkText); }
+		&--reference   { @include icon-mask("../img/bookmark.svg", LinkText); }
 	}
 
 	&__link:hover &__icon,

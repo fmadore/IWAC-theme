@@ -68,7 +68,9 @@ body.item-set {
 
         .item-dateline__sep {
             color: var(--primary);
-            font-weight: 700;
+            // The dateline is Fira Sans Condensed, loaded at 500/600 only: 700
+            // was a synthesised bold.
+            font-weight: 600;
         }
 
         // A jump to the "How to cite" panel, parked at the end of the dateline
@@ -92,7 +94,7 @@ body.item-set {
                 border-color var(--transition-fast);
 
             &::before {
-                @include icon-mask("../img/quote.svg");
+                @include icon-mask("../img/quote.svg", LinkText);
                 content: "";
                 width: 1em;
                 height: 1em;

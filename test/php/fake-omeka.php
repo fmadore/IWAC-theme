@@ -386,6 +386,7 @@ const PROPERTIES = [
     'iwac:summaryModel' => ['AI Model - Summary', null],
     'dcterms:isPartOf' => ['Is Part Of', null],
     'iwac:descriptionModel' => ['AI Model - Description', null],
+    'dcterms:identifier' => ['Identifier', null],
 ];
 
 /** What resource-values.phtml takes: term => property, alternate label, values. */
@@ -434,6 +435,7 @@ final class Value
         private ?Resource $linked = null,
         private ?string $html = null,
         private ?Annotation $annotation = null,
+        private ?string $uri = null,
     ) {
     }
 
@@ -442,8 +444,22 @@ final class Value
         return new self('', '', $resource);
     }
 
+    /** Core's `uri` data type: an address, with an optional label as its value. */
+    public static function fromUri(string $uri, string $label = ''): self
+    {
+        return new self($label, '', null, null, null, $uri);
+    }
+
+    public function uri(): string
+    {
+        return (string) $this->uri;
+    }
+
     public function type(): string
     {
+        if ($this->uri !== null) {
+            return 'uri';
+        }
         if (!$this->linked) {
             return 'literal';
         }
@@ -477,6 +493,9 @@ final class Value
 
     public function __toString(): string
     {
+        if ($this->uri !== null) {
+            return $this->text !== '' ? $this->text : $this->uri;
+        }
         return $this->linked ? $this->linked->displayTitle() : $this->text;
     }
 
@@ -485,6 +504,11 @@ final class Value
     {
         if ($this->html !== null) {
             return $this->html;
+        }
+        if ($this->uri !== null) {
+            // Core's Uri data type: the label, or the address itself, as a link.
+            return '<a class="uri-value-link" target="_blank" href="' . htmlspecialchars($this->uri) . '">'
+                . htmlspecialchars($this->text !== '' ? $this->text : $this->uri) . '</a>';
         }
         if ($this->linked) {
             $thumbnail = $this->linked->thumbnailDisplayUrl('square');

@@ -8,7 +8,7 @@ if (isset($alignmentClass)) {
 }
 ?>
 
-<div class="<?php echo $this->escapeHtml(implode(' ', $classes)); ?>">
+<div class="<?php echo $this->escapeHtmlAttr(implode(' ', $classes)); ?>">
     <?php foreach($attachments as $attachment): ?>
         <?php $item = $attachment->item(); ?>
         <?php if (empty($item)) continue; ?>

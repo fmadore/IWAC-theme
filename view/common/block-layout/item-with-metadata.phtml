@@ -60,7 +60,7 @@ if ($this->siteSetting('exclude_resources_not_in_site')) {
                     <?php if($item->itemSets()): ?>
                         <dl class="item-sets">
                             <div class="property">
-                                <dt><?php echo $translate('Item sets'); ?></dt>
+                                <dt><?php echo $this->escapeHtml($translate('Item sets')); ?></dt>
                                 <?php foreach ($item->itemSets() as $itemSet): ?>
                                 <dd class="value"><?php echo $itemSet->link($itemSet->displayTitle()); ?></dd>
                                 <?php endforeach; ?>
@@ -70,7 +70,7 @@ if ($this->siteSetting('exclude_resources_not_in_site')) {
                     <?php if($item->media()): ?>
                         <dl class="media-list">
                             <div class="property">
-                                <dt><?php echo $translate('Media'); ?></dt>
+                                <dt><?php echo $this->escapeHtml($translate('Media')); ?></dt>
                                 <?php foreach ($item->media() as $media): ?>
                                 <dd class="value <?php echo is_array($decoration) && in_array('media', $decoration) ? 'decoration decoration--thumbnail' : ''; ?>"><?php echo $media->linkPretty('square', $media->displayTitle(), ['class' => 'media resource']); ?></dd>
                                 <?php endforeach; ?>

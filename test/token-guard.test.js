@@ -110,6 +110,28 @@ test('font-weight: a weight the theme does not load fails', () => {
     fires('a.svelte', '<div></div>\n<style>\n  .a {\n    font-family: var(--font-serif-text);\n    font-weight: 700;\n  }\n</style>', 'font-weight');
 });
 
+test('font-weight: keyword weights, the condensed face and an inherited family are checked', () => {
+    // `normal` is 400 and `bold` 700: neither is a Besley weight.
+    fires('a.css', '.a { font-family: var(--font-headings); font-weight: bold; }', 'font-weight');
+    fires('a.css', '.a { font-family: var(--font-headings); font-weight: normal; }', 'font-weight');
+    clean('a.css', '.a { font-family: var(--font-body); font-weight: bold; }');
+    // Fira Sans Condensed loads 500 and 600 only.
+    fires('a.css', '.a { font-family: var(--font-condensed); font-weight: 700; }', 'font-weight');
+    clean('a.css', '.a { font-family: var(--font-condensed); font-weight: 600; }');
+    // A nested rule inherits its parent's family (CSS nesting in a component).
+    fires('a.svelte', '<style>\n  .a {\n    font-family: var(--font-headings);\n    .b { font-weight: 400; }\n  }\n</style>', 'font-weight');
+    clean('a.svelte', '<style>\n  .a {\n    font-family: var(--font-headings);\n    .b { font-family: var(--font-body); font-weight: 400; }\n  }\n</style>');
+});
+
+test('focus-outline and scope: an @media nested inside a selector is read under that selector', () => {
+    fires('a.css', '.a:focus-visible {\n  @media (min-width: 640px) { outline: none; }\n}', 'focus-outline');
+    fires('a.css', ':root {\n  @media (min-width: 640px) { --iwac-test-ring: var(--primary); }\n}', 'scope');
+});
+
+test('fallback-object: a commented-out table is not read', () => {
+    clean('a.js', "/* FALLBACK_LIGHT = { primary: '#e64a19' } */\nconst FALLBACK_LIGHT = { primary: '#18298d' };");
+});
+
 test('script-fallback: runtime colour fallbacks equal the light value', () => {
     clean('a.ts', "const p = readColor('--primary', '#18298d');");
     fires('a.ts', "const p = readColor('--primary', '#e64a19');", 'script-fallback');

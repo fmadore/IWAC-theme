@@ -411,3 +411,56 @@ test("where IwacSearch covers the set, its surface replaces the ledger and the b
     assert.equal(pending[0].url, fixtureUrl('item-set.xhr-search.en') + '#resources-linked');
     dom.window.close();
 });
+
+/** The item-set page with linked-resources.js running and every fetch held for respond(). */
+function heldPage() {
+    const dom = fixtureDom('item-set.en');
+    const { window } = dom;
+    window.IWACUtils = { debounce: (callback) => callback, onReady: (callback) => callback() };
+    window.requestIdleCallback = () => {};
+    const pending = [];
+    window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
+    const respond = async (request, name) => {
+        request.resolve({ ok: true, text: async () => fixtureHtml(name) });
+        await flush();
+        await flush();
+    };
+    runAsset(dom, 'linked-resources.js');
+    return { dom, doc: window.document, pending, respond };
+}
+
+test('a facet chip activated from the keyboard keeps focus on that chip after the swap', async () => {
+    const { dom, doc, pending, respond } = heldPage();
+    const chip = [...doc.querySelectorAll('#linked-resources .linked-resources__facet')]
+        .find((a) => a.querySelector('.linked-resources__facet-label').textContent.trim() === 'Subject');
+    chip.focus();
+    chip.click();
+    await respond(pending[0], 'item-set.xhr-subject.en');
+    const focused = doc.activeElement;
+    assert.ok(focused.matches('#linked-resources .linked-resources__facet.is-active'), `focus on ${focused.outerHTML.slice(0, 80)}`);
+    assert.equal(focused.querySelector('.linked-resources__facet-label').textContent.trim(), 'Subject');
+    dom.window.close();
+});
+
+test('a pager arrow activated from the keyboard keeps focus on that arrow after the swap', async () => {
+    const { dom, doc, pending, respond } = heldPage();
+    const next = doc.querySelector('#item-set-resources a.pagination-nav.next');
+    next.focus();
+    next.click();
+    await respond(pending[0], 'item-set.xhr-page-2.en');
+    assert.ok(doc.activeElement.matches('#item-set-resources a.pagination-nav.next'), `focus on ${doc.activeElement.outerHTML.slice(0, 80)}`);
+    dom.window.close();
+});
+
+test('a swap that answers after focus left the block does not pull focus back', async () => {
+    const { dom, doc, pending, respond } = heldPage();
+    const next = doc.querySelector('#item-set-resources a.pagination-nav.next');
+    next.focus();
+    next.click();
+    // The reader tabs on, out of the listing, before the response lands.
+    const elsewhere = doc.querySelector('#linked-resources .linked-resources__facet');
+    elsewhere.focus();
+    await respond(pending[0], 'item-set.xhr-page-2.en');
+    assert.equal(doc.activeElement, elsewhere);
+    dom.window.close();
+});

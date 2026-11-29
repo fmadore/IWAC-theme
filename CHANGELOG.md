@@ -11,6 +11,30 @@ create.
 
 ## [Unreleased]
 
+### Changed
+
+- `npm run check:tokens` and the guard engine the modules share (`scripts/lib/theme-token-guard.cjs`) now check the condensed face, `normal`/`bold` weights, and a weight whose family comes from an enclosing rule (or, in the theme's Sass, from the BEM block or element it extends). The engine also reads an `@media` nested inside a selector for the focus-outline and scope rules, and no longer reads commented-out fallback tables. **Run `npm run sync:tokens` and rebuild IwacSearch and IwacVisualizations before releasing**: the stricter rules may fail their builds.
+
+### Fixed
+
+- Buttons inside IwacSearch and IwacVisualizations show their own hover again (blue text or the light blue wash) instead of all turning grey: the theme's default button hover no longer outweighs a module component's styles. The same applied to the theme's own controls, whose designed hovers now show too: the theme toggle and language switcher (blue wash), the citation copy button and back-to-top (blue outline and text), the citation style tabs, and images that open full screen (no grey fill behind the picture).
+- Numbers in tables, and in module counts set to tabular figures, are no longer also asked for proportional old-style figures by the page's base style, so the figure style a component asks for is the one it gets. Running text keeps its old-style figures.
+- A titled IwacSearch block further down a page opens on one rule instead of two.
+- When the browser blocks site storage, the page still takes the visitor's light or dark system setting before it first appears, rather than only once the theme toggle script has loaded.
+- In dark mode the drop-down arrow on every select box (sort menus, advanced search) is visible again; it was drawn in black on the dark page.
+- The focus ring inside the full-screen image viewer is now a light blue that stands out against the black backdrop; it was a dark blue at under 3:1.
+- In Windows high-contrast mode, the "Cite" link icon, the collection icons on hierarchy cards and the expand/collapse arrows take the link colour, like the links they belong to.
+- Printing a section page while the site is in dark mode no longer puts the page title on a dark blue band.
+- Printed pages spell out the address of Wikidata and DOI links and of an embed's "open" link; it was cut down to the size of the little arrow icon.
+- Printed pages leave out the Linked resources filter chips, the "Cite" shortcut, the full-screen image hint and viewer, the previous/next page links and the web-archive player.
+- The dots between dateline segments on a record page and the slash in a carousel's "3 / 12" counter use a weight the theme actually loads, instead of one the browser had to fake or swap.
+- On a wide screen, moving keyboard focus into the masthead after it has slid away on scroll brings it back into view, and it stays in view while the search field has focus.
+- A note opened on an AI-generated value now opens fully above its "i" button instead of partly covering it.
+- Linked resources: choosing a relation filter or the next/previous page from the keyboard keeps focus on that control once the list updates, instead of dropping it to the top of the block. A search or page change that finishes after you have moved elsewhere on the page no longer pulls focus back.
+- The "All" count on the Linked resources filter groups its thousands like every other count ("16 715", not "16715").
+- The list of a section's sub-pages is announced to screen readers as "Pages in this section" (French: "Pages de cette section"); it was the only unnamed navigation region.
+- A media page's title and its "Part of" link, and the titles in site search results, are marked with the record's language, so screen readers pronounce French titles as French on the English site. Card titles no longer repeat the page's own language.
+
 ## [2.38.2] - 2026-11-24
 
 ### Fixed

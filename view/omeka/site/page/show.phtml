@@ -41,7 +41,7 @@ $crumbs = ($activePage && !$pageHead->opensWithPlate($page)) ? $pageHead->crumbs
 
 <?php if ($activePage): ?>
 <?php if ($displaySubnav): ?>
-<nav class="sub-menu"><?php echo $nav->menu()->renderSubMenu(); ?></nav>
+<nav class="sub-menu" aria-label="<?php echo $this->escapeHtmlAttr($this->translate('Pages in this section')); ?>"><?php echo $nav->menu()->renderSubMenu(); ?></nav>
 <?php endif; ?>
 <?php endif; ?>
 

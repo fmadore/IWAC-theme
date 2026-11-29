@@ -5,7 +5,7 @@
 // jsdom (test/navigation.test.js, test/interactions.test.js) cannot see.
 
 const { test, expect } = require('@playwright/test');
-const { openFixture, hasNoHorizontalScroll } = require('./fixtures');
+const { openFixture, serveFixture, hasNoHorizontalScroll } = require('./fixtures');
 
 const NARROW = [320, 390, 768];
 const WIDE = [1024, 1440];
@@ -156,6 +156,48 @@ test('the theme toggle still works when storage is blocked', async ({ page }) =>
     await page.locator('[data-theme-toggle]').click();
     await expect(body).toHaveAttribute('data-theme', 'dark');
     expect(errors).toEqual([]);
+});
+
+test('the pre-paint script applies the system theme when storage is blocked', async ({ page }) => {
+    // The inline script alone, with theme-toggle.js withheld: a throwing
+    // localStorage must not skip the attributes (it did through 2.38).
+    await page.addInitScript(() => {
+        Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });
+    });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const { url } = await serveFixture(page, 'item.en');
+    // Withhold the script at the network rather than editing the page: a
+    // route added later takes precedence over the fixture's catch-all.
+    let withheld = 0;
+    await page.route('**/theme-toggle.min.js', (route) => { withheld++; return route.abort(); });
+    await page.goto(url, { waitUntil: 'load' });
+    // At least once: Firefox and WebKit ask twice (preload scanner, then parser).
+    expect(withheld, 'the page must request theme-toggle.min.js for this test to mean anything').toBeGreaterThan(0);
+    const body = page.locator('body');
+    await expect(body).toHaveAttribute('data-theme', 'dark');
+    await expect(body).toHaveAttribute('data-theme-mode', 'system');
+});
+
+test('focusing the masthead after it slid away brings it back on screen (WCAG 2.4.11)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await openFixture(page, 'item.en');
+    const header = page.locator('.main-header');
+    // Scroll down in steps so the script sees a downward direction.
+    for (const y of [200, 400, 600]) {
+        await page.evaluate((top) => window.scrollTo(0, top), y);
+        await page.waitForTimeout(50);
+    }
+    await expect.poll(() => header.evaluate((el) => parseFloat(el.style.top) || 0)).toBeLessThan(0);
+    const field = page.locator('.main-header input[type="text"]').first();
+    await field.focus();
+    await expect.poll(() => header.evaluate((el) => parseFloat(el.style.top) || 0)).toBe(0);
+    await page.waitForTimeout(400); // the slide transition
+    const box = await field.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    // Still there after another scroll down with focus in the field.
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.waitForTimeout(400);
+    expect((await field.boundingBox()).y).toBeGreaterThanOrEqual(0);
 });
 
 test('the language switcher is a disclosure: click, Escape, focus back', async ({ page }) => {

@@ -584,10 +584,16 @@ test('forced colours: the plate drops its layers and the title and crumbs keep s
     expect(plate.title).not.toBe(plate.canvas);
 });
 
-test('print: the plate prints as ink, with no blue band', async ({ page }) => {
+// Light, the OS dark preference, and the manual toggle: the dark plate ground
+// is painted at (0,2,1) in the last two, which a bare print reset lost to.
+const PLATE_PRINT_CASES = [['light', 'light', null], ['dark preference', 'dark', null], ['dark toggle', 'light', 'dark']];
+for (const [label, colorScheme, manual] of PLATE_PRINT_CASES) test(`print: the plate prints as ink, with no blue band (${label})`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
+    await page.emulateMedia({ colorScheme });
+    if (manual) await page.addInitScript((mode) => localStorage.setItem('iwac-theme-preference', mode), manual);
     await openFixture(page, 'page-exhibit.en');
-    await page.emulateMedia({ media: 'print' });
+    if (manual) await expect(page.locator('body')).toHaveAttribute('data-theme', manual);
+    await page.emulateMedia({ media: 'print', colorScheme });
     const plate = await page.evaluate(() => {
         const head = document.querySelector('.page-head');
         const style = getComputedStyle(head);
@@ -681,4 +687,88 @@ test('the hero ground stays a deep seed blue in dark mode, never the re-lit dark
         expect(1.05 / (luminance + 0.05), `${theme}: white on the hero ground`).toBeGreaterThan(4.5);
         if (theme === 'dark') expect(ground).not.toBe(primary);
     }
+});
+
+for (const colorScheme of ['light', 'dark']) {
+    test(`the plate viewer's focus ring clears 3:1 on its scrim (${colorScheme})`, async ({ page }) => {
+        // --plate-accent is composed from the admin seed, so no token guard
+        // sees it; through 2.38 it was the seed + 12% white, 2.69:1 here.
+        await page.emulateMedia({ colorScheme });
+        await openFixture(page, 'page-about.en');
+        await page.locator('.plate-trigger').first().focus();
+        await page.keyboard.press('Enter');
+        const dialog = page.locator('dialog.plate-viewer[open]');
+        await expect(dialog).toBeVisible();
+        const ratio = await page.evaluate(() => {
+            const rgb = (css) => {
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.fillStyle = css;
+                ctx.fillRect(0, 0, 1, 1);
+                return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+            };
+            const lum = (c) => {
+                const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const focused = document.activeElement;
+            const ring = lum(rgb(getComputedStyle(focused).outlineColor));
+            const scrim = lum(rgb(getComputedStyle(focused.closest('dialog')).backgroundColor));
+            if (getComputedStyle(focused).outlineStyle === 'none') return 0;
+            return (Math.max(ring, scrim) + 0.05) / (Math.min(ring, scrim) + 0.05);
+        });
+        expect(ratio).toBeGreaterThanOrEqual(3);
+    });
+}
+
+test('print: an external identifier link spells out its address, not clipped to the arrow glyph', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'item-authority.en');
+    await page.emulateMedia({ media: 'print' });
+    const after = await page.locator('main a.ext-id[href^="http"]').first().evaluate((link) => {
+        const style = getComputedStyle(link, '::after');
+        return { content: style.content, mask: style.maskImage || style.webkitMaskImage, width: style.width, display: style.display };
+    });
+    // Engines serialise `" (" attr(href) ")"` differently — one string in
+    // Chromium, three in Firefox and WebKit — but each resolves the address.
+    expect(after.content).toContain('https://www.wikidata.org/wiki/Q131234567');
+    expect(after.content).toContain('(');
+    expect(after.mask).toBe('none');
+    expect(after.display).toBe('inline');
+});
+
+test('print: screen-only controls stay off the sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'item-set.en');
+    await page.emulateMedia({ media: 'print' });
+    const controls = await page.evaluate(() => [...document.querySelectorAll('.linked-resources__facets, .item-dateline__cite')]
+        .map((element) => [element.className, getComputedStyle(element).display]));
+    expect(controls.length).toBeGreaterThan(0);
+    expect(controls.filter(([, display]) => display !== 'none')).toEqual([]);
+});
+
+test('an annotation panel opening upward does not cover its own trigger', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'item.en');
+    const trigger = page.locator('.annotation-trigger').first();
+    // Put the trigger low in the viewport, so the panel has room above it.
+    await trigger.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 700));
+    // Open it without Playwright's actionability scrolling: on the old script
+    // the panel covered the trigger on hover, and the retrying click scrolled
+    // the page until it opened downward instead — passing for the wrong reason.
+    await trigger.evaluate((el) => el.click());
+    const panel = page.locator('.annotation-btn.is-active .annotation-tooltip__wrapper');
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(300);
+    const result = await trigger.evaluate((el) => {
+        const t = el.getBoundingClientRect();
+        const p = el.closest('.annotation-btn').querySelector('.annotation-tooltip__wrapper').getBoundingClientRect();
+        // "Covers" asked of what is painted, not of the boxes: inside the
+        // balanced multi-column description WebKit paints the panel in another
+        // column, while getBoundingClientRect() still reports both elements in
+        // one-column flow coordinates, so a box-overlap test misfires there.
+        const hit = document.elementFromPoint(t.x + t.width / 2, t.y + t.height / 2);
+        return { reachable: el.contains(hit), above: p.top < t.top };
+    });
+    expect(result.above, 'the trigger sits low enough for the panel to open upward').toBe(true);
+    expect(result.reachable, 'the trigger is still the element under its own centre').toBe(true);
 });

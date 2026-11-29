@@ -19,6 +19,7 @@
  * - $eager: optional bool — set for above-the-fold cards to skip lazy-loading
  */
 $escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
 
 $showThumbnail = $showThumbnail ?? true;
 $showHeading = $showHeading ?? true;
@@ -71,14 +72,15 @@ if ($showThumbnail) {
 $titleLinkAttribs = [];
 if ($showHeading) {
     $headingValueLang = is_object($heading) && method_exists($heading, 'lang') ? (string) $heading->lang() : '';
+    $resourceLanguage = $this->plugin('ResourceLanguage');
     $titleLinkAttribs = $headingValueLang !== ''
-        ? ['lang' => $headingValueLang, 'dir' => 'auto']
-        : $this->plugin('ResourceLanguage')->attributes($resource);
+        ? $resourceLanguage->forTag($headingValueLang)
+        : $resourceLanguage->attributes($resource);
 }
 ?>
-<li class="<?php echo $escape($liClass); ?> resource <?php echo $isGrid ? '' : 'media-object'; ?>">
+<li class="<?php echo $escapeAttr($liClass); ?> resource <?php echo $isGrid ? '' : 'media-object'; ?>">
     <?php if ($thumbnail): ?>
-        <div class="resource__thumbnail <?php echo $decorationClass; ?>">
+        <div class="resource__thumbnail <?php echo $escapeAttr($decorationClass); ?>">
             <?php echo $resource->linkRaw($thumbnail, null, $thumbnailIsSecondLink ? ['tabindex' => '-1', 'aria-hidden' => 'true'] : []); ?>
         </div>
     <?php endif; ?>
@@ -89,11 +91,11 @@ if ($showHeading) {
             <div class="resource__meta <?php echo $isGrid ? '' : 'media-object-section'; ?>">
                 <?php echo $resource->link($heading ?? $resource->displayTitle(null, $valueLang), null, $titleLinkAttribs); ?>
                 <?php if ($body): ?>
-                    <div class="description <?php echo $bodyTruncate ?: ''; ?>"><?php echo $escape($body); ?></div>
+                    <div class="description <?php echo $escapeAttr($bodyTruncate ?: ''); ?>"><?php echo $escape($body); ?></div>
                 <?php endif; ?>
             </div>
         <?php elseif ($body): ?>
-            <div class="description <?php echo $bodyTruncate ?: ''; ?>"><?php echo $escape($body); ?></div>
+            <div class="description <?php echo $escapeAttr($bodyTruncate ?: ''); ?>"><?php echo $escape($body); ?></div>
         <?php endif; ?>
     </div>
 </li>

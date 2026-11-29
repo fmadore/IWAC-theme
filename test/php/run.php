@@ -229,13 +229,35 @@ namespace IwacThemeTest {
 
     test('every count in the templates goes through Figure (regression: four copies and an ungrouped total)', function () {
         foreach (['common/banner.phtml', 'common/pagination.phtml', 'common/resource-values.phtml',
-            'hierarchy/common/block-layout/hierarchy-public.phtml', 'omeka/site/index/search.phtml'] as $template) {
+            'hierarchy/common/block-layout/hierarchy-public.phtml', 'omeka/site/index/search.phtml',
+            'common/linked-resources.phtml'] as $template) {
             $source = (string) file_get_contents(ROOT . '/view/' . $template);
             check(!str_contains($source, 'number_format('), "$template formats a count itself");
             check(str_contains($source, 'Figure'), "$template does not use Figure");
         }
         $search = (string) file_get_contents(ROOT . '/view/omeka/site/index/search.phtml');
         check(str_contains($search, "\$this->Figure(\$result['total'])"), 'the fulltext search total is grouped');
+    });
+
+    test('no template echoes a translation unescaped (SECURITY.md: escape at output)', function () {
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(ROOT . '/view', \FilesystemIterator::SKIP_DOTS));
+        $bare = [];
+        foreach ($it as $file) {
+            if ($file->getExtension() !== 'phtml') {
+                continue;
+            }
+            foreach (file((string) $file) ?: [] as $n => $line) {
+                if (preg_match('/echo\s+\$(?:this->)?translate\s*\(/', $line)) {
+                    $bare[] = substr((string) $file, strlen(ROOT) + 1) . ':' . ($n + 1);
+                }
+            }
+        }
+        same([], $bare);
+    });
+
+    test('the page sub-menu is a labelled landmark like every other nav', function () {
+        $source = (string) file_get_contents(ROOT . '/view/omeka/site/page/show.phtml');
+        check((bool) preg_match('/<nav class="sub-menu" aria-label="/', $source), 'sub-menu nav has no aria-label');
     });
 
     test('ResourceValues swaps a square thumbnail for the medium one, escaped or not', function () {
@@ -2165,6 +2187,11 @@ namespace IwacThemeTest {
                 return null;
             }
 
+            public function siteUrl($siteSlug = null, $canonical = false): string
+            {
+                return '/item/8558';
+            }
+
             public function link($text, $action = null, array $attributes = []): string
             {
                 $attrs = '';
@@ -2238,6 +2265,12 @@ namespace IwacThemeTest {
             $frenchSite->helpers['lang'] = static fn (): string => $siteLocale;
             same('', $frenchSite->helpers['ResourceLanguage']($frenchRecord, true), $siteLocale);
         }
+        // A value's own tag follows the same rule (regression: resource-card
+        // printed lang="en" on English titles on the English site).
+        same([], $language->forTag('en'));
+        same([], $language->forTag('en-GB'));
+        same([], $language->forTag(''));
+        same(['lang' => 'fr', 'dir' => 'auto'], $language->forTag('fr'));
     });
 
     test('item headline carries the record language on the English site', function () {
@@ -2262,6 +2295,23 @@ namespace IwacThemeTest {
 
         $english = $fake->render('omeka/site/item/show.phtml', ['item' => fakeRecord([])]);
         check(str_contains($english, '<h1><span class="title">'), 'an untagged record keeps the bare core markup');
+    });
+
+    test('media headline and its "Part of" link carry the item\'s language', function () {
+        $fake = new FakeView();
+        $sink = new class {
+            public function __call(string $name, array $args)
+            {
+                return $this;
+            }
+        };
+        $fake->helpers['headLink'] = static fn () => $sink;
+        $fake->helpers['htmlElement'] = static fn () => $sink;
+        $fake->helpers['pageTitle'] = static fn ($title, $level = 1): string => htmlspecialchars((string) $title);
+        $item = fakeRecord(['dcterms:language' => [french()]]);
+        $html = $fake->render('omeka/site/media/show.phtml', ['media' => fakeRecord([], 'media', $item)]);
+        check((bool) preg_match('~<h1 lang="fr" dir="auto"><span class="title">~', $html), 'media headline missing lang: ' . $html);
+        check((bool) preg_match('~media-parent-item.*?<a [^>]*lang="fr" dir="auto"~s', $html), '"Part of" link missing lang');
     });
 
     test('breadcrumb and card titles carry the record language', function () {

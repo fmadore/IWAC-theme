@@ -8,6 +8,7 @@
 
 @use "../abstracts/variables/colors" as *;
 @use "../abstracts/variables/tokens" as *;
+@use "../abstracts/mixins/mixins" as *;
 
 @media print {
     // ----------------------------------------------------------------------
@@ -58,7 +59,13 @@
     .linked-resources__controls,
     .citation__styles,
     .citation__actions,
-    .citation__downloads {
+    .citation__downloads,
+    .linked-resources__facets,
+    .item-dateline__cite,
+    .plate-trigger__hint,
+    .plate-viewer,
+    .site-page-pagination,
+    .web-archive__player {
         display: none !important;
     }
 
@@ -101,8 +108,13 @@
     // a reader cannot use on paper, and the page's own address is in the
     // browser's print header. Icon-only links (aria-hidden) carry no text to
     // annotate, and a citation already prints its URL as the link text.
+    //
+    // Some of those links already carry an ::after — the external-arrow mask
+    // of an identifier link (.ext-id) or an embed's "open" link: a 0.75em box
+    // painted through a mask. Replacing only its `content` printed the address
+    // inside that box, clipped to the arrow glyph, so the box is undone too.
     main a[href^="http"]:not([aria-hidden="true"])::after {
-        content: " (" attr(href) ")";
+        @include print-url-after;
         font-size: 0.8em;
         color: var(--ink-light);
     }

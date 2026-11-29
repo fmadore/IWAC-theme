@@ -47,6 +47,17 @@ $ruled-section: ".blocks-inner > .block:not(:first-child):not(.block-pageTitle):
     border-block-start: 0;
 }
 
+// IwacSearch's page block draws the same 2px rule over its optional title
+// (`.iwac-search-block__title`, iwac-search.css), so a titled search block
+// that is not first on the page doubled it ~56px apart. Same exception, and
+// the title's own top margin goes too, so the gap below the rule is the
+// section's. Descendant rather than child: the theme does not render the
+// module's markup, and only one search block sits in a section.
+#{$ruled-section} .iwac-search-block__title {
+    border-block-start: 0;
+    margin-block-start: 0;
+}
+
 // Block groups: a container, never a card.
 .block-blockGroup {
 

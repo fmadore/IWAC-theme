@@ -20,8 +20,12 @@ body {
   // OpenType features: kerning + standard ligatures + contextual alternates
   // for cleaner Latin Extended (FR diacritics, AR transliteration). Body
   // copy uses old-style proportional figures so years and page numbers
-  // blend with lowercase letterforms rather than shouting.
-  font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "onum" 1, "pnum" 1;
+  // blend with lowercase letterforms rather than shouting — set through
+  // font-variant-numeric ONLY. font-feature-settings is inherited and applied
+  // after it, so "onum"/"pnum" here kept proportional figures switched on
+  // under every descendant's `tabular-nums` / `lining-nums` (tables, the
+  // modules' counts).
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
   font-variant-numeric: oldstyle-nums proportional-nums;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

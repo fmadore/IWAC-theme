@@ -110,7 +110,9 @@
 
 .carousel__counter-sep {
     color: var(--muted);
-    font-weight: 400;
+    // Besley (inherited from .carousel__counter) loads 500/600/800; 500 is
+    // the face a 400 request was already falling back to.
+    font-weight: 500;
 }
 
 // "3 / 12" is the right thing to read and the wrong thing to hear. The visible
