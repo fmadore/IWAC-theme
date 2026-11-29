@@ -92,7 +92,7 @@ body.item-set {
                 border-color var(--transition-fast);
 
             &::before {
-                @include icon-mask("../img/quote.svg");
+                @include icon-mask("../img/quote.svg", LinkText);
                 content: "";
                 width: 1em;
                 height: 1em;

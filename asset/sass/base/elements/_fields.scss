@@ -163,7 +163,10 @@ select {
     height: var(--size-control-lg);
     padding-inline-end: calc(var(--space-4) + var(--space-8));
 
-    // Dropdown arrow (theme-neutral SVG asset; visible on light + dark).
+    // Dropdown arrow. An external background image cannot read the page's
+    // colour (`currentColor` resolves to black inside it — 1.07:1 on the
+    // dark surface), so arrow-down.svg strokes a fixed #767676, which clears
+    // 3:1 on all four surfaces in both themes (4.0–4.5:1). It has no other user.
     background-image: url("../img/arrow-down.svg");
     background-position: calc(100% - 15px) center;
     background-size: 12px;

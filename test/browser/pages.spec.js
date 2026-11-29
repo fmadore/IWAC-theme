@@ -682,3 +682,34 @@ test('the hero ground stays a deep seed blue in dark mode, never the re-lit dark
         if (theme === 'dark') expect(ground).not.toBe(primary);
     }
 });
+
+for (const colorScheme of ['light', 'dark']) {
+    test(`the plate viewer's focus ring clears 3:1 on its scrim (${colorScheme})`, async ({ page }) => {
+        // --plate-accent is composed from the admin seed, so no token guard
+        // sees it; through 2.38 it was the seed + 12% white, 2.69:1 here.
+        await page.emulateMedia({ colorScheme });
+        await openFixture(page, 'page-about.en');
+        await page.locator('.plate-trigger').first().focus();
+        await page.keyboard.press('Enter');
+        const dialog = page.locator('dialog.plate-viewer[open]');
+        await expect(dialog).toBeVisible();
+        const ratio = await page.evaluate(() => {
+            const rgb = (css) => {
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.fillStyle = css;
+                ctx.fillRect(0, 0, 1, 1);
+                return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+            };
+            const lum = (c) => {
+                const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const focused = document.activeElement;
+            const ring = lum(rgb(getComputedStyle(focused).outlineColor));
+            const scrim = lum(rgb(getComputedStyle(focused.closest('dialog')).backgroundColor));
+            if (getComputedStyle(focused).outlineStyle === 'none') return 0;
+            return (Math.max(ring, scrim) + 0.05) / (Math.min(ring, scrim) + 0.05);
+        });
+        expect(ratio).toBeGreaterThanOrEqual(3);
+    });
+}

@@ -17,6 +17,9 @@ create.
 - Numbers in tables, and in module counts set to tabular figures, are no longer also asked for proportional old-style figures by the page's base style, so the figure style a component asks for is the one it gets. Running text keeps its old-style figures.
 - A titled IwacSearch block further down a page opens on one rule instead of two.
 - When the browser blocks site storage, the page still takes the visitor's light or dark system setting before it first appears, rather than only once the theme toggle script has loaded.
+- In dark mode the drop-down arrow on every select box (sort menus, advanced search) is visible again; it was drawn in black on the dark page.
+- The focus ring inside the full-screen image viewer is now a light blue that stands out against the black backdrop; it was a dark blue at under 3:1.
+- In Windows high-contrast mode, the "Cite" link icon, the collection icons on hierarchy cards and the expand/collapse arrows take the link colour, like the links they belong to.
 
 ## [2.38.2] - 2026-11-24
 
