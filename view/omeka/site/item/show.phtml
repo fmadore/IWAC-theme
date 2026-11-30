@@ -13,9 +13,7 @@ if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
 $this->headLink()->appendStylesheet($this->assetUrl('css/resource-page-blocks.css', 'Omeka'));
 $this->htmlElement('body')->appendAttribute('class', 'item resource show');
 
-$filterLocale = (bool) $this->siteSetting('filter_locale_values');
-$lang = $this->lang();
-$valueLang = $filterLocale ? [$lang, ''] : null;
+$valueLang = $this->ValueLanguages();
 ?>
 
 <?php // Wayfinding first, then identity: the trail says where this record sits,

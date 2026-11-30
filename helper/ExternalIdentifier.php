@@ -27,7 +27,12 @@ final class ExternalIdentifier extends AbstractHelper
 {
     private const WIKIDATA = '~^https?://(?:www\.|m\.)?wikidata\.org/(?:wiki|entity)/(?:Special:EntityPage/)?(Q[1-9][0-9]*)/?$~i';
 
-    private const DOI_URL = '~^https?://(?:dx\.)?doi\.org/(10\.[0-9]{4,9}/\S+)$~i';
+    /**
+     * The DOI is the resolver URL's path. A query or fragment (`?utm_source=…`,
+     * `#section`) is not part of it, so the match stops there before the path
+     * is decoded; a `?` that belongs to the DOI arrives encoded as `%3F`.
+     */
+    private const DOI_URL = '~^https?://(?:dx\.)?doi\.org/(10\.[0-9]{4,9}/[^\s?#]+)(?:[?#]\S*)?$~i';
 
     private const DOI_LITERAL = '~^(?:doi:\s*)?(10\.[0-9]{4,9}/\S+)$~i';
 

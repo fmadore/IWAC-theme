@@ -17,9 +17,7 @@ $this->inlineScript()->appendFile($this->assetUrl('js/minimasonry.min.js'));
 $this->inlineScript()->appendFile($this->assetUrl('js/dist/browse.min.js'));
 $this->htmlElement('body')->appendAttribute('class', $bodyClass);
 
-$filterLocale = (bool) $this->siteSetting('filter_locale_values');
-$lang = $this->lang();
-$valueLang = $filterLocale ? [$lang, ''] : null;
+$valueLang = $this->ValueLanguages();
 $layout = $this->BrowseLayout();
 $isGrid = $layout['isGrid'];
 // Site admin → Settings → Browse. Core's browse pages honour both terms; the

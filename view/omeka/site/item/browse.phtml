@@ -19,9 +19,7 @@ $escapeAttr = $this->plugin('escapeHtmlAttr');
 $this->headLink()->appendStylesheet($this->assetUrl('css/resource-page-blocks.css', 'Omeka'));
 $this->htmlElement('body')->appendAttribute('class', 'item resource browse item-set');
 
-$filterLocale = (bool) $this->siteSetting('filter_locale_values');
-$lang = $this->lang();
-$valueLang = $filterLocale ? [$lang, ''] : null;
+$valueLang = $this->ValueLanguages();
 
 $query = $this->params()->fromQuery();
 $query['item_set_id'] = $itemSet->id();

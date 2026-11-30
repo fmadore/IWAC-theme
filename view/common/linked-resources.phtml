@@ -46,9 +46,7 @@ if ($this->status()->isSiteRequest() && $this->siteSetting('exclude_resources_no
 // Set up locale.
 $valueLang = null;
 if ($this->status()->isSiteRequest()) {
-    $lang = $this->lang();
-    $filterLocale = (bool) $this->siteSetting('filter_locale_values');
-    $valueLang = $filterLocale ? [$lang, ''] : null;
+    $valueLang = $this->ValueLanguages();
 }
 
 $labelMap = [
@@ -130,6 +128,10 @@ if ($searching) {
     }
 } else {
     $totalCount = (int) $totalCount;
+    // Core supplies the total up front, so a page past the last is clamped
+    // before the rows are fetched: the rows and the pager then name the same
+    // page, rather than an empty table beside "26–26 of 26".
+    $page = min(max(1, $page), \OmekaTheme\Helper\LinkedResourcesPaging::pageCount($totalCount, $perPage));
     $allCount = (int) $objectResource->subjectValueTotalCount(null, $defaultResourceType, $siteId);
     // Flatten the grouped subject values into the row shape the shared
     // ledger-table partial expects.

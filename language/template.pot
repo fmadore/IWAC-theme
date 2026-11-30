@@ -38,7 +38,7 @@ msgstr ""
 msgid "Africa Multiple Cluster of Excellence - University of Bayreuth"
 msgstr ""
 
-#: view/common/linked-resources.phtml:201
+#: view/common/linked-resources.phtml:203
 msgid "All"
 msgstr ""
 
@@ -164,11 +164,11 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: view/common/linked-resources.phtml:194
+#: view/common/linked-resources.phtml:196
 msgid "Filter by relation"
 msgstr ""
 
-#: view/common/linked-resources.phtml:196
+#: view/common/linked-resources.phtml:198
 msgid "Filter:"
 msgstr ""
 
@@ -236,11 +236,11 @@ msgstr ""
 msgid "Item set"
 msgstr ""
 
-#: view/common/block-layout/item-with-metadata.phtml:63 view/common/linked-resources.phtml:56 view/omeka/site/index/search.phtml:28 view/omeka/site/item-set/browse.phtml:7
+#: view/common/block-layout/item-with-metadata.phtml:63 view/common/linked-resources.phtml:54 view/omeka/site/index/search.phtml:26 view/omeka/site/item-set/browse.phtml:7
 msgid "Item sets"
 msgstr ""
 
-#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:185 view/common/linked-resources.phtml:55 view/omeka/site/index/search.phtml:27 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:49
+#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:185 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:25 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:47
 msgid "Items"
 msgstr ""
 
@@ -280,11 +280,11 @@ msgstr ""
 msgid "Main navigation"
 msgstr ""
 
-#: helper/ResourceTags.php:44 view/common/block-layout/item-with-metadata.phtml:73 view/common/linked-resources.phtml:57 view/common/resource-page-block-layout/media-list.phtml:8 view/omeka/site/index/search.phtml:29 view/omeka/site/media/browse.phtml:7
+#: helper/ResourceTags.php:44 view/common/block-layout/item-with-metadata.phtml:73 view/common/linked-resources.phtml:55 view/common/resource-page-block-layout/media-list.phtml:8 view/omeka/site/index/search.phtml:27 view/omeka/site/media/browse.phtml:7
 msgid "Media"
 msgstr ""
 
-#: view/common/linked-resources.phtml:154
+#: view/common/linked-resources.phtml:156
 msgid "Newest first"
 msgstr ""
 
@@ -312,15 +312,15 @@ msgstr ""
 msgid "No pages found"
 msgstr ""
 
-#: view/common/linked-resources.phtml:160 view/omeka/site/item/browse.phtml:100
+#: view/common/linked-resources.phtml:162 view/omeka/site/item/browse.phtml:98
 msgid "No resources match your search."
 msgstr ""
 
-#: view/omeka/site/index/search.phtml:22
+#: view/omeka/site/index/search.phtml:20
 msgid "No result found"
 msgstr ""
 
-#: view/common/linked-resources.phtml:155
+#: view/common/linked-resources.phtml:157
 msgid "Oldest first"
 msgstr ""
 
@@ -348,7 +348,7 @@ msgstr ""
 msgid "Pagination"
 msgstr ""
 
-#: view/omeka/site/media/show.phtml:33
+#: view/omeka/site/media/show.phtml:31
 msgid "Part of %s"
 msgstr ""
 
@@ -396,19 +396,19 @@ msgstr ""
 msgid "Search by title…"
 msgstr ""
 
-#: view/omeka/site/index/search.phtml:19
+#: view/omeka/site/index/search.phtml:17
 msgid "Search results for “%s”"
 msgstr ""
 
-#: view/common/resource-browse.phtml:51 view/common/search-form.phtml:60 view/omeka/site/item/browse.phtml:68
+#: view/common/resource-browse.phtml:49 view/common/search-form.phtml:60 view/omeka/site/item/browse.phtml:66
 msgid "Search the collection"
 msgstr ""
 
-#: view/omeka/site/item/browse.phtml:121
+#: view/omeka/site/item/browse.phtml:119
 msgid "Search the items in this set by title"
 msgstr ""
 
-#: view/common/linked-resources.phtml:181
+#: view/common/linked-resources.phtml:183
 msgid "Search the linked resources by title"
 msgstr ""
 
@@ -420,7 +420,7 @@ msgstr ""
 msgid "Site menu"
 msgstr ""
 
-#: view/omeka/site/index/search.phtml:26
+#: view/omeka/site/index/search.phtml:24
 msgid "Site pages"
 msgstr ""
 
@@ -480,11 +480,11 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: view/common/linked-resources.phtml:156
+#: view/common/linked-resources.phtml:158
 msgid "Title (A-Z)"
 msgstr ""
 
-#: view/common/linked-resources.phtml:157
+#: view/common/linked-resources.phtml:159
 msgid "Title (Z-A)"
 msgstr ""
 
@@ -504,7 +504,7 @@ msgstr ""
 msgid "Value Annotations"
 msgstr ""
 
-#: view/omeka/site/index/search.phtml:75
+#: view/omeka/site/index/search.phtml:73
 msgid "View all results (%s total)"
 msgstr ""
 
@@ -544,10 +544,10 @@ msgstr ""
 msgid "show submenu for “%s”"
 msgstr ""
 
-#: view/common/linked-resources.phtml:161 view/omeka/site/item/browse.phtml:110
+#: view/common/linked-resources.phtml:163 view/omeka/site/item/browse.phtml:108
 msgid "{count} resources found"
 msgstr ""
 
-#: view/common/linked-resources.phtml:162 view/omeka/site/item/browse.phtml:111
+#: view/common/linked-resources.phtml:164 view/omeka/site/item/browse.phtml:109
 msgid "{count} resources on this page"
 msgstr ""

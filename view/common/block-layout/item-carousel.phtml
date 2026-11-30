@@ -33,9 +33,10 @@
  *
  * ADMIN OPTIONS. Honoured: items per slide (as the >=1024px column count — the
  * two narrower steps are the theme's, replacing slick's single JS breakpoint),
- * thumbnail type, title source, caption, text align, "fill entire slide"
+ * title source, caption, text align, "fill entire slide"
  * (-> object-fit: cover; the other stretch modes keep the plate uncropped), and
- * auto-slide duration. Deliberately not honoured: "Overlay title/caption", which
+ * auto-slide duration. Thumbnail type is only a fallback: the plate prefers the
+ * `large` derivative (see where $src is chosen below). Deliberately not honoured: "Overlay title/caption", which
  * needs a scrim over the image and the register bans atmospheric gradients — the
  * caption stays below the plate; and "Infinite loop", which a scroll-snap track
  * cannot do without cloned slides — the counter and progress rule report extent
@@ -50,8 +51,7 @@ $escape = $this->plugin('escapeHtml');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
 $translate = $this->plugin('translate');
 
-$filterLocale = (bool) $this->siteSetting('filter_locale_values');
-$valueLang = $filterLocale ? [$this->lang(), ''] : null;
+$valueLang = $this->ValueLanguages();
 
 $thumbnailType = isset($thumbnailType) ? $thumbnailType : 'large';
 $showTitleOption = isset($showTitleOption) ? $showTitleOption : 'item_title';

@@ -5,9 +5,7 @@ $item = $media->item();
 $this->headLink()->appendStylesheet($this->assetUrl('css/resource-page-blocks.css', 'Omeka'));
 $this->htmlElement('body')->appendAttribute('class', 'media resource show');
 
-$filterLocale = (bool) $this->siteSetting('filter_locale_values');
-$lang = $this->lang();
-$valueLang = $filterLocale ? [$lang, ''] : null;
+$valueLang = $this->ValueLanguages();
 ?>
 
 <?php // Same trail as the item page, with the parent item as its own crumb: a

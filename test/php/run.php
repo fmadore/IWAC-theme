@@ -1085,6 +1085,41 @@ namespace IwacThemeTest {
         check(str_contains($explicit, '>Explicit</a>'), 'explicit heading overridden');
     });
 
+    test('ValueLanguages lists the locale, its primary language and the untagged value', function () {
+        $vl = \OmekaTheme\Helper\ValueLanguages::class;
+        same(['en-US', 'en_US', 'en', ''], $vl::fromLocale('en-US'));
+        same(['en_US', 'en-US', 'en', ''], $vl::fromLocale('en_US'));
+        same(['fr', ''], $vl::fromLocale('fr'));
+        same([''], $vl::fromLocale(''));
+
+        same(null, (new FakeView())->ValueLanguages(), 'no filter unless the site setting is on');
+        $filtered = new FakeView([], ['filter_locale_values' => true]);
+        $filtered->helpers['lang'] = static fn (): string => 'en-US';
+        same(['en-US', 'en_US', 'en', ''], $filtered->ValueLanguages());
+    });
+
+    test('a locale-filtered card keeps a heading tagged with the primary language', function () {
+        require_once __DIR__ . '/fake-omeka.php';
+        $site = new \IwacThemeTest\Fixtures\Site(1, 'westafrica', 'IWAC', '', [], [], '');
+        $item = (new \IwacThemeTest\Fixtures\Resource($site, 'items', 990001, 'fallback'))
+            ->with('dcterms:title', [new \IwacThemeTest\Fixtures\Value('The English title', 'en')]);
+        $render = static fn (?array $valueLang): string => (new FakeView())->render('common/resource-card.phtml', [
+            'resource' => $item,
+            'isGrid' => true,
+            'valueLang' => $valueLang,
+            'liClass' => 'item',
+            'decorationClass' => '',
+            'headingTerm' => 'dcterms:title',
+            'bodyTerm' => null,
+            'bodyTruncate' => '',
+            'showThumbnail' => false,
+        ]);
+        // What core's own templates pass: the fake now drops the `en` value,
+        // as Omeka 4.2.1 does, so the regression is visible here.
+        check(str_contains($render(['en-US', '']), '>[Untitled]</a>'), 'fake does not match core language filtering');
+        check(str_contains($render(\OmekaTheme\Helper\ValueLanguages::fromLocale('en-US')), '>The English title</a>'), 'en title dropped on an en-US site');
+    });
+
     test('the linked-resources search form and feedback come from one partial (T-25)', function () {
         $fake = new FakeView([], [], ['page' => '2', 'resource_property' => 'items:3', 'lr_q' => 'old']);
         $fake->helpers['queryToHiddenInputs'] = static function (array $skip = []) use ($fake): string {
@@ -1133,6 +1168,73 @@ namespace IwacThemeTest {
             same(2, substr_count($source, "partial('common/linked-resources-search'"), $template);
             check(!str_contains($source, 'linked-resources__search-input'), "$template still has its own copy");
         }
+    });
+
+    test('a stale page on a media relation is clamped before its rows are fetched', function () {
+        // 26 media pointing here, 25 a page: page 3 does not exist.
+        $resource = new class {
+            public array $asked = [];
+
+            public function id(): int
+            {
+                return 7;
+            }
+
+            public function resourceName(): string
+            {
+                return 'items';
+            }
+
+            public function subjectValueTotalCount($property = null, $resourceType = null, $siteId = null): int
+            {
+                return 26;
+            }
+
+            public function subjectValues($page = null, $perPage = null, $propertyId = null, $resourceType = null, $siteId = null): array
+            {
+                $this->asked[] = (int) $page;
+                $media = new class {
+                    public function displayTitle($default = null, $lang = null): string
+                    {
+                        return 'Plate 26';
+                    }
+                };
+                return (int) $page === 2
+                    ? [[['val' => new class($media) {
+                        public function __construct(private object $media)
+                        {
+                        }
+
+                        public function resource(): object
+                        {
+                            return $this->media;
+                        }
+                    }, 'property_label' => 'Subject', 'property_alternate_label' => null]]]
+                    : [];
+            }
+        };
+        $fake = new FakeView([], [], ['lr_page' => '3', 'resource_property' => 'media:3']);
+        $fake->helpers['url'] = static fn ($route = null, array $params = [], array $options = [], bool $reuse = false): string
+            => '/item/7?' . http_build_query($options['query'] ?? []);
+        $fake->helpers['inlineScript'] = static fn () => new class {
+            public function appendFile(string $src): self
+            {
+                return $this;
+            }
+        };
+        $fake->render('common/linked-resources.phtml', [
+            'objectResource' => $resource,
+            'totalCount' => 26,
+            'resourceProperty' => 'media:3',
+            'propertyId' => '3',
+            'resourceType' => 'media',
+            'resourcePropertiesAll' => ['items' => [], 'item_sets' => [], 'media' => [['compound_id' => 'media:3', 'property_id' => 3, 'label' => 'Subject', 'label_is_translatable' => true, 'term' => 'dcterms:subject']]],
+        ]);
+        same([2], $resource->asked, 'rows fetched for the last page, not the stale one');
+        $table = array_values(array_filter($fake->partials, static fn (array $p): bool => $p[0] === 'common/linked-resources-table'));
+        same(1, count($table[0][1]['rows']), 'the table lists the row the pager promises');
+        $pager = array_values(array_filter($fake->partials, static fn (array $p): bool => $p[0] === 'common/pagination'));
+        same(2, $pager[0][1]['currentPage'] ?? null, 'the pager names the same page');
     });
 
     test('item browse delegates to the shared listing unless it is an item set', function () {
@@ -2453,6 +2555,17 @@ namespace IwacThemeTest {
         $sici = $id(fakeUri('https://doi.org/10.1002/%28SICI%291097-4571%28199806%2949%3A8%3C693%3A%3AAID-ASI4%3E3.0.CO%3B2-0'));
         same('10.1002/(SICI)1097-4571(199806)49:8<693::AID-ASI4>3.0.CO;2-0', $sici['id']);
         same('https://doi.org/10.1002/(SICI)1097-4571(199806)49:8%3C693::AID-ASI4%3E3.0.CO;2-0', $sici['url']);
+
+        // A query or fragment on the resolver URL is not part of the DOI; an
+        // encoded `?` inside the path is.
+        $plain = ['scheme' => 'doi', 'id' => '10.1234/example', 'url' => 'https://doi.org/10.1234/example', 'label' => 'DOI'];
+        same($plain, $id(fakeUri('https://doi.org/10.1234/example?utm_source=catalogue')));
+        same($plain, $id(fakeUri('https://doi.org/10.1234/example#section-2')));
+        same($plain, $id(fakeUri('https://doi.org/10.1234/example?a=1#b')));
+        $encoded = $id(fakeUri('https://doi.org/10.1234/what%3Fnot'));
+        same('10.1234/what?not', $encoded['id']);
+        same('https://doi.org/10.1234/what%3Fnot', $encoded['url']);
+        same(null, $id(fakeUri('https://doi.org/10.1234/?x=1')), 'nothing after the prefix');
 
         same(null, $id(fakeUri('https://example.org/10.1234/x')));
         same(null, $id(fakeValue('iwac-index-0000001'), 'dcterms:identifier'));

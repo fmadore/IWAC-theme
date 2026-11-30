@@ -595,8 +595,17 @@ final class Resource
         return $this->resourceName;
     }
 
+    /**
+     * Core's displayTitle(): a `dcterms:title` value written with with() is
+     * matched against $lang exactly as core matches it, so a locale filter
+     * that leaves out the title's tag prints the default, as it does live.
+     */
     public function displayTitle($default = null, $lang = null): string
     {
+        if (isset($this->values['dcterms:title'])) {
+            $title = $this->value('dcterms:title', ['lang' => $lang]);
+            return $title ? $title->value() : (string) ($default ?? '[Untitled]');
+        }
         return $this->title !== '' ? $this->title : (string) $default;
     }
 
@@ -629,6 +638,12 @@ final class Resource
     public function value(string $term, array $options = [])
     {
         $values = $this->values[$term] ?? [];
+        // Core (4.2.1) keeps a value only when its language is in the list,
+        // compared exactly: 'en' does not match a filter of ['en-US', ''].
+        if (isset($options['lang'])) {
+            $langs = (array) $options['lang'];
+            $values = array_values(array_filter($values, static fn (Value $v): bool => in_array($v->lang(), $langs, true)));
+        }
         if (!empty($options['all'])) {
             return $values;
         }
