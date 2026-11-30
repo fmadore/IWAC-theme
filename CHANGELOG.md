@@ -34,6 +34,12 @@ create.
 - The "All" count on the Linked resources filter groups its thousands like every other count ("16 715", not "16715").
 - The list of a section's sub-pages is announced to screen readers as "Pages in this section" (French: "Pages de cette section"); it was the only unnamed navigation region.
 - A media page's title and its "Part of" link, and the titles in site search results, are marked with the record's language, so screen readers pronounce French titles as French on the English site. Card titles no longer repeat the page's own language.
+- With "Filter values based on site locale" turned on, a title or browse heading tagged with the plain language (`en`, `fr`) is no longer dropped for "[Untitled]" on a site whose locale names a region (`en-US`). Browse pages, cards, the browse-preview and carousel blocks, site search, item and media pages and the Linked resources block now accept the site's locale, its language and untagged values.
+- Using the pagers of the item-set ledger and the Linked resources block in quick succession no longer loses one of them from the address: reloading or bookmarking the page reopens both tables where they were.
+- DOI links whose catalogue URL carries a query string or a fragment (`?utm_source=…`, `#…`) point at the DOI itself, rather than at an identifier with the query folded into it.
+- A stale page number on a media or item-set relation in the Linked resources block shows the last page, as the pager says, instead of an empty table.
+- `npm run check:tokens` and the published `tokens.json` read only the authored scripts in `asset/js/`, so a custom property removed from a script no longer stays listed because the committed minified copy still sets it.
+- `npm run test:live:lighthouse` says how many pages it compared with a baseline, instead of reporting every measured page "within their baseline" when none was committed. The baseline is now committed in `e2e/lighthouse-baseline.json`.
 
 ## [2.38.2] - 2026-11-24
 

@@ -1,0 +1,88 @@
+{
+  "_": "Written by `npm run test:live:lighthouse -- --baseline-from=<dir>` (scripts/check-lighthouse-live.js), never by hand.",
+  "site": "https://islam.zmo.de/s/westafrica/",
+  "lighthouse": "13.6.0",
+  "chromium": "159.0.8154.6",
+  "measuredFrom": [
+    "46353431659.1",
+    "46369820652.1",
+    "46369841298.1"
+  ],
+  "pages": {
+    "home": {
+      "performance": 0.97,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "document": 11593,
+      "stylesheet": 51830,
+      "font": 348875,
+      "script": 58946,
+      "image": 72386,
+      "data": 0,
+      "thirdParty": 0,
+      "requests": 37,
+      "serverResponseTime": 225
+    },
+    "search": {
+      "performance": 0.89,
+      "accessibility": 0.97,
+      "best-practices": 1,
+      "seo": 0.92,
+      "document": 19061,
+      "stylesheet": 48351,
+      "font": 123402,
+      "script": 125415,
+      "image": 197325,
+      "data": 2915,
+      "thirdParty": 0,
+      "requests": 44,
+      "serverResponseTime": 244
+    },
+    "everything": {
+      "performance": 0.89,
+      "accessibility": 0.97,
+      "best-practices": 1,
+      "seo": 0.92,
+      "document": 25442,
+      "stylesheet": 48346,
+      "font": 123401,
+      "script": 125421,
+      "image": 197300,
+      "data": 2916,
+      "thirdParty": 0,
+      "requests": 44,
+      "serverResponseTime": 249
+    },
+    "collection-overview": {
+      "performance": 0.8,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "document": 11242,
+      "stylesheet": 51299,
+      "font": 242672,
+      "script": 130643,
+      "image": 25524,
+      "data": 81215,
+      "thirdParty": 0,
+      "requests": 42,
+      "serverResponseTime": 233
+    },
+    "article": {
+      "performance": 0.98,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "document": 22980,
+      "stylesheet": 45629,
+      "font": 348885,
+      "script": 63420,
+      "image": 64745,
+      "data": 0,
+      "thirdParty": 0,
+      "requests": 43,
+      "serverResponseTime": 634
+    }
+  }
+}

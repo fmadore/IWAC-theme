@@ -184,8 +184,8 @@ function measure(lhr) {
 
 /** One Lighthouse run of url in a fresh browser; throws on a run that did not complete. */
 async function runOnce(lighthouse, url) {
-    // A fresh browser, so a fresh profile: no HTTP cache and no service worker
-    // (the theme installs one) carried over from the last run.
+    // A fresh browser, so a fresh profile: no HTTP cache carried over from
+    // the last run. (The theme ships no service worker; docs/PWA.md says why.)
     const port = await freePort();
     const browser = await chromium.launch({ channel: 'chromium', args: [`--remote-debugging-port=${port}`] });
     try {
@@ -447,7 +447,14 @@ async function main() {
         console.error(`\nReports: ${path.relative(ROOT, OUT)}/<page>.html. A deliberate change re-baselines with --baseline-from.\n`);
         return 1;
     }
-    console.log(`✓ lighthouse-live: ${pages.length} page(s) within their baseline (median of ${args.runs} runs)`);
+    // Say what was actually held against a baseline: a page without one was
+    // measured and its absolute checks ran, but nothing was compared.
+    const compared = lines.length;
+    if (compared === pages.length) {
+        console.log(`✓ lighthouse-live: ${pages.length} page(s) within their baseline (median of ${args.runs} runs)`);
+    } else {
+        console.log(`✓ lighthouse-live: measured ${pages.length} page(s), compared ${compared} with a baseline (median of ${args.runs} runs); ${pages.length - compared} have none — commit one with --baseline-from`);
+    }
     return 0;
 }
 
