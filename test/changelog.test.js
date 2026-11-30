@@ -70,7 +70,7 @@ test('the repository changelog keeps an [Unreleased] section and its link refere
     assert.ok(versions.length > 0, 'no dated version sections');
     for (const version of versions) {
         assert.ok(changelogSection(text, version), `CHANGELOG.md ${version} has no notes`);
-        assert.match(text, new RegExp(`^\\[${version.replace(/\./g, '\\.')}\\]: https://`, 'm'), `no link reference for ${version}`);
+        assert.match(text, new RegExp(`^\\[${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]: https://`, 'm'), `no link reference for ${version}`);
     }
     // Every other second-level heading is the pointer to older history.
     for (const [, name] of text.matchAll(/^## (?!\[)(.+)$/gm)) {
@@ -89,4 +89,9 @@ test('the current version has notes, so release.yml can publish them', () => {
     assert.equal(result.status, 0, result.stderr);
     assert.ok(result.stdout.trim().length > 0);
     assert.equal(spawnSync(process.execPath, ['scripts/changelog-section.js', '0.0.0'], { cwd: ROOT }).status, 1);
+});
+
+test('changelogSection strips nested and unclosed HTML comments completely', () => {
+    const text = '## [1.0.0] - 2026-01-01\n\nkept <!<!-- x -->-- also <!-- open\n';
+    assert.equal(changelogSection(text, '1.0.0'), 'kept');
 });

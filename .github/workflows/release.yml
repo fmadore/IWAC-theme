@@ -4,6 +4,12 @@ name: Release
 #
 #     git tag v2.9.5 && git push origin v2.9.5
 #
+# To rebuild the asset of an existing tag, dispatch the workflow ON the tag
+# (there is no tag input: an input ref would make every gate check out a
+# caller-chosen ref beside a shared cache, CodeQL's cache-poisoning finding):
+#
+#     gh workflow run release.yml --ref v2.9.5
+#
 # Four jobs, so that nothing ships unchecked and no build code runs with a
 # write token:
 #
@@ -38,11 +44,8 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # Run it on an existing tag (`--ref vX.Y.Z`); a branch run fails at once.
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Existing tag to (re)build the release asset for, e.g. v2.9.5'
-        required: true
 
 permissions:
   contents: read
@@ -57,7 +60,7 @@ env:
   OMEKA_S_SHA256: cc27d1c7aca0209523d19aa285f4a08e29e34950dcc446951a7c1311de348e82
 
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -66,8 +69,6 @@ jobs:
     uses: ./.github/workflows/build.yml
     permissions:
       contents: read
-    with:
-      ref: ${{ github.event.inputs.tag || github.ref }}
 
   build:
     name: Build and verify installable archive
@@ -78,12 +79,11 @@ jobs:
       tag: ${{ steps.v.outputs.tag }}
       zip: ${{ steps.zip.outputs.name }}
     env:
-      TAG_INPUT: ${{ github.event.inputs.tag || github.ref_name }}
+      TAG_INPUT: ${{ github.ref_name }}
     steps:
       # fetch-depth 0 so the ancestry check below can see the default branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -95,6 +95,10 @@ jobs:
       - name: Resolve tag and version
         id: v
         run: |
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::error::Run the release on a tag (gh workflow run release.yml --ref vX.Y.Z), not on $GITHUB_REF"
+            exit 1
+          fi
           echo "tag=$TAG_INPUT" >> "$GITHUB_OUTPUT"
           echo "version=${TAG_INPUT#v}" >> "$GITHUB_OUTPUT"
 

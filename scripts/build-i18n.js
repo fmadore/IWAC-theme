@@ -337,7 +337,14 @@ const outputs = [
 
 let changed = false;
 for (const [file, content] of outputs) {
-    const current = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.alloc(0);
+    // One read, no existence check first: nothing can change in between.
+    let current;
+    try {
+        current = fs.readFileSync(file);
+    } catch (err) {
+        if (err.code !== 'ENOENT') throw err;
+        current = Buffer.alloc(0);
+    }
     const next = Buffer.isBuffer(content) ? content : Buffer.from(content, 'utf8');
     // Git may check text catalogs out as CRLF on Windows. Compare their
     // normalized text so `--check` reports content drift, not platform EOLs.

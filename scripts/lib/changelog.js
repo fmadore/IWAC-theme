@@ -24,7 +24,32 @@ function changelogSection(text, name) {
     if (!heading) return null;
     const rest = source.slice(heading.index + heading[0].length);
     const end = rest.search(/^## |^\[[^\]]+\]: /m);
-    return (end === -1 ? rest : rest.slice(0, end)).replace(/<!--[\s\S]*?-->/g, '').trim();
+    return stripHtmlComments(end === -1 ? rest : rest.slice(0, end)).trim();
+}
+
+/**
+ * Remove every `<!-- … -->`, and an unclosed `<!--` with everything after it.
+ * Repeated until nothing changes: one pass can reassemble a `<!--` from the
+ * pieces around a removed comment (`<!<!-- -->--` → `<!--`; CodeQL
+ * js/incomplete-multi-character-sanitization).
+ */
+function stripHtmlComments(text) {
+    let previous;
+    do {
+        previous = text;
+        let out = '';
+        let i = 0;
+        for (;;) {
+            const open = text.indexOf('<!--', i);
+            if (open === -1) { out += text.slice(i); break; }
+            out += text.slice(i, open);
+            const close = text.indexOf('-->', open + 4);
+            if (close === -1) break;
+            i = close + 3;
+        }
+        text = out;
+    } while (text !== previous);
+    return text;
 }
 
 /**

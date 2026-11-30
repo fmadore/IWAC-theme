@@ -88,10 +88,18 @@ async function serveFixture(browserPage, name, options = {}) {
         }
         if (url.pathname.startsWith(THEME_PREFIX)) {
             const file = path.resolve(ROOT, decodeURIComponent(url.pathname.slice(THEME_PREFIX.length)));
-            if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+            if (!file.startsWith(ROOT + path.sep)) {
                 return route.fulfill({ status: 404, body: '' });
             }
-            return route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+            // Read straight away: a missing file or a directory (EISDIR) is a
+            // 404, with no stat-then-read window in between.
+            let body;
+            try {
+                body = fs.readFileSync(file);
+            } catch {
+                return route.fulfill({ status: 404, body: '' });
+            }
+            return route.fulfill({ contentType: TYPES[path.extname(file)] || 'application/octet-stream', body });
         }
         if (url.pathname.startsWith('/files/')) {
             return route.fulfill({ contentType: 'image/png', body: PLACEHOLDER });

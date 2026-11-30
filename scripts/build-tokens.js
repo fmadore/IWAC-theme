@@ -303,8 +303,23 @@ function resolveValue(value, scope, depth = 0) {
 /*  SCSS parsing                                                      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Read a file, or null when it does not exist. One call, so nothing can change
+ * between an existence check and the read (CodeQL js/file-system-race).
+ */
+function readIfExists(file) {
+    try {
+        return fs.readFileSync(file, 'utf8');
+    } catch (err) {
+        if (err.code === 'ENOENT') return null;
+        throw err;
+    }
+}
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 function readSeed(scss, name) {
-    const m = scss.match(new RegExp(name.replace(/[-]/g, '\\-') + '\\s*:\\s*(#[0-9a-fA-F]{3,8})'));
+    const m = scss.match(new RegExp(escapeRegExp(name) + '\\s*:\\s*(#[0-9a-fA-F]{3,8})'));
     return m ? normalizeHex(m[1]) : null;
 }
 
@@ -675,11 +690,11 @@ const GENERATED_KEY_PREFIX = 'theme/';
  */
 function syncSidecarPalette(siblingDir, tokens) {
     const sidecarPath = path.join(siblingDir, SIDECAR_REL);
-    if (!fs.existsSync(sidecarPath)) return null;
-
     let sidecar;
     try {
-        sidecar = JSON.parse(fs.readFileSync(sidecarPath, 'utf8'));
+        const raw = readIfExists(sidecarPath);
+        if (raw === null) return null;
+        sidecar = JSON.parse(raw);
     } catch (err) {
         console.warn('  ! sidecar unreadable, palette NOT synced: ' + sidecarPath
             + ' (' + err.message + ')');
@@ -850,7 +865,7 @@ function main() {
         : '';
     for (const [sib, dir] of sidecarSyncs) {
         const out = path.join(dir, GUARD_CORE_SIBLING_REL);
-        if (fs.existsSync(out) && fs.readFileSync(out, 'utf8') === guardSrc) continue;
+        if (readIfExists(out) === guardSrc) continue;
         fs.mkdirSync(path.dirname(out), { recursive: true });
         fs.writeFileSync(out, guardSrc);
         console.log('  wrote ' + path.join(sib, GUARD_CORE_SIBLING_REL));
@@ -871,8 +886,8 @@ function main() {
     }
 
     // 3. docs
-    if (fs.existsSync(DESIGN_DOC)) {
-        let doc = fs.readFileSync(DESIGN_DOC, 'utf8');
+    let doc = readIfExists(DESIGN_DOC);
+    if (doc !== null) {
         const typeMap = parseTypeMap(lightDecls);
         let r = replaceBetween(doc, 'TOKEN-TABLE', mainTable(tokens));
         if (r.ok) doc = r.doc; else console.warn('  ! DESIGN-SYSTEM.md: TOKEN-TABLE markers missing');

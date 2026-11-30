@@ -11,6 +11,11 @@ create.
 
 ## [Unreleased]
 
+### Security
+
+- Resolved the open CodeQL code-scanning alerts. The Quality workflow no longer takes a ref to check out: a manual release rebuild now runs on the tag itself (`gh workflow run release.yml --ref vX.Y.Z`; the `tag` input is gone, and a run started on a branch stops at once), so no job checks out a caller-chosen ref beside a shared npm or Playwright cache. The build and test scripts read files without a separate existence check, escape every regular-expression character they interpolate, and strip HTML comments from release notes without leaving a partial `<!--` behind.
+
+
 ## [2.38.3] - 2026-11-30
 
 ### Changed

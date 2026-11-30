@@ -7,13 +7,9 @@ on:
   # Also a reusable workflow: release.yml calls it on the tagged tree and will
   # not publish unless every job here passes. A reusable call ignores path
   # filters, so the whole suite always runs.
+  # It takes no ref input: the caller always runs on the tag itself, so
+  # every job checks out the triggering ref and never a caller-chosen one.
   workflow_call:
-    inputs:
-      ref:
-        description: 'The ref to check out (the release tag); empty means the triggering ref'
-        type: string
-        required: false
-        default: ''
 
 permissions:
   contents: read
@@ -28,9 +24,9 @@ env:
   OMEKA_S_SHA256: cc27d1c7aca0209523d19aa285f4a08e29e34950dcc446951a7c1311de348e82
 
 # The event is part of the group: when release.yml calls this workflow, the
-# github context is the caller's, and a release rebuilt by hand runs on a
-# branch ref — without the event name, the next push to that branch would
-# cancel the release's gates mid-run (and the release with them).
+# github context is the caller's — without the event name, a release run and
+# a Quality run on the same ref would cancel each other's gates mid-run (and
+# the release with them).
 concurrency:
   group: quality-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
@@ -42,7 +38,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -94,7 +89,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -151,7 +145,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -186,7 +179,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       # PHPStan is installed by setup-php, so composer.json — which ships in
