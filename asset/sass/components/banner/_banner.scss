@@ -617,6 +617,28 @@
     to   { transform: scale(1); }
 }
 
+// Forced colours (Windows High Contrast). The plate is a ground colour, a
+// multiplied photograph, a halftone screen and a scrim; the mode drops the
+// first and the last, and the photograph stayed under the system-coloured
+// text — legible only through the browser's backplates, and in the light
+// scheme a collage of newsprint behind every line (#33). As on the plate page
+// head (_page-head.scss): hide the layers, keep the text in system colours,
+// and close the hero with a rule so it still reads as an opening.
+@media (forced-colors: active) {
+    .banner {
+        background: Canvas;
+        border-block-end: 2px solid CanvasText;
+
+        &.has-text::before {
+            display: none;
+        }
+    }
+
+    .banner__media {
+        display: none;
+    }
+}
+
 @keyframes bannerFadeIn {
     from {
         opacity: 0;

@@ -7,7 +7,10 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
 const files = [
+    path.join(ROOT, 'eslint.config.js'),
     path.join(ROOT, 'playwright.config.js'),
+    path.join(ROOT, 'playwright.local.config.js'),
+    path.join(ROOT, 'stylelint.config.js'),
 ];
 
 function collect(directory) {

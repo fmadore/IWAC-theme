@@ -8,8 +8,10 @@ table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    border-radius: var(--radius-md);
-    overflow: hidden;
+    // No `overflow: hidden`: it was there to clip rounded corners (the radius
+    // has been 0 since 2.33), and it made every table the clip box of its
+    // sticky descendants, so a sticky first column inside a horizontally
+    // scrolling wrapper scrolled away with the rest (#55).
 
     th,
     td {

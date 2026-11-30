@@ -51,7 +51,7 @@ if ($useModule) {
     $query     = $this->params()->fromQuery('fulltext_search');
 }
 // Any page can carry ?q[]=x: an array is not a query, and casting it would
-// warn and print "Array" in the field (item/search.phtml guards the same way).
+// warn and print "Array" in the field.
 $query = is_scalar($query) ? (string) $query : '';
 ?>
 <?php

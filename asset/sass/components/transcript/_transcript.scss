@@ -12,7 +12,7 @@
 //
 // No JS and no animation beyond the caret. The disclosure line is drawn as a
 // press "continued" rule — a hairline across the reading measure with a
-// tracked uppercase label on it — not a button box; the surrounding ledger
+// small sans label on it — not a button box; the surrounding ledger
 // already speaks in rules.
 //
 // Both halves inherit the row's bibo:content typography (reading serif,
@@ -38,7 +38,7 @@
         color: var(--ink-light);
         cursor: pointer;
         // Kill the UA disclosure triangle in both engines; the caret below is
-        // the theme's own (Bootstrap Icons mask, per the icon-system stance).
+        // the theme's own (a Lucide mask, per the icon-system stance).
         list-style: none;
         transition:
             color var(--transition-fast),

@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Advisory only: CI and the release archive are tested against the Omeka
       # S release pinned as OMEKA_S_VERSION in build.yml/release.yml. This says

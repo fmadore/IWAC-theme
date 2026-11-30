@@ -1418,6 +1418,11 @@ namespace IwacThemeTest {
         } finally {
             ini_set('error_log', (string) $previousLog);
             @unlink($snapshot);
+            if (OMEKA_PATH === $root) {
+                @rmdir($root . '/files/iwac-visualizations');
+                @rmdir($root . '/files');
+                @rmdir($root);
+            }
         }
     });
 
@@ -2106,6 +2111,11 @@ namespace IwacThemeTest {
         } finally {
             ini_set('error_log', (string) $previousLog);
             @unlink($snapshot);
+            if (OMEKA_PATH === $root) {
+                @rmdir($root . '/files/iwac-visualizations');
+                @rmdir($root . '/files');
+                @rmdir($root);
+            }
         }
     }
 

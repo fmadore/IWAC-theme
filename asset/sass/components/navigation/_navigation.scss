@@ -134,8 +134,7 @@
             cursor: pointer;
             margin-bottom: 0;
 
-            &:hover>a,
-            &.focus>a {
+            &:hover>a {
                 color: var(--ink-strong);
             }
 
@@ -221,7 +220,7 @@
                         width: var(--text-xs);
                         height: var(--text-xs);
                         color: var(--muted);
-                        transition: background-color var(--transition-fast), transform var(--transition-fast);
+                        transition: color var(--transition-fast), transform var(--transition-fast);
                     }
 
                     &:hover {

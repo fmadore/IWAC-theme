@@ -47,12 +47,16 @@ const GROUPS = [
     },
     {
         outputs: ['tokens.json', 'docs/DESIGN-SYSTEM.md'],
-        inputs: ['asset/sass/abstracts/', 'asset/sass/base/', 'view/layout/layout.phtml', 'scripts/build-tokens.js',
-            'scripts/lib/', 'package.json'],
+        // The vocabulary (`names`) is collected from all of asset/sass/, view/
+        // and the authored scripts (scripts/lib/theme-tokens.js), so a new
+        // component custom property anywhere there is an input.
+        inputs: ['asset/sass/', 'view/', 'asset/js/', 'scripts/build-tokens.js', 'scripts/lib/', 'package.json'],
         rebuild: 'npm run build:tokens',
     },
     {
-        outputs: ['language/template.pot', 'language/fr.mo'],
+        // fr.po is both: a translator edits it, and build-i18n rewrites its
+        // references and adds new msgids on every build.
+        outputs: ['language/template.pot', 'language/fr.mo', 'language/fr.po'],
         inputs: ['view/', 'helper/', 'config/', 'language/fr.po', 'scripts/build-i18n.js'],
         rebuild: 'npm run build:i18n',
     },
@@ -101,7 +105,9 @@ let failed = false;
 for (const group of GROUPS) {
     const stale = changed(group.outputs);
     if (!stale.length) continue;
-    const inputs = changed(group.inputs).filter((file) => !isOutput(file));
+    // A rebuilt artifact is not an input — unless the group lists it as one
+    // too (fr.po), where a hand edit is the change being committed.
+    const inputs = changed(group.inputs).filter((file) => !isOutput(file) || group.inputs.includes(file));
     if (inputs.length) {
         console.log(`• ${stale.join(', ')} changed together with ${inputs.length} input(s) `
             + `(${inputs.slice(0, 3).join(', ')}${inputs.length > 3 ? ', …' : ''}) — commit them together.`);

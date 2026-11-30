@@ -7,7 +7,7 @@
  *
  *   npm run build:images
  *
- * Every emitted variant is GRAYSCALE. _banner.scss paints the plate with
+ * Every emitted variant is GRAYSCALE. The press plate (_press-plate.scss) paints it with
  * `filter: grayscale(1)` in both colour schemes, and the banner is hidden
  * entirely in print, so the colour channels in these files can never reach a
  * screen — they were 21-28% of each file being downloaded to be discarded at

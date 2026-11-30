@@ -153,54 +153,53 @@
 			// putting it on the sibling link too confuses assistive tech.
 			itemButton.setAttribute('aria-expanded', 'false');
 
-			if (item.closest('.main-navigation')) { // Desktop only.
-				item.addEventListener('mouseenter', () => {
-					item.classList.add('open');
-					itemButton.setAttribute('aria-expanded', 'true');
+			// Hover opens the submenu (the list is the desktop strip's own).
+			item.addEventListener('mouseenter', () => {
+				item.classList.add('open');
+				itemButton.setAttribute('aria-expanded', 'true');
 
-					requestAnimationFrame(() => {
-						itemSubmenu.style.opacity = '1';
-					});
+				requestAnimationFrame(() => {
+					itemSubmenu.style.opacity = '1';
 				});
+			});
 
-				item.addEventListener('mouseleave', () => {
-					item.classList.remove('open');
-					itemButton.setAttribute('aria-expanded', 'false');
-					itemSubmenu.style.opacity = '0';
-				});
+			item.addEventListener('mouseleave', () => {
+				item.classList.remove('open');
+				itemButton.setAttribute('aria-expanded', 'false');
+				itemSubmenu.style.opacity = '0';
+			});
 
-				item.addEventListener('focusout', () => {
-					// Wait a tick to let focus settle
-					requestAnimationFrame(() => {
-						if (!item.contains(document.activeElement)) {
-							item.classList.remove('open');
-							itemButton.setAttribute('aria-expanded', 'false');
-							itemSubmenu.style.opacity = '0';
-						}
-					});
-				});
-
-				item.addEventListener('keydown', function (e) {
-					if (e.key === 'Escape' || e.key === 'Esc') {
-					item.classList.remove('open');
-					itemButton.setAttribute('aria-expanded', 'false');
-					itemSubmenu.style.opacity = '0';
-						itemButton.focus(); // Return focus to button
+			item.addEventListener('focusout', () => {
+				// Wait a tick to let focus settle
+				requestAnimationFrame(() => {
+					if (!item.contains(document.activeElement)) {
+						item.classList.remove('open');
+						itemButton.setAttribute('aria-expanded', 'false');
+						itemSubmenu.style.opacity = '0';
 					}
 				});
+			});
 
-				itemButton.addEventListener('click', function (event) {
-					const isOpen = this.parentNode.classList.toggle('open');
+			item.addEventListener('keydown', function (e) {
+				if (e.key === 'Escape' || e.key === 'Esc') {
+					item.classList.remove('open');
+					itemButton.setAttribute('aria-expanded', 'false');
+					itemSubmenu.style.opacity = '0';
+					itemButton.focus(); // Return focus to button
+				}
+			});
 
-					this.setAttribute('aria-expanded', isOpen.toString());
+			itemButton.addEventListener('click', function (event) {
+				const isOpen = this.parentNode.classList.toggle('open');
 
-					requestAnimationFrame(() => {
-						itemSubmenu.style.opacity = isOpen ? '1' : '0';
-					});
+				this.setAttribute('aria-expanded', isOpen.toString());
 
-					event.preventDefault();
+				requestAnimationFrame(() => {
+					itemSubmenu.style.opacity = isOpen ? '1' : '0';
 				});
-			}
+
+				event.preventDefault();
+			});
 		});
 
 		mmClones.querySelectorAll( '*' ).forEach( item => {

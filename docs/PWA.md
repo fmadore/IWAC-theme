@@ -137,7 +137,7 @@ mark, but a screenshot is allowed to be a picture.
 
 Both are the homepage banner. The catch is that `asset/img/banner.webp` is a
 plain colour photograph — the blue duotone is applied by CSS at render time
-(`_banner.scss`: a grayscale plate multiplied over `color-mix(in oklab,
+(`_press-plate.scss`, which the hero shares: a grayscale plate multiplied over `color-mix(in oklab,
 var(--primary-base) 88%, white 12%)`, the plate at 90% opacity, under a 4px
 halftone dot screen). So
 `gen-pwa-icons.js` replays that composite offline, per pixel, and the numbers it

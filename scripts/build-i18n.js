@@ -49,15 +49,15 @@ const CALL_RE = /translate\s*\(\s*('((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
 const PLURAL_RE = /translatePlural\s*\(\s*('((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*,\s*('((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
 const PHP_STRING_RE = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g;
 
+// One pass, so an escaped backslash is consumed before the character after it
+// is looked at: chained replaces read `\\n` (a backslash, then n) as a newline.
+const PHP_DOUBLE_ESCAPES = { n: '\n', t: '\t', '"': '"', '\\': '\\', $: '$' };
+
 function unescapePhp(str, quote) {
     if (quote === "'") {
-        return str.replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+        return str.replace(/\\(['\\])/g, '$1');
     }
-    return str
-        .replace(/\\n/g, '\n')
-        .replace(/\\t/g, '\t')
-        .replace(/\\"/g, '"')
-        .replace(/\\\\/g, '\\');
+    return str.replace(/\\([nt"\\$])/g, (_, ch) => PHP_DOUBLE_ESCAPES[ch]);
 }
 
 function extract() {
@@ -130,12 +130,10 @@ function poEscape(str) {
         .replace(/\t/g, '\\t');
 }
 
+const PO_ESCAPES = { n: '\n', t: '\t', '"': '"', '\\': '\\' };
+
 function poUnescape(str) {
-    return str
-        .replace(/\\n/g, '\n')
-        .replace(/\\t/g, '\t')
-        .replace(/\\"/g, '"')
-        .replace(/\\\\/g, '\\');
+    return str.replace(/\\([nt"\\])/g, (_, ch) => PO_ESCAPES[ch]);
 }
 
 /** Minimal PO parser: returns { header, entries: Map<msgid, msgstr> }. */
@@ -214,11 +212,15 @@ function formatEntry(msgid, msgstr, refs, pluralId, pluralTranslations) {
 function compileMo(header, entries, plurals) {
     // Only translated entries ship; include the header (empty msgid).
     const pairs = [['', header]];
+    // A .mo is binary-searched in byte order, so sort on the UTF-8 bytes, not
+    // on UTF-16 code units (the two disagree past the BMP).
     for (const [id, str] of Array.from(entries.entries()).sort((a, b) =>
-        a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) {
+        Buffer.compare(Buffer.from(a[0], 'utf8'), Buffer.from(b[0], 'utf8')))) {
         const plural = plurals.get(id);
         if (plural) {
-            if (plural.translations.some(Boolean)) {
+            // Every form or none: a missing form would print as an empty
+            // string rather than fall back to the English.
+            if (plural.translations.length && plural.translations.every(Boolean)) {
                 pairs.push([
                     `${id}\0${plural.msgid}`,
                     plural.translations.join('\0'),

@@ -91,11 +91,4 @@
             }
         }
     }
-
-    .permalink {
-        @include secondary-button;
-        padding: var(--space-2) var(--space-4);
-        font-size: var(--text-sm);
-        text-transform: none;
-    }
 }

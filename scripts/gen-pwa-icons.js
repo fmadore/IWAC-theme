@@ -46,7 +46,7 @@ const [TILE_BG, PRIMARY_SEED] = (() => {
 })();
 
 // The hero's ground: `color-mix(in oklab, var(--primary-base) 88%, white 12%)`,
-// performed here exactly as the browser performs it in _banner.scss.
+// performed here exactly as the browser performs it in _press-plate.scss.
 const BANNER_GROUND = mixOklab(PRIMARY_SEED, '#ffffff', DUOTONE.GROUND.seedPct);
 
 // The ZMO brand values, spelled exactly as they appear in zmo-mark.svg.

@@ -258,7 +258,7 @@
                 width: var(--text-xs);
                 height: var(--text-xs);
                 color: var(--muted);
-                transition: transform var(--transition-fast), background-color var(--transition-fast);
+                transition: transform var(--transition-fast), color var(--transition-fast);
             }
 
             &:hover::after {
@@ -272,10 +272,6 @@
             transform: rotate(180deg);
             color: var(--primary);
         }
-    }
-
-    .menu-header {
-        display: none;
     }
 }
 

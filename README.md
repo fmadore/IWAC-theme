@@ -176,9 +176,10 @@ sass/
 ├── components/         # Component styles (BEM-scoped)
 │   ├── ai-toc, annotation, banner, back-to-top, citation
 │   ├── blocks/         # Block-layout styles (carousel, timeline, …)
-│   ├── breadcrumbs, error-page, footer, header
+│   ├── breadcrumbs, error-page, external-id, footer, header
 │   ├── hierarchy, iframe-embed, linked-resources, local-contexts
-│   ├── metadata, mirador, navigation, pagination
+│   ├── metadata, mirador, navigation, pagination, plate-viewer
+│   ├── resource-show, transcript, video-embed, web-archive
 │   ├── resources/      # resource-grid, resource-list, browse-controls
 │   └── search-results, uri-dereferencer, user-bar
 ├── generic/            # Box-sizing, normalize

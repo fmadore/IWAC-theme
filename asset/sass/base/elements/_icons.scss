@@ -38,14 +38,6 @@
     color: var(--ink);
 }
 
-.o-icon-chevron-down::before {
-    @include icon-mask("../img/chevron-down.svg");
-    content: "";
-    width: 0.8em; // Keep em for inline scaling
-    height: 0.8em;
-    color: var(--ink);
-}
-
 .o-icon-annotation::before {
     @include icon-mask("../img/info.svg", ButtonText);
     content: "";

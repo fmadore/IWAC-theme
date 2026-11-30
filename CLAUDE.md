@@ -2,7 +2,7 @@
 
 ## What this is
 
-IWAC-theme — an Omeka S 4.2+ theme (fork of Freedom) for the **Islam West Africa
+IWAC-theme — an Omeka S 4.2.1+ theme (fork of Freedom) for the **Islam West Africa
 Collection**, a francophone West African digital collection at ZMO Berlin. PHP templates
 (`view/`), Sass on the modern module system (`asset/sass/`), a plain Node build (`scripts/`), vanilla JS.
 
@@ -22,9 +22,9 @@ values — `tokens.json` stays normative; when tokens change, refresh `DESIGN.md
 
 ```bash
 npm run check:tokens   # fast gate: fails if any var(--…) in asset/sass doesn't resolve
-npm run build          # check:tokens → build:tokens → build:i18n → build:js → build:css
+npm run build          # check:tokens → build:tokens → build:i18n → build:js → build:css → check:css
 npm run build:css      # just the stylesheet: sass → autoprefixer → cssnano (scripts/build-css.js)
-npm run start          # compile once, then watch: .scss → CSS, variables/_fonts.scss → tokens, asset/js → dist
+npm run start          # compile once, then watch: .scss → CSS, base/_fonts.scss → tokens, asset/js → dist
 npm run bump -- patch  # write every version declaration (patch|minor|major|X.Y.Z)
 npm test               # JS behaviour (node:test + jsdom), on pages rendered from the templates
 npm run test:minified  # the same suite against asset/js/dist/*.min.js

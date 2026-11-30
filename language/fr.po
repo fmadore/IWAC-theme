@@ -238,7 +238,7 @@ msgstr "Collection"
 msgid "Item sets"
 msgstr ""
 
-#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:185 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:25 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:47
+#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:185 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:25 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:41
 msgid "Items"
 msgstr ""
 
@@ -310,7 +310,7 @@ msgstr "Diapositive suivante"
 msgid "No pages found"
 msgstr "Aucune page trouvée"
 
-#: view/common/linked-resources.phtml:162 view/omeka/site/item/browse.phtml:98
+#: view/common/linked-resources.phtml:162 view/omeka/site/item/browse.phtml:99
 msgid "No resources match your search."
 msgstr "Aucune ressource ne correspond à votre recherche."
 
@@ -398,11 +398,11 @@ msgstr "Rechercher par titre…"
 msgid "Search results for “%s”"
 msgstr "Résultats de recherche pour « %s »"
 
-#: view/common/resource-browse.phtml:49 view/common/search-form.phtml:60 view/omeka/site/item/browse.phtml:66
+#: view/common/resource-browse.phtml:49 view/common/search-form.phtml:60 view/omeka/site/item/browse.phtml:67
 msgid "Search the collection"
 msgstr "Rechercher dans la collection"
 
-#: view/omeka/site/item/browse.phtml:119
+#: view/omeka/site/item/browse.phtml:120
 msgid "Search the items in this set by title"
 msgstr "Rechercher par titre parmi les contenus de cette collection"
 
@@ -542,10 +542,10 @@ msgstr "sur %s"
 msgid "show submenu for “%s”"
 msgstr "afficher le sous-menu de « %s »"
 
-#: view/common/linked-resources.phtml:163 view/omeka/site/item/browse.phtml:108
+#: view/common/linked-resources.phtml:163 view/omeka/site/item/browse.phtml:109
 msgid "{count} resources found"
 msgstr "{count} ressources trouvées"
 
-#: view/common/linked-resources.phtml:164 view/omeka/site/item/browse.phtml:109
+#: view/common/linked-resources.phtml:164 view/omeka/site/item/browse.phtml:110
 msgid "{count} resources on this page"
 msgstr "{count} ressources sur cette page"

@@ -172,27 +172,3 @@
         }
     }
 }
-
-// Legacy support: style old span-based triggers the same way
-.annotation-btn > .has-annotation:not(.annotation-trigger .o-icon-annotation) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast),
-        color var(--transition-fast);
-
-    &:hover {
-        background: var(--surface-raised);
-        border-color: var(--border-strong);
-        color: var(--ink);
-    }
-}

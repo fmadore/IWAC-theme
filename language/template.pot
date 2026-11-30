@@ -240,7 +240,7 @@ msgstr ""
 msgid "Item sets"
 msgstr ""
 
-#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:185 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:25 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:47
+#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:185 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:25 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:41
 msgid "Items"
 msgstr ""
 
@@ -312,7 +312,7 @@ msgstr ""
 msgid "No pages found"
 msgstr ""
 
-#: view/common/linked-resources.phtml:162 view/omeka/site/item/browse.phtml:98
+#: view/common/linked-resources.phtml:162 view/omeka/site/item/browse.phtml:99
 msgid "No resources match your search."
 msgstr ""
 
@@ -400,11 +400,11 @@ msgstr ""
 msgid "Search results for “%s”"
 msgstr ""
 
-#: view/common/resource-browse.phtml:49 view/common/search-form.phtml:60 view/omeka/site/item/browse.phtml:66
+#: view/common/resource-browse.phtml:49 view/common/search-form.phtml:60 view/omeka/site/item/browse.phtml:67
 msgid "Search the collection"
 msgstr ""
 
-#: view/omeka/site/item/browse.phtml:119
+#: view/omeka/site/item/browse.phtml:120
 msgid "Search the items in this set by title"
 msgstr ""
 
@@ -544,10 +544,10 @@ msgstr ""
 msgid "show submenu for “%s”"
 msgstr ""
 
-#: view/common/linked-resources.phtml:163 view/omeka/site/item/browse.phtml:108
+#: view/common/linked-resources.phtml:163 view/omeka/site/item/browse.phtml:109
 msgid "{count} resources found"
 msgstr ""
 
-#: view/common/linked-resources.phtml:164 view/omeka/site/item/browse.phtml:109
+#: view/common/linked-resources.phtml:164 view/omeka/site/item/browse.phtml:110
 msgid "{count} resources on this page"
 msgstr ""

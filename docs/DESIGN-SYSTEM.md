@@ -96,7 +96,7 @@ value (see §3). Do **not** invent token names — undefined tokens fail silentl
 | **Status** | `--success`, `--warning`, `--error`, `--info` (+ matching `*-bg`) |
 | **Categorical** | `--type-*` (six item types + five index types — §3); `--series-1 … --series-20` (the ordered chart palette) |
 | **Focus** | `--focus-outline` (default), `--ring-focus`, `--ring-focus-sm`, `--focus-color`, `--focus-ring-color` |
-| **Typography** | `--font-headings`, `--font-serif-text`, `--font-body`, `--font-mono`; `--text-2xs … --text-5xl`; `--line-height-tight/snug/normal/relaxed`; `--tracking-display/tight/normal/wide/wider` |
+| **Typography** | `--font-headings`, `--font-serif-text`, `--font-body`, `--font-condensed`, `--font-mono`; `--text-2xs … --text-5xl`; `--line-height-tight/snug/normal/relaxed`; `--tracking-display/tight/normal/wide/wider` |
 | **Spacing** | `--space-1 … --space-40` (the numeric scale is canonical — see below) |
 | **Radius** | `--radius-sm/md/lg/full` — sm/md/lg are **0** since 2.33 (square); `full` is for dots |
 | **Shadow / glow** | `--shadow-xs … --shadow-lg`; `--glow-xs/sm/md` — all but `--shadow-lg` are **flat** since 2.33 (see below) |
@@ -463,6 +463,12 @@ and "Linked resources" already use (the theme's `section-head` mixin); a
 module block that renders its own section heading reproduces it with the
 tokens rather than inventing a quieter one. Never primary-coloured.
 
+A module element that draws that 2px rule itself, because it also stands
+alone (an embed, the first block on a page), carries the class
+**`block--self-ruled`**. Inside a page section after the first, the theme
+draws the section's own rule and drops the element's top border and top
+margin, so the two never stack. The class is inert where the theme is absent.
+
 ---
 
 ## 3. The fallback-harmonization rule
@@ -728,12 +734,13 @@ Two views of one resolution pass: `light["--series-7"]` for a CSS consumer,
 |-------|-------|------|
 | `--font-headings` | `"Besley", "Source Serif 4", Georgia, "Times New Roman", serif` | Masthead, headlines, section heads, display numerals (KPI figures) |
 | `--font-serif-text` | `"Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif` | Long-form reading: article full text, ledes, blockquotes |
-| `--font-body` | `"Public Sans", system-ui, …` | UI, labels, datelines |
+| `--font-body` | `"Public Sans", system-ui, …` | UI text, form controls, long labels |
+| `--font-condensed` | `"Fira Sans Condensed", "Public Sans", system-ui, …` | Tracked uppercase: nav strip and drawer, datelines, eyebrows; chart axes, legends and tooltips in IwacVisualizations. Loads 500/600 only |
 
 Module fallbacks for `--font-headings` must name **Besley** (not the removed
 "Noto Serif").
 
-> **The quotes are load-bearing.** These four properties are emitted through
+> **The quotes are load-bearing.** These properties are emitted through
 > `meta.inspect()` in `_typography.scss`, not bare `#{$var}` interpolation,
 > because interpolation strips the quotation off every family name. Unquoted,
 > `Source Serif 4` is not a valid `<family-name>` — an identifier cannot begin

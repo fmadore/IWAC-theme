@@ -15,7 +15,7 @@
     margin-block-start: var(--space-10);
 
     // Opens on the same 2px ink rule as every other section on the page
-    // (h1.title, the AI lede, the citation panel, the footer) — "rules, not
+    // (h1.title, the citation panel, the footer) — "rules, not
     // boxes". Before this the block just began, with nothing marking it as a
     // section of its own.
     &__header {
@@ -373,10 +373,6 @@
 
         &:hover {
             background-color: var(--surface-raised);
-        }
-
-        &[aria-hidden="true"] {
-            display: none;
         }
     }
 

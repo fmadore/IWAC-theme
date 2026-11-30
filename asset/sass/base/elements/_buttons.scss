@@ -68,49 +68,11 @@ input[type="submit"] {
         opacity: 0.7;
     }
 
-    // Visible keyboard focus for every button variant. The nested
-    // icon-btn / link-style / secondary buttons (and the add/remove
-    // controls below, which are still <button>s) all inherit this; it
-    // was previously missing, leaving those controls with no focus ring.
+    // Visible keyboard focus for every button variant. The secondary
+    // buttons and the add/remove controls below, which are still
+    // <button>s, inherit this; it was previously missing, leaving those
+    // controls with no focus ring.
     @include focus-ring;
-
-    &.link-style {
-        background-color: transparent !important;
-        color: var(--primary);
-        padding-inline: 0;
-        border: none;
-        text-transform: none;
-        text-decoration: underline;
-
-        &:hover {
-            background-color: transparent !important;
-            color: var(--primary-hover);
-        }
-    }
-
-    &.icon-btn {
-        padding: 0;
-        background-color: transparent !important;
-        color: var(--primary);
-        border: none;
-        // An icon glyph, not text — sized off the control scale rather than
-        // the type scale (was a bare 1.7rem ≈ 27px).
-        font-size: var(--size-control-xs);
-        line-height: 1;
-
-        &:hover,
-        &:active,
-        &:focus {
-            background-color: transparent !important;
-            color: var(--primary-hover);
-        }
-
-        &:disabled,
-        &[disabled],
-        &.disabled {
-            color: var(--muted);
-        }
-    }
 }
 
 // ==========================================================================
@@ -205,32 +167,6 @@ button.remove-value {
         background-color: var(--primary);
         border-color: var(--primary);
         color: var(--ink-on-primary);
-        transform: none;
-        box-shadow: none;
-    }
-}
-
-.button {
-    cursor: pointer;
-}
-
-// ==========================================================================
-// IIIF Button Exception
-// ==========================================================================
-.iiif-copy,
-.iiif-copy.button {
-    width: 2.8125rem;
-    height: 2.8125rem;
-    background: url(/modules/IiifServer/asset/img/iiif.png) no-repeat center/cover;
-    filter: grayscale(1);
-    border-radius: var(--radius-sm);
-    padding: 0;
-    box-shadow: none;
-    transition: filter var(--transition-fast);
-
-    &:hover {
-        filter: grayscale(0);
-        background: url(/modules/IiifServer/asset/img/iiif.png) no-repeat center/cover;
         transform: none;
         box-shadow: none;
     }

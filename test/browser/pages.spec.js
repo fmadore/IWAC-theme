@@ -584,6 +584,27 @@ test('forced colours: the plate drops its layers and the title and crumbs keep s
     expect(plate.title).not.toBe(plate.canvas);
 });
 
+for (const colorScheme of ['light', 'dark']) test(`forced colours: the hero drops its photograph, screen and scrim (${colorScheme})`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'forced-colors emulation is Chromium-only');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    await openFixture(page, 'page-home.en');
+    const hero = await page.evaluate(() => {
+        const banner = document.querySelector('.banner');
+        return {
+            media: getComputedStyle(banner.querySelector('.banner__media')).display,
+            scrim: getComputedStyle(banner, '::before').display,
+            ground: getComputedStyle(banner).backgroundColor,
+            canvas: getComputedStyle(document.body).backgroundColor,
+            text: getComputedStyle(banner.querySelector('.banner__description')).color,
+        };
+    });
+    expect(hero.media).toBe('none');
+    expect(hero.scrim).toBe('none');
+    expect(hero.ground).toBe(hero.canvas);
+    expect(hero.text).not.toBe(hero.canvas);
+});
+
 // Light, the OS dark preference, and the manual toggle: the dark plate ground
 // is painted at (0,2,1) in the last two, which a bare print reset lost to.
 const PLATE_PRINT_CASES = [['light', 'light', null], ['dark preference', 'dark', null], ['dark toggle', 'light', 'dark']];

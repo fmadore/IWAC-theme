@@ -17,6 +17,9 @@ nul
 /test-results/
 /playwright-report/
 
+# Headless Chromium writes this into the working directory on Windows
+/debug.log
+
 # Claude Design review artifacts (local reference, not theme code)
 /IWAC Theme Review.html
 /_review.txt

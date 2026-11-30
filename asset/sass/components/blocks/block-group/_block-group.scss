@@ -58,6 +58,17 @@ $ruled-section: ".blocks-inner > .block:not(:first-child):not(.block-pageTitle):
     margin-block-start: 0;
 }
 
+// The module-agnostic form of the two exceptions above (#55): any module
+// element that opens on its own top rule because it also stands alone (an
+// embed, the first block on a page) carries `block--self-ruled`, and inside
+// a ruled section the section's rule is the one kept. IwacVisualizations
+// sets it on its block titles, collection intro, pipeline explainer,
+// timeline and On This Day. A new module needs the class, not a selector here.
+#{$ruled-section} .block--self-ruled {
+    border-block-start: 0;
+    margin-block-start: 0;
+}
+
 // Block groups: a container, never a card.
 .block-blockGroup {
 

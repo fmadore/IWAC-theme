@@ -12,7 +12,6 @@ input[type="password"],
 input[type="search"],
 input[type="number"],
 input[type="tel"],
-input[type="range"],
 input[type="date"],
 input[type="month"],
 input[type="week"],
@@ -53,6 +52,13 @@ select {
     &::placeholder {
         color: var(--muted);
     }
+}
+
+// A range input is not a text field: it keeps the browser's own track and
+// thumb, only tinted with the primary. In the text-field list above it got a
+// padded box at (0,1,1), which beat a module slider's own class (#55).
+input[type="range"] {
+    accent-color: var(--primary);
 }
 
 input[type="checkbox"] {

@@ -11,6 +11,26 @@ create.
 
 ## [Unreleased]
 
+### Added
+
+- A class modules can set on an element that draws its own 2px top rule: `block--self-ruled`. Inside a page section after the first, the theme keeps the section's rule and drops the element's, so the two no longer stack. IwacVisualizations sets it on its block titles, collection intro, pipeline explainer, timeline and On This Day (#55).
+
+### Fixed
+
+- Range sliders are no longer styled as text fields. They had the text field's box, padding and full width, which hid the filled track of IwacVisualizations' year sliders; they now keep the browser's own control, tinted with the primary colour (#55).
+- Tables no longer clip their content (`overflow: hidden`, left from the rounded corners removed in 2.33). A sticky first column inside a horizontally scrolling table, such as the person dashboard's time matrix, now stays in place (#55).
+- The homepage hero in Windows High Contrast (forced colours) drops its photograph, halftone screen and scrim, as the plate page head already did, and closes on a rule. The photograph used to stay under the system-coloured text, which then sat on a collage of newsprint (#33).
+- The help-icon tooltip, the drawer's submenu chevron and the desktop submenu chevron change colour smoothly on hover again instead of snapping (#47).
+
+### Removed
+
+- Styles and a template nothing renders any more: the Item Showcase block (dropped by Omeka S 4.0), the old span-based annotation trigger, the linked-resources rows hidden by the client-side filter removed in 2.25, and several selectors left from the Freedom theme (`.menu-header`, `.permalink`, `.o-icon-chevron-down`, `button.link-style`, `button.icon-btn`, `.iiif-copy`) (#47).
+
+### Changed
+
+- Tooling: `check:generated` treats `language/fr.po` as both an input and a build output, and counts every directory the token vocabulary is read from as an input to `tokens.json`; `build-i18n` reads escaped backslashes correctly, sorts the `.mo` in byte order and ships a plural only when every form is translated; `npm run test:php` no longer leaves empty directories in the temp folder; the syntax check covers every config file; the live smoke workflow's checkout keeps no credentials (#46).
+- Documentation: the condensed face (`--font-condensed`, Fira Sans Condensed) is listed with the other font tokens, and stale file references and comments are corrected (#47).
+
 ### Security
 
 - Resolved the open CodeQL code-scanning alerts. The Quality workflow no longer takes a ref to check out: a manual release rebuild now runs on the tag itself (`gh workflow run release.yml --ref vX.Y.Z`; the `tag` input is gone, and a run started on a branch stops at once), so no job checks out a caller-chosen ref beside a shared npm or Playwright cache. The build and test scripts read files without a separate existence check, escape every regular-expression character they interpolate, and strip HTML comments from release notes without leaving a partial `<!--` behind.
