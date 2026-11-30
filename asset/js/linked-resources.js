@@ -327,23 +327,31 @@
             const liveInput = active && active.classList && active.classList.contains('linked-resources__search-input')
                 ? active
                 : null;
+            // The address this swap records: this root's parameters from the
+            // request, every other root's from the address as it is NOW. The
+            // request URL was composed when it was sent; if the other root
+            // committed a swap in the meantime, recording that URL as-is
+            // would drop the other root's state from the bookmark.
+            const committedUrl = composeUrl(current, url);
             const replacement = document.importNode(newRoot, true);
             current.replaceWith(replacement);
-            currentUrls.set(rootId, url);
+            // A Back/Forward swap records nothing: the entry already holds
+            // `url`, and handlePopState compares against it.
+            currentUrls.set(rootId, skipHistory ? url : committedUrl);
             if (!skipHistory) {
                 const linkedResources = Object.assign(
                     {},
                     linkedResourceHistory(),
-                    { [rootId]: url }
+                    { [rootId]: committedUrl }
                 );
                 const state = Object.assign({}, history.state, { linkedResources });
                 // One entry per search, not one per pause in typing: a
                 // search or sort that follows another replaces it, so Back
                 // leaves the search rather than unpicking it letter by letter.
                 if (fromQuery && lastSwapKinds.get(rootId) === 'query') {
-                    history.replaceState(state, '', url);
+                    history.replaceState(state, '', committedUrl);
                 } else {
-                    history.pushState(state, '', url);
+                    history.pushState(state, '', committedUrl);
                 }
                 lastSwapKinds.set(rootId, fromQuery ? 'query' : 'navigation');
             }

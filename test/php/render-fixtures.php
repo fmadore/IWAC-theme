@@ -851,6 +851,10 @@ function fixtures(): array
         // ledger's.
         'item-set.xhr-page-2-subject.en' => static fn () => itemSetPage(['page' => '2', 'resource_property' => 'items:3'], true),
         'item-set.xhr-both-page-2.en' => static fn () => itemSetPage(['lr_page' => '2', 'page' => '2'], true),
+        // The block's page 2 asked for while the ledger's request is still
+        // out: the address had not moved yet, so the ledger rides along on
+        // its first page.
+        'item-set.xhr-block-page-2.en' => static fn () => itemSetPage(['lr_page' => '2'], true),
         'item-authority.en' => static fn () => authorityPage('en'),
         'items-browse.en' => static fn () => itemsBrowsePage(),
         'page-home.en' => static fn () => homePage(),

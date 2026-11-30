@@ -229,6 +229,63 @@ test('each root pages on its own, and Back and Forward restore each', async () =
     dom.window.close();
 });
 
+/** item-set.en with linked-resources.js running and every fetch held until answered. */
+function heldFetchRun() {
+    const dom = fixtureDom('item-set.en');
+    const { window } = dom;
+    window.IWACUtils = {
+        debounce: (callback) => callback,
+        onReady: (callback) => callback(),
+    };
+    window.requestIdleCallback = () => {};
+    const pending = [];
+    window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
+    const respond = async (url, name) => {
+        const index = pending.findIndex((request) => request.url === url);
+        assert.notEqual(index, -1, `no request for ${url}`);
+        pending.splice(index, 1)[0].resolve({ ok: true, text: async () => fixtureHtml(name) });
+        await flush();
+        await flush();
+    };
+    runAsset(dom, 'linked-resources.js');
+    return { dom, window, doc: window.document, pending, respond };
+}
+
+for (const order of ['ledger first', 'block first']) {
+    test(`two pagers used at once keep both pages in the address (${order})`, async () => {
+        const { dom, window, doc, respond } = heldFetchRun();
+        const next = (id) => doc.querySelector(`#${id} .linked-footer a.pagination-nav.next`).click();
+        const ledgerUrl = fixtureUrl('item-set.xhr-page-2.en');
+        const blockUrl = fixtureUrl('item-set.xhr-block-page-2.en') + '#resources-linked';
+
+        // Both are clicked before either answers, so each request was
+        // composed from the address as it stood at page 1.
+        next('item-set-resources');
+        next('linked-resources');
+        const answers = [
+            [ledgerUrl, 'item-set.xhr-page-2.en'],
+            [blockUrl, 'item-set.xhr-block-page-2.en'],
+        ];
+        if (order === 'block first') answers.reverse();
+        for (const [url, name] of answers) await respond(url, name);
+
+        const params = new URL(window.location.href).searchParams;
+        assert.equal(params.get('page'), '2', "the ledger's page survives");
+        assert.equal(params.get('lr_page'), '2', "the block's page survives");
+        // Reopening that address renders both tables where they are on screen.
+        assert.deepEqual(
+            titles(doc.getElementById('linked-resources')),
+            titlesIn(window, 'item-set.xhr-both-page-2.en', 'linked-resources')
+        );
+        assert.deepEqual(
+            titles(doc.getElementById('item-set-resources')),
+            titlesIn(window, 'item-set.xhr-both-page-2.en', 'item-set-resources')
+        );
+
+        dom.window.close();
+    });
+}
+
 function prefetchRun(saveData) {
     const dom = fixtureDom('item-set.en');
     const { window } = dom;
