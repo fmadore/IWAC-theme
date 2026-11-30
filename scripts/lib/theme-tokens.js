@@ -52,6 +52,26 @@ function* walk(dir, exts) {
 }
 
 /**
+ * The theme's authored scripts: every `.js` file directly in asset/js/ that
+ * is not a `.min.js` — the same set scripts/build-js.js minifies.
+ *
+ * @param {string} themeRoot
+ * @returns {string[]}
+ */
+function authoredScripts(themeRoot) {
+    const dir = path.join(themeRoot, 'asset/js');
+    let entries;
+    try {
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch (e) {
+        return [];
+    }
+    return entries
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.js') && !entry.name.endsWith('.min.js'))
+        .map((entry) => path.join(dir, entry.name));
+}
+
+/**
  * @param {string} themeRoot absolute path to the IWAC-theme checkout
  * @returns {Set<string>} every custom-property name the theme defines
  */
@@ -67,7 +87,14 @@ function collectDefinedTokenNames(themeRoot) {
 
     scan('asset/sass', ['.scss'], DECL_RE);
     scan('view', ['.phtml'], DECL_RE);
-    scan('asset/js', ['.js'], SET_RE);
+    // Authored scripts only: the build's inputs, never asset/js/dist/ or a
+    // vendored *.min.js. The minified twins are written after tokens.json
+    // (npm run build), so a setter removed from source would otherwise
+    // survive in the committed twin and keep publishing a retired name.
+    for (const file of authoredScripts(themeRoot)) {
+        const src = fs.readFileSync(file, 'utf8');
+        for (const m of src.matchAll(SET_RE)) defined.add(m[1]);
+    }
 
     return defined;
 }
