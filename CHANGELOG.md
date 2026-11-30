@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.39.0] - 2026-11-30
+
 ### Added
 
 - A class modules can set on an element that draws its own 2px top rule: `block--self-ruled`. Inside a page section after the first, the theme keeps the section's rule and drops the element's, so the two no longer stack. IwacVisualizations sets it on its block titles, collection intro, pipeline explainer, timeline and On This Day (#55).
@@ -33,8 +35,7 @@ create.
 
 ### Security
 
-- Resolved the open CodeQL code-scanning alerts. The Quality workflow no longer takes a ref to check out: a manual release rebuild now runs on the tag itself (`gh workflow run release.yml --ref vX.Y.Z`; the `tag` input is gone, and a run started on a branch stops at once), so no job checks out a caller-chosen ref beside a shared npm or Playwright cache. The build and test scripts read files without a separate existence check, escape every regular-expression character they interpolate, and strip HTML comments from release notes without leaving a partial `<!--` behind.
-
+- Resolved the open CodeQL code-scanning alerts. The Quality workflow no longer takes a ref to check out: a manual release rebuild now runs on the tag itself (`gh workflow run release.yml --ref vX.Y.Z`; the `tag` input is gone, and a run started on a branch stops at once), so no job checks out a caller-chosen ref beside a shared npm or Playwright cache. The build and test scripts read files without a separate existence check, escape every regular-expression character they interpolate, and strip HTML comments from release notes without leaving a partial `
 
 ## [2.38.3] - 2026-11-30
 
@@ -302,7 +303,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.38.3...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.39.0...HEAD
+[2.39.0]: https://github.com/fmadore/IWAC-theme/compare/v2.38.3...v2.39.0
 [2.38.3]: https://github.com/fmadore/IWAC-theme/compare/v2.38.2...v2.38.3
 [2.38.2]: https://github.com/fmadore/IWAC-theme/compare/v2.38.1...v2.38.2
 [2.38.1]: https://github.com/fmadore/IWAC-theme/compare/v2.38.0...v2.38.1
