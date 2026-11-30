@@ -61,12 +61,10 @@ $setSearch = $this->getHelperPluginManager()->has('iwacItemSetSearch')
     ?>
     <?php echo $this->searchFilters(); ?>
 
-    <div class="browse-controls">
-        <?php echo $this->browse()->renderSortSelector('items'); ?>
-        <div class="advanced-search-container">
-            <?php echo $this->hyperlink($translate('Search the collection'), $collectionSearchUrl, ['class' => 'advanced-search']); ?>
-        </div>
-    </div>
+    <?php echo $this->partial('common/browse-controls', [
+        'resourceName' => 'items',
+        'collectionSearchUrl' => $collectionSearchUrl,
+    ]); ?>
 
     <?php $this->trigger('view.browse.before'); ?>
 

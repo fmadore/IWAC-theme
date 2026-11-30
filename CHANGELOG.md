@@ -11,6 +11,11 @@ create.
 
 ## [Unreleased]
 
+### Fixed
+
+- Clicking an entry of a section-strip submenu (About, Browse, Exhibits) after scrolling down no longer brings the slid-away masthead back under the pointer. The mouse press focused the link, and the masthead treated that focus as keyboard navigation and slid in, moving the menu so the click often landed on the wrong entry or nothing. It now returns only for keyboard focus. Firefox also nudged the scroll by a fraction of a pixel on that press, which read as scrolling up: the masthead now changes direction only after the page has moved 8px the other way.
+- Paging, sorting or searching a Linked resources block or an item-set ledger no longer leaves the list stuck as "busy" when the server stops answering. A warmed next page is dropped after 15 seconds and fetched again, and a request that still has no answer falls back to a normal page load.
+
 ## [2.39.0] - 2026-11-30
 
 ### Added

@@ -26,6 +26,13 @@ final class BannerStats extends AbstractHelper
      */
     private const COUNTS_TTL = 600;
 
+    /**
+     * The collection's scope, not a count: Benin, Burkina Faso, Côte d'Ivoire,
+     * Niger, Nigeria and Togo. A fixed figure because no resource class or
+     * item set enumerates the six; change it when the scope changes.
+     */
+    private const COUNTRIES = 6;
+
     private const SUMMARY_KEYS = [
         'newspapers',
         'references_count',
@@ -86,7 +93,7 @@ final class BannerStats extends AbstractHelper
                     'limit' => 0,
                 ])->getTotalResults();
             }
-            $counts['countries'] = 6;
+            $counts['countries'] = self::COUNTRIES;
             return $counts;
         } catch (Throwable $error) {
             $this->logFailure('collection counts', $error);

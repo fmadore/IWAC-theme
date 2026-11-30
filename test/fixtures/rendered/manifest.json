@@ -50,6 +50,7 @@
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
             "common/pagination.phtml",
+            "common/browse-controls.phtml",
             "layout/layout.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
@@ -91,6 +92,7 @@
             "common/linked-resources.phtml",
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
+            "common/browse-controls.phtml",
             "common/pagination.phtml",
             "layout/layout.phtml"
         ]
@@ -107,6 +109,7 @@
             "common/linked-resources.phtml",
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
+            "common/browse-controls.phtml",
             "common/pagination.phtml",
             "layout/layout.phtml"
         ]
@@ -123,6 +126,7 @@
             "common/linked-resources.phtml",
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
+            "common/browse-controls.phtml",
             "common/pagination.phtml",
             "layout/layout.phtml"
         ]
@@ -138,6 +142,7 @@
             "common/resource-page-block-layout/linked-resources.phtml",
             "common/linked-resources.phtml",
             "common/linked-resources-search.phtml",
+            "common/browse-controls.phtml",
             "common/linked-resources-table.phtml",
             "common/pagination.phtml",
             "layout/layout.phtml"
@@ -156,6 +161,7 @@
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
             "common/pagination.phtml",
+            "common/browse-controls.phtml",
             "layout/layout.phtml"
         ]
     },
@@ -172,6 +178,7 @@
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
             "common/pagination.phtml",
+            "common/browse-controls.phtml",
             "layout/layout.phtml"
         ]
     },
@@ -188,6 +195,7 @@
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
             "common/pagination.phtml",
+            "common/browse-controls.phtml",
             "layout/layout.phtml"
         ]
     },
@@ -203,6 +211,7 @@
             "common/linked-resources.phtml",
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
+            "common/browse-controls.phtml",
             "common/pagination.phtml",
             "layout/layout.phtml"
         ]
@@ -220,6 +229,7 @@
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
             "common/pagination.phtml",
+            "common/browse-controls.phtml",
             "layout/layout.phtml"
         ]
     },
@@ -236,6 +246,7 @@
             "common/linked-resources-search.phtml",
             "common/linked-resources-table.phtml",
             "common/pagination.phtml",
+            "common/browse-controls.phtml",
             "layout/layout.phtml"
         ]
     },
@@ -264,6 +275,7 @@
         "templates": [
             "omeka/site/item/browse.phtml",
             "common/resource-browse.phtml",
+            "common/browse-controls.phtml",
             "common/browse-toggle.phtml",
             "common/resource-card.phtml",
             "common/pagination.phtml",

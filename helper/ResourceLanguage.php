@@ -8,6 +8,12 @@ use Omeka\Api\Representation\AbstractResourceEntityRepresentation;
 use Omeka\Api\Representation\ValueRepresentation;
 use Throwable;
 
+// The primary-subtag rule lives in ResourceValues. Omeka requires a theme
+// helper's file only when a template first fetches that helper, so a static
+// call into it from here must load the file itself (require_once: the path is
+// the one Omeka and the test harness use, so it is never read twice).
+require_once __DIR__ . '/ResourceValues.php';
+
 /**
  * The language a resource's own text is written in, as a BCP 47 tag.
  *
@@ -100,7 +106,7 @@ final class ResourceLanguage extends AbstractHelper
     public function forTag(string $tag): array
     {
         $tag = trim(str_replace('_', '-', $tag));
-        if ($tag === '' || strtolower(explode('-', $tag)[0]) === $this->pageLanguage()) {
+        if ($tag === '' || ResourceValues::primarySubtag($tag) === $this->pageLanguage()) {
             return [];
         }
         return ['lang' => $tag, 'dir' => 'auto'];
@@ -204,6 +210,6 @@ final class ResourceLanguage extends AbstractHelper
         } catch (Throwable $error) {
             return '';
         }
-        return strtolower(explode('-', str_replace('_', '-', trim($lang)))[0]);
+        return ResourceValues::primarySubtag($lang);
     }
 }

@@ -28,7 +28,9 @@ $socialNetworks = array_keys($socialNetworkNames);
 // links the English pages (as the English site does) — except the Berlin
 // Senate department, which is German only — and hreflang says so wherever the
 // destination's language is not the page's. The names are translated in fr.po.
-$pageLang = strtolower(explode('-', str_replace('_', '-', (string) $this->lang()))[0]);
+// The subtag rule is ResourceValues'; fetching the helper loads its class.
+$this->plugin('ResourceValues');
+$pageLang = \OmekaTheme\Helper\ResourceValues::primarySubtag($this->lang());
 $footerPartners = [];
 foreach ([
 	['logo' => 'ZMO-logo.webp', 'width' => 131, 'name' => $translate('Leibniz-Zentrum Moderner Orient'),

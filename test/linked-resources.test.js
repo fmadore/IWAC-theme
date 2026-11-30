@@ -521,3 +521,82 @@ test('a swap that answers after focus left the block does not pull focus back', 
     assert.equal(doc.activeElement, elsewhere);
     dom.window.close();
 });
+
+// ---- Stalled responses -------------------------------------------------------
+
+/**
+ * item-set.en with the idle warm-up running, every fetch held (aborting
+ * when its signal does), and the 15-second request deadlines captured so a
+ * test can let them expire.
+ */
+function stalledRun() {
+    const dom = fixtureDom('item-set.en');
+    const { window } = dom;
+    window.IWACUtils = { debounce: (callback) => callback, onReady: (callback) => callback() };
+    window.requestIdleCallback = (callback) => callback();
+    const deadlines = new Map();
+    let nextTimer = 1;
+    window.setTimeout = (callback, delay) => {
+        const id = nextTimer++;
+        if (delay >= 15000) deadlines.set(id, callback);
+        return id;
+    };
+    window.clearTimeout = (id) => deadlines.delete(id);
+    // Let the `count` oldest deadlines run (all of them by default).
+    const expire = async (count = Infinity) => {
+        const due = [...deadlines.entries()].slice(0, count);
+        due.forEach(([id]) => deadlines.delete(id));
+        due.forEach(([, callback]) => callback());
+        await flush();
+        await flush();
+    };
+    const pending = [];
+    window.fetch = (url, init = {}) => new Promise((resolve, reject) => {
+        pending.push({ url: String(url), resolve });
+        if (init.signal) init.signal.addEventListener('abort', () => reject(init.signal.reason));
+    });
+    const warnings = [];
+    window.console.warn = (...args) => warnings.push(args.join(' '));
+    runAsset(dom, 'linked-resources.js');
+    return { dom, window, doc: window.document, pending, expire, deadlines, warnings };
+}
+
+test('a stalled prefetch gives way to a fresh request', async () => {
+    const { dom, doc, pending, expire } = stalledRun();
+    const ledger = () => doc.getElementById('item-set-resources');
+    const url = fixtureUrl('item-set.xhr-page-2.en');
+    assert.equal(pending.filter((request) => request.url === url).length, 1, 'the next page is warmed');
+
+    // The click waits on the warmed request, which never answers.
+    ledger().querySelector('.linked-footer a.pagination-nav.next').click();
+    await flush();
+    assert.equal(ledger().getAttribute('aria-busy'), 'true');
+
+    // Both roots warmed their next page at load; their two deadlines run
+    // out, the swap's (set at the click) has time left.
+    await expire(2);
+    const fresh = pending.filter((request) => request.url === url);
+    assert.equal(fresh.length, 2, 'the swap asks again once the prefetch is dropped');
+    fresh[1].resolve({ ok: true, text: async () => fixtureHtml('item-set.xhr-page-2.en') });
+    await flush();
+    await flush();
+
+    assert.equal(ledger().hasAttribute('aria-busy'), false);
+    assert.deepEqual(titles(ledger()), titlesIn(dom.window, 'item-set.xhr-page-2.en', 'item-set-resources'));
+    dom.window.close();
+});
+
+test('a stalled swap stops being busy and falls back to a page load', async () => {
+    const { dom, doc, expire, deadlines, warnings } = stalledRun();
+    const ledger = () => doc.getElementById('item-set-resources');
+    ledger().querySelector('.linked-footer a.pagination-nav.next').click();
+    await flush();
+    // The prefetch and the swap both run out: the swap gives up rather than
+    // asking again, and reloads.
+    await expire();
+
+    assert.equal(ledger().hasAttribute('aria-busy'), false, 'the region is not left busy');
+    assert.ok(warnings.some((line) => line.includes('falling back to full reload')));
+    assert.equal(deadlines.size, 0, 'no deadline outlives its request');
+    dom.window.close();
+});

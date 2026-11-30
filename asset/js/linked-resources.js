@@ -64,6 +64,48 @@
         return Boolean(connection && connection.saveData);
     }
 
+    // A stalled response must not hold a root busy for good: neither request
+    // has a deadline of its own, and a swap waiting on a warmed prefetch is
+    // not reached by the abort of a superseding click. Past this, the prefetch
+    // is dropped (the swap fetches afresh) and the swap falls back to a full
+    // page load, as it does on any other failure.
+    const REQUEST_TIMEOUT = 15000;
+
+    function namedError(name, message) {
+        try {
+            return new DOMException(message, name);
+        } catch (e) {
+            const error = new Error(message);
+            error.name = name;
+            return error;
+        }
+    }
+
+    const timeoutError = () => namedError('TimeoutError', 'Request timed out');
+
+    /** Abort `controller` with a TimeoutError after REQUEST_TIMEOUT; returns the canceller. */
+    function deadline(controller) {
+        const timer = window.setTimeout(() => controller.abort(timeoutError()), REQUEST_TIMEOUT);
+        return () => window.clearTimeout(timer);
+    }
+
+    /**
+     * `promise`, rejected as soon as `signal` aborts. A browser without
+     * `signal.reason` reports every abort as superseded (AbortError).
+     */
+    function untilAborted(promise, signal) {
+        const reason = () => signal.reason || namedError('AbortError', 'Request aborted');
+        if (signal.aborted) return Promise.reject(reason());
+        return new Promise((resolve, reject) => {
+            const onAbort = () => reject(reason());
+            signal.addEventListener('abort', onAbort, { once: true });
+            promise.then(
+                (value) => { signal.removeEventListener('abort', onAbort); resolve(value); },
+                (error) => { signal.removeEventListener('abort', onAbort); reject(error); }
+            );
+        });
+    }
+
     /** The query parameters a root keeps its state in. */
     function rootParams(root) {
         return (root.dataset.queryParams || '').split(/\s+/).filter(Boolean);
@@ -100,15 +142,19 @@
         if (prefetchCache.size >= 8) {
             prefetchCache.delete(prefetchCache.keys().next().value);
         }
-        const promise = fetch(url, {
+        const controller = new AbortController();
+        const cancelDeadline = deadline(controller);
+        const promise = untilAborted(fetch(url, {
             credentials: 'same-origin',
             headers: { 'X-Requested-With': 'fetch' },
+            signal: controller.signal,
         })
-            .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
+            .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`)))), controller.signal)
             .catch(() => {
                 prefetchCache.delete(url);
                 return null;
-            });
+            })
+            .finally(cancelDeadline);
         prefetchCache.set(url, promise);
     }
 
@@ -282,6 +328,7 @@
         if (previousRequest) previousRequest.abort();
         const controller = new AbortController();
         activeRequests.set(rootId, controller);
+        const cancelDeadline = deadline(controller);
 
         root.setAttribute('aria-busy', 'true');
 
@@ -289,19 +336,20 @@
             // Reuse a warmed prefetch if one is in flight or already resolved.
             let html;
             if (prefetchCache.has(url)) {
-                html = await prefetchCache.get(url);
+                html = await untilAborted(prefetchCache.get(url), controller.signal);
                 prefetchCache.delete(url);
             }
             if (!html) {
-                const response = await fetch(url, {
+                html = await untilAborted(fetch(url, {
                     credentials: 'same-origin',
                     headers: { 'X-Requested-With': 'fetch' },
                     signal: controller.signal,
-                });
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-                html = await response.text();
+                }).then((response) => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return response.text();
+                }), controller.signal);
             }
             if (generation !== requestGenerations.get(rootId)) return;
             const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -410,6 +458,7 @@
             console.warn('[linked-resources] AJAX swap failed, falling back to full reload', err);
             window.location.href = url;
         } finally {
+            cancelDeadline();
             if (generation === requestGenerations.get(rootId)) {
                 const currentRoot = document.getElementById(rootId);
                 if (currentRoot) currentRoot.removeAttribute('aria-busy');

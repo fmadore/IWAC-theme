@@ -37,18 +37,11 @@ $collectionSearchUrl = $this->getHelperPluginManager()->has('iwacSearchUrl')
 <?php echo $this->pageTitle($title, 1); ?>
 <?php echo $this->searchFilters(); ?>
 
-<div class="browse-controls">
-    <?php if ($layout['hasToggle']): ?>
-        <?php echo $this->partial('common/browse-toggle', [
-            'gridState' => $layout['gridState'],
-            'listState' => $layout['listState'],
-        ]); ?>
-    <?php endif; ?>
-    <?php echo $this->browse()->renderSortSelector($resourceName); ?>
-    <div class="advanced-search-container">
-        <?php echo $this->hyperlink($translate('Search the collection'), $collectionSearchUrl, ['class' => 'advanced-search']); ?>
-    </div>
-</div>
+<?php echo $this->partial('common/browse-controls', [
+    'resourceName' => $resourceName,
+    'collectionSearchUrl' => $collectionSearchUrl,
+    'layout' => $layout,
+]); ?>
 
 <?php $this->trigger('view.browse.before'); ?>
 

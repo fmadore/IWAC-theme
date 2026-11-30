@@ -200,6 +200,40 @@ test('focusing the masthead after it slid away brings it back on screen (WCAG 2.
     expect((await field.boundingBox()).y).toBeGreaterThanOrEqual(0);
 });
 
+test('pressing a submenu link with the mouse leaves the slid-away masthead where it is', async ({ page }) => {
+    // A mouse press focuses the link (Chromium, Firefox). Restoring the
+    // masthead on that focus slid the strip and its open submenu down under
+    // the pointer before the release, so the click missed its entry.
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await openFixture(page, 'item.en');
+    const header = page.locator('.main-header');
+    const top = () => header.evaluate((el) => parseFloat(el.style.top) || 0);
+    for (const y of [200, 400, 600]) {
+        await page.evaluate((offset) => window.scrollTo(0, offset), y);
+        await page.waitForTimeout(50);
+    }
+    await expect.poll(top).toBeLessThan(0);
+    await page.waitForTimeout(400); // the slide transition
+    const collapsed = await top();
+
+    // The pointer moves by coordinates: locator.hover() scrolls the target
+    // into view first, and any scroll up brings the masthead back by design.
+    const about = page.locator('.main-navigation .nav-menu > li', { hasText: 'About' }).first();
+    const label = await about.locator('a').first().boundingBox();
+    await page.mouse.move(label.x + label.width / 2, label.y + label.height / 2);
+    const entry = about.locator('ul a').first();
+    await expect.poll(async () => (await entry.boundingBox()) !== null).toBe(true);
+    const before = await entry.boundingBox();
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+
+    expect(await top()).toBe(collapsed);
+    const after = await entry.boundingBox();
+    expect(Math.abs(after.y - before.y)).toBeLessThan(1);
+    await page.mouse.up();
+});
+
 test('the language switcher is a disclosure: click, Escape, focus back', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openFixture(page, 'item.en');

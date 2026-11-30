@@ -152,7 +152,9 @@
     // Initialize when DOM is ready
     IWACUtils.onReady(init);
 
-    // Expose for external use if needed
+    // The toggle's public surface. Nothing in the theme calls it; the
+    // behaviour tests drive set() through it (test/interactions.test.js), and
+    // it is the supported way for a module or the console to change the mode.
     window.IWACTheme = {
         cycle: cycleTheme,
         toggle: cycleTheme, // back-compat alias (was light↔dark only)

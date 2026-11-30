@@ -20,6 +20,24 @@ const freedomScripts = () => {
     let lastKnownScrollPosition = 0;
     let ticking = false;
     let scrollDirection = 'up';
+    let scrollTurn = 0;
+    const DIRECTION_SLOP = 8;
+
+    // Keyboard focus, not a pointer's. A mouse press on a submenu link or a
+    // strip button focuses it too (Chromium, Firefox), and treating that as
+    // "the reader is tabbing through the masthead" dropped the slid-away
+    // masthead back in under the pointer between press and release: the
+    // menu moved, and the click landed on whatever slid beneath it. Text
+    // fields match :focus-visible however they were focused, so typing in
+    // the masthead search still holds it open. Without :focus-visible
+    // support, every focus counts, as before.
+    function hasKeyboardFocus(element) {
+        try {
+            return element.matches(':focus-visible');
+        } catch (error) {
+            return true;
+        }
+    }
 
     function onScroll(scrollPos) {
         // Header chrome can be absent on minimal pages; bail safely so the
@@ -32,7 +50,8 @@ const freedomScripts = () => {
         const activeElement = document.activeElement;
         // Keyboard focus inside the masthead must be able to see it: never
         // slide it away with focus there (WCAG 2.4.11).
-        const focusInHeader = Boolean(activeElement && mainHeader.contains(activeElement));
+        const focusInHeader = Boolean(activeElement && mainHeader.contains(activeElement)
+            && hasKeyboardFocus(activeElement));
 
         // Skip header auto-hide when an input is focused to prevent scroll
         // jitter — but only while the bar could collapse at all; one that may
@@ -59,7 +78,21 @@ const freedomScripts = () => {
     // Passive: this handler never calls preventDefault, and saying so lets the
     // browser start compositing the scroll without waiting on it.
     document.addEventListener('scroll', () => {
-        scrollDirection = Math.max(lastKnownScrollPosition, window.scrollY) == lastKnownScrollPosition ? 'up': 'down';
+        // The direction flips only once the page has really moved the other
+        // way: DIRECTION_SLOP px past the point where it turned. Firefox
+        // nudges the scroll by a fraction of a pixel when a press focuses a
+        // link (600 → 599.98), and smooth scrolls settle with zero-length
+        // events; each read as "up" and dropped the masthead back in under
+        // the pointer while the reader was still. Moving on in the current
+        // direction carries the turning point along.
+        const y = window.scrollY;
+        const sinceTurn = y - scrollTurn;
+        if (scrollDirection === 'down' ? sinceTurn > 0 : sinceTurn < 0) {
+            scrollTurn = y;
+        } else if (Math.abs(sinceTurn) >= DIRECTION_SLOP) {
+            scrollDirection = sinceTurn > 0 ? 'down' : 'up';
+            scrollTurn = y;
+        }
         lastKnownScrollPosition = window.scrollY;
 
         if (!ticking) {
@@ -125,11 +158,12 @@ const freedomScripts = () => {
     }
 
     if (mainHeader) {
-        mainHeader.addEventListener('focusin', () => {
+        mainHeader.addEventListener('focusin', (event) => {
             document.documentElement.style.scrollPaddingTop = '0px';
             // Tabbing (or Shift+Tabbing) into a masthead that slid away on
             // scroll brings it back, so the focused control is on screen.
-            if (mainHeader.style.top && mainHeader.style.top !== '0px') {
+            // A click does not: see hasKeyboardFocus().
+            if (mainHeader.style.top && mainHeader.style.top !== '0px' && hasKeyboardFocus(event.target)) {
                 mainHeader.style.top = 0;
                 syncMenuDrawer();
             }

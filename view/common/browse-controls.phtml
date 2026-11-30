@@ -1,0 +1,30 @@
+<?php
+/**
+ * The row above a browse listing: the layout toggle (where the listing has
+ * one), core's sort selector, and the "Search the collection" link.
+ *
+ * Shared by the resource browse pages and the item-set ledger, so the link's
+ * wording and class change in one place. Each caller builds its own search
+ * URL: the ledger's carries the item set as a filter.
+ *
+ * Expected variables:
+ * - $resourceName: the sort selector's resource type ('items', 'item_sets', …)
+ * - $collectionSearchUrl: where "Search the collection" leads
+ * - $layout (optional): BrowseLayout's result; the toggle shows when its
+ *   'hasToggle' is set
+ */
+$translate = $this->plugin('translate');
+$layout = $layout ?? null;
+?>
+<div class="browse-controls">
+    <?php if ($layout && !empty($layout['hasToggle'])): ?>
+        <?php echo $this->partial('common/browse-toggle', [
+            'gridState' => $layout['gridState'],
+            'listState' => $layout['listState'],
+        ]); ?>
+    <?php endif; ?>
+    <?php echo $this->browse()->renderSortSelector($resourceName); ?>
+    <div class="advanced-search-container">
+        <?php echo $this->hyperlink($translate('Search the collection'), $collectionSearchUrl, ['class' => 'advanced-search']); ?>
+    </div>
+</div>

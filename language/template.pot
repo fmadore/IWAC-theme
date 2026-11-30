@@ -34,7 +34,7 @@ msgstr ""
 msgid "Advanced item search"
 msgstr ""
 
-#: view/common/footer.phtml:38
+#: view/common/footer.phtml:40
 msgid "Africa Multiple Cluster of Excellence - University of Bayreuth"
 msgstr ""
 
@@ -76,7 +76,7 @@ msgstr ""
 msgid "Back to top"
 msgstr ""
 
-#: view/common/footer.phtml:36
+#: view/common/footer.phtml:38
 msgid "Berlin Senate Department"
 msgstr ""
 
@@ -172,7 +172,7 @@ msgstr ""
 msgid "Filter:"
 msgstr ""
 
-#: view/common/footer.phtml:86
+#: view/common/footer.phtml:88
 msgid "Footer"
 msgstr ""
 
@@ -204,7 +204,7 @@ msgstr ""
 msgid "How to cite this page"
 msgstr ""
 
-#: view/common/footer.phtml:150
+#: view/common/footer.phtml:152
 msgid "How to install this app"
 msgstr ""
 
@@ -220,7 +220,7 @@ msgstr ""
 msgid "Index"
 msgstr ""
 
-#: view/common/footer.phtml:153
+#: view/common/footer.phtml:155
 msgid "Install app"
 msgstr ""
 
@@ -240,7 +240,7 @@ msgstr ""
 msgid "Item sets"
 msgstr ""
 
-#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:185 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:25 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:41
+#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:187 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:25 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:41
 msgid "Items"
 msgstr ""
 
@@ -256,7 +256,7 @@ msgstr ""
 msgid "Layout"
 msgstr ""
 
-#: view/common/footer.phtml:34
+#: view/common/footer.phtml:36
 msgid "Leibniz-Zentrum Moderner Orient"
 msgstr ""
 
@@ -304,7 +304,7 @@ msgstr ""
 msgid "Next image"
 msgstr ""
 
-#: view/common/block-layout/item-carousel.phtml:171
+#: view/common/block-layout/item-carousel.phtml:173
 msgid "Next slide"
 msgstr ""
 
@@ -312,7 +312,7 @@ msgstr ""
 msgid "No pages found"
 msgstr ""
 
-#: view/common/linked-resources.phtml:162 view/omeka/site/item/browse.phtml:99
+#: view/common/linked-resources.phtml:162 view/omeka/site/item/browse.phtml:97
 msgid "No resources match your search."
 msgstr ""
 
@@ -352,7 +352,7 @@ msgstr ""
 msgid "Part of %s"
 msgstr ""
 
-#: view/common/footer.phtml:169
+#: view/common/footer.phtml:171
 msgid "Powered by Omeka S"
 msgstr ""
 
@@ -364,7 +364,7 @@ msgstr ""
 msgid "Previous image"
 msgstr ""
 
-#: view/common/block-layout/item-carousel.phtml:168
+#: view/common/block-layout/item-carousel.phtml:170
 msgid "Previous slide"
 msgstr ""
 
@@ -400,11 +400,11 @@ msgstr ""
 msgid "Search results for “%s”"
 msgstr ""
 
-#: view/common/resource-browse.phtml:49 view/common/search-form.phtml:60 view/omeka/site/item/browse.phtml:67
+#: view/common/browse-controls.phtml:28 view/common/search-form.phtml:60
 msgid "Search the collection"
 msgstr ""
 
-#: view/omeka/site/item/browse.phtml:120
+#: view/omeka/site/item/browse.phtml:118
 msgid "Search the items in this set by title"
 msgstr ""
 
@@ -428,7 +428,7 @@ msgstr ""
 msgid "Skip to main content"
 msgstr ""
 
-#: view/common/block-layout/item-carousel.phtml:159
+#: view/common/block-layout/item-carousel.phtml:161
 msgid "Slide %1$s of %2$s"
 msgstr ""
 
@@ -440,11 +440,11 @@ msgstr ""
 msgid "Sort by"
 msgstr ""
 
-#: view/common/block-layout/item-carousel.phtml:162
+#: view/common/block-layout/item-carousel.phtml:164
 msgid "Start automatic slideshow"
 msgstr ""
 
-#: view/common/block-layout/item-carousel.phtml:163 view/common/block-layout/item-carousel.phtml:164
+#: view/common/block-layout/item-carousel.phtml:165 view/common/block-layout/item-carousel.phtml:166
 msgid "Stop automatic slideshow"
 msgstr ""
 
@@ -460,7 +460,7 @@ msgstr ""
 msgid "System theme active. Activate to switch to light mode."
 msgstr ""
 
-#: view/common/footer.phtml:151
+#: view/common/footer.phtml:153
 msgid "Tap the Share icon, then “Add to Home Screen”."
 msgstr ""
 
@@ -516,7 +516,7 @@ msgstr ""
 msgid "View full screen: %s"
 msgstr ""
 
-#: view/common/footer.phtml:40
+#: view/common/footer.phtml:42
 msgid "Volkswagen Foundation"
 msgstr ""
 
@@ -544,10 +544,10 @@ msgstr ""
 msgid "show submenu for “%s”"
 msgstr ""
 
-#: view/common/linked-resources.phtml:163 view/omeka/site/item/browse.phtml:109
+#: view/common/linked-resources.phtml:163 view/omeka/site/item/browse.phtml:107
 msgid "{count} resources found"
 msgstr ""
 
-#: view/common/linked-resources.phtml:164 view/omeka/site/item/browse.phtml:110
+#: view/common/linked-resources.phtml:164 view/omeka/site/item/browse.phtml:108
 msgid "{count} resources on this page"
 msgstr ""

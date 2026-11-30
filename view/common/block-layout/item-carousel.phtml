@@ -6,17 +6,19 @@
  * from jsDelivr (two stylesheets and a script) and drives it with an inline
  * `$(document).ready(…)`. Two problems, one of them fatal:
  *
- *  1. It is a jQuery plugin loaded render-blocking, and since 2.19 the theme
- *     defers jQuery (see layout.phtml). slick.min.js therefore executed before
- *     jQuery existed — "ReferenceError: jQuery is not defined" — slick never
- *     registered, the inline init threw "$ is not defined", and the block fell
- *     back to its raw markup: twelve full-size slides stacked vertically, 3512px
- *     tall. Restoring the old order would mean un-deferring jQuery and giving
- *     back ~400ms of mobile FCP across the whole site for one block on one page.
+ *  1. It is a jQuery plugin loaded render-blocking. When 2.19 deferred jQuery,
+ *     slick.min.js executed before jQuery existed — "ReferenceError: jQuery is
+ *     not defined" — slick never registered, the inline init threw "$ is not
+ *     defined", and the block fell back to its raw markup: twelve full-size
+ *     slides stacked vertically, 3512px tall. jQuery is no longer deferred (the
+ *     head's blocking scripts now move to the end of <body>, see layout.phtml),
+ *     but a CDN plugin tied to jQuery's position in the page is the fragility
+ *     this override removes, and keeping jQuery off the render path is worth
+ *     ~400ms of mobile FCP across the whole site.
  *  2. Three render-blocking requests to a third-party CDN on any page carrying
- *     a carousel. IWAC is hosted at ZMO Berlin and already moved its webfonts
- *     off Google to Bunny for exactly this reason; a CDN that sees every
- *     reader's IP is the same exposure.
+ *     a carousel. IWAC is hosted at ZMO Berlin and self-hosts its webfonts
+ *     for exactly this reason; a CDN that sees every reader's IP is the same
+ *     exposure.
  *
  * Because `Carousel::render()` calls `partial('common/block-layout/item-carousel')`
  * and the theme's template path stack outranks the module's, replacing the file

@@ -1,6 +1,7 @@
 // ==========================================================================
 // Layout
-// Core layout structure including container, main content, and body padding
+// Core layout structure: container and main content. The header is sticky,
+// so the body carries no top padding (base/elements/_body.scss resets it).
 // ==========================================================================
 
 @forward "regions";
@@ -14,14 +15,6 @@ body {
 
 html {
     scroll-padding-top: var(--header-height);
-}
-
-body {
-    padding-block-start: var(--header-height);
-
-    @media (min-width: $lg) {
-        padding-block-start: var(--header-height-lg);
-    }
 }
 
 .container {
