@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.38.3] - 2026-11-30
+
 ### Changed
 
 - `npm run check:tokens` and the guard engine the modules share (`scripts/lib/theme-token-guard.cjs`) now check the condensed face, `normal`/`bold` weights, and a weight whose family comes from an enclosing rule (or, in the theme's Sass, from the BEM block or element it extends). The engine also reads an `@media` nested inside a selector for the focus-outline and scope rules, and no longer reads commented-out fallback tables. **Run `npm run sync:tokens` and rebuild IwacSearch and IwacVisualizations before releasing**: the stricter rules may fail their builds.
@@ -275,7 +277,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.38.2...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.38.3...HEAD
+[2.38.3]: https://github.com/fmadore/IWAC-theme/compare/v2.38.2...v2.38.3
 [2.38.2]: https://github.com/fmadore/IWAC-theme/compare/v2.38.1...v2.38.2
 [2.38.1]: https://github.com/fmadore/IWAC-theme/compare/v2.38.0...v2.38.1
 [2.38.0]: https://github.com/fmadore/IWAC-theme/compare/v2.37.0...v2.38.0
