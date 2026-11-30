@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.39.1] - 2026-11-30
+
 ### Fixed
 
 - Clicking an entry of a section-strip submenu (About, Browse, Exhibits) after scrolling down no longer brings the slid-away masthead back under the pointer. The mouse press focused the link, and the masthead treated that focus as keyboard navigation and slid in, moving the menu so the click often landed on the wrong entry or nothing. It now returns only for keyboard focus. Firefox also nudged the scroll by a fraction of a pixel on that press, which read as scrolling up: the masthead now changes direction only after the page has moved 8px the other way.
@@ -308,7 +310,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.39.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.39.1...HEAD
+[2.39.1]: https://github.com/fmadore/IWAC-theme/compare/v2.39.0...v2.39.1
 [2.39.0]: https://github.com/fmadore/IWAC-theme/compare/v2.38.3...v2.39.0
 [2.38.3]: https://github.com/fmadore/IWAC-theme/compare/v2.38.2...v2.38.3
 [2.38.2]: https://github.com/fmadore/IWAC-theme/compare/v2.38.1...v2.38.2
