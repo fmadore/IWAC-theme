@@ -125,6 +125,13 @@
         color: var(--ink-light);
     }
 
+    // On screen an identifier link is an inline-flex row so its mark never
+    // wraps away from it; on paper the printed address would be an unshrinkable
+    // flex item running off the page, so the link goes back to flowing text.
+    main .ext-id {
+        display: inline;
+    }
+
     main .citation__text a[href]::after {
         content: none;
     }

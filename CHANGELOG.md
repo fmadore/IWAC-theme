@@ -11,6 +11,12 @@ create.
 
 ## [Unreleased]
 
+## [2.40.1] - 2026-12-01
+
+### Fixed
+
+- A DOI or Wikidata identifier on a record page no longer wraps between its mark and the identifier on a narrow screen: the mark, the identifier and the outbound arrow now move to the next line together. Printed pages are unchanged.
+
 ## [2.40.0] - 2026-12-01
 
 ### Changed
@@ -344,7 +350,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.40.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.40.1...HEAD
+[2.40.1]: https://github.com/fmadore/IWAC-theme/compare/v2.40.0...v2.40.1
 [2.40.0]: https://github.com/fmadore/IWAC-theme/compare/v2.39.1...v2.40.0
 [2.39.1]: https://github.com/fmadore/IWAC-theme/compare/v2.39.0...v2.39.1
 [2.39.0]: https://github.com/fmadore/IWAC-theme/compare/v2.38.3...v2.39.0

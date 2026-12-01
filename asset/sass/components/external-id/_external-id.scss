@@ -16,17 +16,30 @@
 // ==========================================================================
 
 .ext-id {
-    // A DOI has no break opportunity of its own and runs past a phone's
-    // value column.
-    overflow-wrap: anywhere;
+    // Mark, identifier and arrow are one unit: a line may wrap before the
+    // link, never between the scheme's mark and its identifier. Flex items
+    // cannot wrap apart; a DOI longer than the whole value column (it has no
+    // break opportunity of its own) still breaks inside its own text.
+    display: inline-flex;
+    align-items: baseline;
+    max-width: 100%;
+
+    &__id {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
 
     // Background images survive forced-colors mode (only background-color
     // is overridden), so the marks need no system-colour fallback.
+    // vertical-align does nothing on a flex item, and an empty one sits on
+    // the baseline by its bottom edge, so the mark is nudged down instead.
     &__mark {
-        display: inline-block;
+        display: inline-block; // print sets the link back to inline
+        flex: none;
+        position: relative;
+        top: 0.1em;
         background: no-repeat center / contain;
         margin-inline-end: 0.4em;
-        vertical-align: -0.1em;
     }
 
     &--doi &__mark {
@@ -41,12 +54,13 @@
         background-image: url("../img/wikidata.svg");
         height: 0.75em;
         aspect-ratio: 24 / 14.834;
-        vertical-align: 0;
+        top: 0;
     }
 
     &::after {
         @include icon-mask("../img/box-arrow-up-right.svg", LinkText);
         content: "";
+        flex: none;
         width: 0.75em;
         height: 0.75em;
         margin-inline-start: 0.3em;
