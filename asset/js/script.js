@@ -286,14 +286,20 @@ const freedomScripts = () => {
             );
             const panelLeft = Math.min(Math.max(left, minimumLeft), maximumLeft);
 
+            // Every read before the first write, so positioning costs one
+            // layout. Header chrome can be absent on minimal pages. Its
+            // viewport bottom, like `top`: the sticky masthead's offsetTop is
+            // document-relative and grows with the scroll, which once forced
+            // every panel below its trigger and off the bottom of the screen.
+            const headerClearance = mainHeader ? Math.max(0, mainHeader.getBoundingClientRect().bottom) : 0;
+            const panelHeight = annotationTooltipWrapper.offsetHeight;
+
             // Convert the viewport-clamped coordinate back into the absolute
             // offset expected inside .annotation-btn.
             annotationTooltip.style.left = (panelLeft - left) + 'px';
 
-            // Header chrome can be absent on minimal pages.
-            const headerClearance = mainHeader ? mainHeader.offsetHeight + mainHeader.offsetTop : 0;
-            if ((top - headerClearance) < (annotationTooltipWrapper.offsetHeight + 15)) {
-                annotationTooltip.style.bottom = (- annotationTooltipWrapper.offsetHeight - 20) + 'px';
+            if ((top - headerClearance) < (panelHeight + 15)) {
+                annotationTooltip.style.bottom = (- panelHeight - 20) + 'px';
             } else {
                 // Above: the stylesheet's `bottom: calc(100% + --space-2)`
                 // clears the trigger. An inline 10px measured from the

@@ -832,3 +832,25 @@ for (const colorScheme of ['light', 'dark']) test(`restyled submit buttons keep 
         expect(background, `${selector} hovers quietly`).not.toBe(primaryHover);
     }
 });
+
+test('an annotation panel still opens upward after the page has scrolled (regression: document-relative header clearance)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 420 });
+    await openFixture(page, 'item.en');
+    const trigger = page.locator('.annotation-trigger').first();
+    // Scroll well past the first screen, then put the trigger near the bottom
+    // of the viewport: plenty of room above it, little below.
+    await trigger.evaluate((el) => {
+        const docTop = el.getBoundingClientRect().top + window.scrollY;
+        // Instant: the stylesheet scrolls smoothly, and scrollY would still read 0.
+        window.scrollTo({ top: Math.max(0, docTop - 340), behavior: 'instant' });
+    });
+    const scrolled = await page.evaluate(() => window.scrollY);
+    test.skip(scrolled < 150, 'the fixture is too short to scroll the trigger this far');
+    await trigger.evaluate((el) => el.click());
+    await expect(page.locator('.annotation-btn.is-active .annotation-tooltip__wrapper')).toBeVisible();
+    // The script's decision, not the boxes: inside the balanced multi-column
+    // description WebKit reports the panel in one-column flow coordinates.
+    // An inline `bottom` is the "open below" branch; upward clears it.
+    const inlineBottom = await trigger.evaluate((el) => el.closest('.annotation-btn').querySelector('.annotation-tooltip').style.bottom);
+    expect(inlineBottom, 'a trigger low in a scrolled viewport opens its panel upward').toBe('');
+});

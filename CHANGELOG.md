@@ -14,6 +14,7 @@ create.
 ### Fixed
 
 - Submit buttons that a component restyles keep their own focus and hover colours. Focusing the item list's "Go" page button from the keyboard turned its arrow white on a white ground, and hovering it or the masthead search button painted a solid blue block. Module submit buttons (IwacSearch, IwacVisualizations) keep their own hover states for the same reason. The Reset button of the advanced search form now gets its outlined style.
+- Annotation panels on an item page open above their button again once the page has scrolled. The masthead's height was measured from the top of the document rather than the screen, so after a short scroll every panel opened downward, and near the bottom of the screen it was cut off.
 
 ### Security
 
