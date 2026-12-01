@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.40.0] - 2026-12-01
+
 ### Changed
 
 - A Linked resources block that is filtered or searched now counts its "All" chip with a bare count query, without sorting or loading an item.
@@ -342,7 +344,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.39.1...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.40.0...HEAD
+[2.40.0]: https://github.com/fmadore/IWAC-theme/compare/v2.39.1...v2.40.0
 [2.39.1]: https://github.com/fmadore/IWAC-theme/compare/v2.39.0...v2.39.1
 [2.39.0]: https://github.com/fmadore/IWAC-theme/compare/v2.38.3...v2.39.0
 [2.38.3]: https://github.com/fmadore/IWAC-theme/compare/v2.38.2...v2.38.3
