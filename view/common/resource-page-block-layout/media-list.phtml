@@ -1,6 +1,7 @@
 <?php
 $resourceMedia = $resource->media();
 $decoration = $this->themeSetting('image_decoration');
+$valueLang = $this->ValueLanguages();
 ?>
 <?php if ($resourceMedia): ?>
 <dl class="media-list">
@@ -13,7 +14,7 @@ $decoration = $this->themeSetting('image_decoration');
             $altText = (string) $media->altText();
         }
         if (!$altText) {
-            $altText = $media->displayTitle();
+            $altText = $media->displayTitle(null, $valueLang);
         }
         ?>
         <dd class="value <?php echo is_array($decoration) && in_array('media', $decoration) ? 'decoration decoration--thumbnail' : ''; ?>">

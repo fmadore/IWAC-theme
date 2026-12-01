@@ -72,7 +72,7 @@ final class ResourceValues extends AbstractHelper
      *
      * @param AbstractResourceEntityRepresentation|null $resource
      * @return array{labelInfo: mixed, showLocale: bool, filterLocale: bool, lang: ?string,
-     *     showValueAnnotations: bool, siteLang: string, aiGeneratedTerms: list<string>, recordLang: string}
+     *     valueLang: list<string>|null, showValueAnnotations: bool, siteLang: string, aiGeneratedTerms: list<string>, recordLang: string}
      */
     public function __invoke(?object $resource = null): array
     {
@@ -104,6 +104,11 @@ final class ResourceValues extends AbstractHelper
             'showLocale' => $showLocale,
             'filterLocale' => $filterLocale,
             'lang' => $lang === null ? null : (string) $lang,
+            // What a linked resource's title may be tagged with, for
+            // asHtml(['lang' => …]): the locale, its primary subtag and ''
+            // (ValueLanguages). Core passes the bare locale, which on an
+            // en-US site printed "[Untitled]" for every title tagged `en`.
+            'valueLang' => $filterLocale ? $view->ValueLanguages() : null,
             'showValueAnnotations' => $showValueAnnotations,
             'siteLang' => $siteLang,
             // Properties produced by an AI pipeline, which get the EU "AI

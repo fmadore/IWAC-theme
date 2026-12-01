@@ -302,7 +302,7 @@ namespace IwacThemeTest {
 
             public function displayTitle($default = null, $lang = null): string
             {
-                return $this->title;
+                return $this->title . ($lang ? ' [' . implode(',', (array) $lang) . ']' : '');
             }
 
             public function thumbnailDisplayUrl(string $type): ?string
@@ -533,6 +533,11 @@ namespace IwacThemeTest {
         $flat = $unlabelled->render('hierarchy/common/block-layout/hierarchy-public.phtml', $vars2);
         check(!str_contains($flat, '<h2 class="hierarchy-block__label">') && str_contains($flat, '<h2 class="hierarchy-section__title">Presse</h2>'),
             'without a rendered block label, section heads are h2 (no skipped level)');
+
+        [$filtered, $vars4] = hierarchyFixture(['filter_locale_values' => true]);
+        $filtered->helpers['lang'] = static fn (): string => 'en-US';
+        check(str_contains($filtered->render('hierarchy/common/block-layout/hierarchy-public.phtml', $vars4), 'Fraternité Matin [en-US,en_US,en,]'),
+            'filter_locale_values looks card titles up in the locale, its primary language and untagged');
 
         [$linking, $vars3] = hierarchyFixture(['hierarchy_link_itemSet' => true]);
         check(str_contains($linking->render('hierarchy/common/block-layout/hierarchy-public.phtml', $vars3), 'href="/s/westafrica/item-set/1"'),
@@ -1096,6 +1101,18 @@ namespace IwacThemeTest {
         $filtered = new FakeView([], ['filter_locale_values' => true]);
         $filtered->helpers['lang'] = static fn (): string => 'en-US';
         same(['en-US', 'en_US', 'en', ''], $filtered->ValueLanguages());
+    });
+
+    test('a locale-filtered values list keeps a linked title tagged with the primary language', function () {
+        require_once __DIR__ . '/fake-omeka.php';
+        $site = new \IwacThemeTest\Fixtures\Site(1, 'westafrica', 'IWAC', '', [], [], '');
+        $linked = (new \IwacThemeTest\Fixtures\Resource($site, 'items', 990002, 'fallback'))
+            ->with('dcterms:title', [new \IwacThemeTest\Fixtures\Value('The linked title', 'en')]);
+        $values = valueRows(['dcterms:subject' => ['Subject', [\IwacThemeTest\Fixtures\Value::link($linked)], null]]);
+        $view = new FakeView([], ['filter_locale_values' => true]);
+        $view->helpers['lang'] = static fn (): string => 'en-US';
+        $html = $view->render('common/resource-values.phtml', ['values' => $values, 'resource' => null]);
+        check(str_contains($html, 'The linked title'), 'an en-tagged linked title printed as [Untitled] on an en-US site');
     });
 
     test('a locale-filtered card keeps a heading tagged with the primary language', function () {

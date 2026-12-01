@@ -38,7 +38,8 @@
  */
 
 $translate = $this->plugin('translate');
-$itemTitle = (string) $resource->displayTitle('');
+$valueLang = $this->ValueLanguages();
+$itemTitle = (string) $resource->displayTitle('', $valueLang);
 
 // Resolve everything up front so an item whose only youtube media is a broken
 // ingest falls through the `return` below rather than emitting an empty
@@ -74,7 +75,7 @@ foreach ($resource->media() as $media) {
     // fallback. $media->displayTitle() is deliberately not used — it falls back
     // to o:source, which here is the raw watch URL, and a screen reader would
     // announce the frame as "https://www.youtube.com/watch?v=…".
-    $caption = $media->value('dcterms:title', ['default' => null]);
+    $caption = $media->value('dcterms:title', ['default' => null, 'lang' => $valueLang]);
     $caption = $caption ? trim((string) $caption) : '';
     $label = $caption !== '' ? $caption : $itemTitle;
 

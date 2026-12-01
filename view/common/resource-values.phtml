@@ -14,6 +14,8 @@ $labelInfo = $context['labelInfo'];
 $showLocale = $context['showLocale'];
 $filterLocale = $context['filterLocale'];
 $lang = $context['lang'];
+// The languages a linked resource's title may carry (null: no locale filter).
+$titleLangs = $context['valueLang'];
 $showValueAnnotations = $context['showValueAnnotations'];
 $siteLang = $context['siteLang'];
 $aiGeneratedTerms = $context['aiGeneratedTerms'];
@@ -145,7 +147,7 @@ foreach ($values as $term => $propertyData):
                     <span class="value-content"><a class="uri-value-link ext-id ext-id--<?php echo $escapeAttr($externalId['scheme']); ?>" href="<?php echo $escapeAttr($externalId['url']); ?>" target="_blank" rel="noopener" dir="ltr"><span class="ext-id__mark" role="img" aria-label="<?php echo $escapeAttr($externalId['label']); ?>" title="<?php echo $escapeAttr($externalId['label']); ?>"></span><span class="ext-id__id" translate="no"><?php echo $escape($externalId['id']); ?></span></a></span>
                 <?php else: ?>
                     <?php
-                    $valueHtml = $filterLocale ? $value->asHtml($lang) : $value->asHtml();
+                    $valueHtml = $titleLangs !== null ? $value->asHtml(['lang' => $titleLangs]) : $value->asHtml();
                     // Core's linkPretty('square') crops a wide logo to its middle;
                     // show the uncropped medium derivative instead.
                     $valueHtml = $rv::mediumThumbnails((string) $valueHtml, $valueResource, $escapeAttr);

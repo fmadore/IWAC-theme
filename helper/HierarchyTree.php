@@ -50,8 +50,6 @@ final class HierarchyTree extends AbstractHelper
     public function __invoke(array $hierarchyData, mixed $allGroupings): array
     {
         $view = $this->getView();
-        $filterLocale = (bool) $view->siteSetting('filter_locale_values');
-        $lang = $view->lang();
         $site = $view->currentSite();
         $siteSlug = $site->slug();
 
@@ -76,7 +74,9 @@ final class HierarchyTree extends AbstractHelper
             'groupings' => $groupings,
             'siteItemSetIds' => $siteItemSetIds,
             'linkItemSet' => (bool) $view->siteSetting('hierarchy_link_itemSet'),
-            'valueLang' => $filterLocale ? [$lang, ''] : null,
+            // The locale, its primary subtag and '' (ValueLanguages): core's
+            // [$lang, ''] dropped every title tagged `en` on an en-US site.
+            'valueLang' => $view->ValueLanguages(),
             'translate' => $translate,
             // The module prints a translated " (131 items)"; the integer is
             // parsed back out of it (parseCount). Fragile if the module ever

@@ -499,9 +499,14 @@ final class Value
         return $this->linked ? $this->linked->displayTitle() : $this->text;
     }
 
-    /** Core's asHtml(): linkPretty('square') for a resource, escaped text otherwise. */
-    public function asHtml($lang = null): string
+    /**
+     * Core's asHtml(): linkPretty('square') for a resource, escaped text
+     * otherwise. Like 4.2.1, a string argument is shorthand for
+     * ['lang' => $string], and the linked title is looked up in that language.
+     */
+    public function asHtml($options = []): string
     {
+        $lang = is_array($options) ? ($options['lang'] ?? null) : $options;
         if ($this->html !== null) {
             return $this->html;
         }
@@ -514,7 +519,7 @@ final class Value
             $thumbnail = $this->linked->thumbnailDisplayUrl('square');
             return '<a class="resource-link" href="' . htmlspecialchars($this->linked->url()) . '">'
                 . ($thumbnail ? '<img src="' . htmlspecialchars($thumbnail) . '" alt="">' : '')
-                . '<span class="resource-name">' . htmlspecialchars($this->linked->displayTitle()) . '</span></a>';
+                . '<span class="resource-name">' . htmlspecialchars($this->linked->displayTitle(null, $lang)) . '</span></a>';
         }
         return nl2br(htmlspecialchars($this->text), false);
     }

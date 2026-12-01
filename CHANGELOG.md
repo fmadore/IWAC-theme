@@ -15,6 +15,7 @@ create.
 
 - Submit buttons that a component restyles keep their own focus and hover colours. Focusing the item list's "Go" page button from the keyboard turned its arrow white on a white ground, and hovering it or the masthead search button painted a solid blue block. Module submit buttons (IwacSearch, IwacVisualizations) keep their own hover states for the same reason. The Reset button of the advanced search form now gets its outlined style.
 - Annotation panels on an item page open above their button again once the page has scrolled. The masthead's height was measured from the top of the document rather than the screen, so after a short scroll every panel opened downward, and near the bottom of the screen it was cut off.
+- With "Filter values based on site locale" on, a regional site locale such as `en-US` no longer prints "[Untitled]" for titles tagged `en`. Linked records in the metadata list, the cards of the collection hierarchy, the File and Item with metadata blocks, the Media list and the video captions now accept the full locale, its main language and untagged titles, as the browse pages already did since 2.38.
 
 ### Security
 
