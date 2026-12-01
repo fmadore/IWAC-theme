@@ -105,17 +105,24 @@
     box-shadow: none;
     transform: none;
 
-    &:hover:not(:disabled):not(.disabled) {
+    // State guards sit in :where() so they add no weight, as on the quiet
+    // base in _buttons.scss. Counted, `button[type=submit]:hover:not()…` was
+    // (0,4,1) and beat every component that restyles a submit — the
+    // pagination Go button, the masthead search, module `.cls.svelte-x:hover`
+    // (0,3,0) — painting them solid primary on hover. The focus colour is
+    // wrapped too: at (0,2,1) it turned the pagination chevron white on its
+    // transparent ground.
+    &:hover:where(:not(:disabled):not(.disabled)) {
         background: var(--primary-hover);
         border-color: transparent;
         color: var(--ink-on-primary);
     }
 
-    &:active:not(:disabled):not(.disabled) {
+    &:active:where(:not(:disabled):not(.disabled)) {
         background: var(--primary-active);
     }
 
-    &:focus-visible {
+    &:where(:focus-visible) {
         color: var(--ink-on-primary);
     }
 

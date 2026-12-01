@@ -793,3 +793,42 @@ test('an annotation panel opening upward does not cover its own trigger', async 
     expect(result.above, 'the trigger sits low enough for the panel to open upward').toBe(true);
     expect(result.reachable, 'the trigger is still the element under its own centre').toBe(true);
 });
+
+for (const colorScheme of ['light', 'dark']) test(`restyled submit buttons keep their own focus and hover colours (${colorScheme}; regression: button-filled at (0,4,1))`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'items-browse.en');
+    const go = page.locator('.pagination .gotopage-btn');
+    const restColour = await go.evaluate((el) => getComputedStyle(el).color);
+
+    // Keyboard focus: the chevron is painted in currentColor on a transparent
+    // ground, so the filled submit's ink-on-primary made it vanish.
+    await go.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(go).toBeFocused();
+    const focused = await go.evaluate((el) => ({
+        focusVisible: el.matches(':focus-visible'),
+        color: getComputedStyle(el).color,
+        background: getComputedStyle(el).backgroundColor,
+    }));
+    expect(focused.focusVisible).toBe(true);
+    expect(focused.color, 'the focused Go chevron keeps the pager colour').toBe(restColour);
+    expect(focused.background).toBe('rgba(0, 0, 0, 0)');
+
+    // Hover: the designed quiet wash, never the solid primary fill.
+    const primaryHover = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.backgroundColor = 'var(--primary-hover)';
+        document.body.append(probe);
+        const value = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return value;
+    });
+    for (const selector of ['.pagination .gotopage-btn', '.main-header__search-form button[type="submit"]']) {
+        const button = page.locator(selector);
+        await button.hover();
+        const background = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+        expect(background, `${selector} hovers quietly`).not.toBe(primaryHover);
+    }
+});

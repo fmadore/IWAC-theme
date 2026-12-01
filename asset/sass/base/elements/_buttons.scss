@@ -94,6 +94,7 @@ button[type="submit"] {
 button.btn--secondary,
 .button.btn--secondary,
 input[type="submit"].btn--secondary,
+input[type="reset"].btn--secondary,
 button[type="submit"].btn--secondary {
     background: transparent;
     color: var(--primary);
@@ -101,7 +102,7 @@ button[type="submit"].btn--secondary {
     box-shadow: none;
     transform: none;
 
-    &:hover:not(:disabled):not(.disabled) {
+    &:hover:where(:not(:disabled):not(.disabled)) {
         background: var(--selection-bg);
         border-color: var(--primary-hover);
         color: var(--primary-hover);

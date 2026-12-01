@@ -11,6 +11,10 @@ create.
 
 ## [Unreleased]
 
+### Fixed
+
+- Submit buttons that a component restyles keep their own focus and hover colours. Focusing the item list's "Go" page button from the keyboard turned its arrow white on a white ground, and hovering it or the masthead search button painted a solid blue block. Module submit buttons (IwacSearch, IwacVisualizations) keep their own hover states for the same reason. The Reset button of the advanced search form now gets its outlined style.
+
 ### Security
 
 - Development tooling: `cross-spawn` (pulled in by ESLint) moves to 7.1.2, clearing a critical advisory about command injection when it runs Windows batch files (GHSA-ghv9-86vm-4v8m). Nothing in the released theme used it.
