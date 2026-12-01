@@ -1848,6 +1848,10 @@ namespace IwacThemeTest {
         same(['title', 'asc', 0, 2], [$query['sort_by'], $query['sort_order'], $query['offset'], $query['site_id']]);
         same(['dcterms:date', 'desc'], [$class::apiQuery(1, 0, '', 'bogus', 1, 25)['sort_by'], $class::apiQuery(1, 0, '', 'bogus', 1, 25)['sort_order']], 'an unknown order is the default');
 
+        $count = $class::countQuery(1023, 2);
+        same(['', '1023', 0, 0, 2], [$count['property'][0]['property'], $count['property'][0]['text'], $count['limit'], $count['offset'], $count['site_id']]);
+        check(!isset($count['sort_by']) && !isset($count['sort_order']), 'a count needs no order');
+
         same([3, 3, 0, 0], [$class::propertyId('3-86,329'), $class::propertyId('3'), $class::propertyId(''), $class::propertyId(null)]);
     });
 

@@ -600,3 +600,41 @@ test('a stalled swap stops being busy and falls back to a page load', async () =
     assert.equal(deadlines.size, 0, 'no deadline outlives its request');
     dom.window.close();
 });
+
+test('a search still pausing when a facet swap lands does not undo that swap (regression: detached form)', async () => {
+    const dom = fixtureDom('item-set.en');
+    const { window } = dom;
+    const held = [];
+    window.IWACUtils = {
+        debounce: (callback) => (...args) => held.push(() => callback(...args)),
+        onReady: (callback) => callback(),
+    };
+    window.requestIdleCallback = () => {};
+    const pending = [];
+    window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
+    runAsset(dom, 'linked-resources.js');
+    const doc = window.document;
+
+    const input = doc.querySelector('#linked-resources .linked-resources__search-input');
+    input.focus();
+    input.value = 'ramadan';
+    input.dispatchEvent(new window.Event('input'));
+    assert.equal(held.length, 1, 'the search waits out its pause');
+
+    const chip = [...doc.querySelectorAll('#linked-resources .linked-resources__facet')]
+        .find((a) => a.querySelector('.linked-resources__facet-label').textContent.trim() === 'Subject');
+    // Focus leaves the field for the chip (were it still in the field, the
+    // swap would carry the text over and rightly search again).
+    chip.focus();
+    chip.click();
+    assert.equal(pending.length, 1);
+    pending.shift().resolve({ ok: true, text: async () => fixtureHtml('item-set.xhr-subject.en') });
+    await flush();
+    await flush();
+    assert.ok(doc.querySelector('#linked-resources .linked-resources__facet.is-active'), 'the facet swap landed');
+
+    // The pause ends on the form the swap replaced.
+    held.forEach((fire) => fire());
+    assert.equal(pending.length, 0, 'the replaced form asks for nothing');
+    dom.window.close();
+});

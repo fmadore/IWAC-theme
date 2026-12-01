@@ -105,7 +105,7 @@ if ($searching) {
     // relation sets, the status line the search's result.
     $allCount = (!$activeProperty && $q === '')
         ? $totalCount
-        : (int) $this->api()->search('items', $apiQuery(0, '', 1, 1))->getTotalResults();
+        : (int) $this->api()->search('items', \OmekaTheme\Helper\LinkedResourcesPaging::countQuery($objectResource->id(), $siteId))->getTotalResults();
 
     // The relation column: every property through which the row points
     // here, as its template labels it.

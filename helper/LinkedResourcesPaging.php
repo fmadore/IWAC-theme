@@ -200,6 +200,23 @@ class LinkedResourcesPaging extends AbstractHelper
     }
 
     /**
+     * The query that only counts the items linked to $objectId (the "All"
+     * chip): no rows and no sort. With `limit` set, core still runs its own
+     * COUNT for totalResults, without hydrating an item — the same
+     * `limit => 0` count the homepage hero makes (BannerStats).
+     *
+     * @return array<string, mixed>
+     */
+    public static function countQuery(int $objectId, ?int $siteId = null): array
+    {
+        $query = self::apiQuery($objectId, 0, '', self::DEFAULT_SORT, 1, 1, $siteId);
+        unset($query['sort_by'], $query['sort_order']);
+        $query['limit'] = 0;
+        $query['offset'] = 0;
+        return $query;
+    }
+
+    /**
      * The property id in core's compound relation filter ("3-86,329" → 3,
      * "3" → 3, "" → 0).
      */

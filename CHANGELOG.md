@@ -11,12 +11,17 @@ create.
 
 ## [Unreleased]
 
+### Changed
+
+- A Linked resources block that is filtered or searched now counts its "All" chip with a bare count query, without sorting or loading an item.
+
 ### Fixed
 
 - Submit buttons that a component restyles keep their own focus and hover colours. Focusing the item list's "Go" page button from the keyboard turned its arrow white on a white ground, and hovering it or the masthead search button painted a solid blue block. Module submit buttons (IwacSearch, IwacVisualizations) keep their own hover states for the same reason. The Reset button of the advanced search form now gets its outlined style.
 - Annotation panels on an item page open above their button again once the page has scrolled. The masthead's height was measured from the top of the document rather than the screen, so after a short scroll every panel opened downward, and near the bottom of the screen it was cut off.
 - With "Filter values based on site locale" on, a regional site locale such as `en-US` no longer prints "[Untitled]" for titles tagged `en`. Linked records in the metadata list, the cards of the collection hierarchy, the File and Item with metadata blocks, the Media list and the video captions now accept the full locale, its main language and untagged titles, as the browse pages already did since 2.38.
 - On a site without the WebArchive module active, an item with a `.wacz` or `.warc` file shows that file through the regular media embed again. The Archived web page block had already hidden it from the media embed and then had no player to show it with, so the file appeared nowhere.
+- In a Linked resources block, picking a relation chip or a page while a typed search was still pausing no longer brings back the old search and undoes your click. The block also no longer reloads the whole page after a swap when the focused control has an unusual id, and it opens a link to another site as a normal link.
 
 ### Security
 

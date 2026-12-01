@@ -190,7 +190,10 @@
         if (nextLink) {
             const schedule = window.requestIdleCallback
                 || ((cb) => window.setTimeout(cb, 500));
-            schedule(() => prefetch(composeUrl(root, nextLink.href)));
+            // A swap may have replaced this root before the browser was idle.
+            schedule(() => {
+                if (root.isConnected) prefetch(composeUrl(root, nextLink.href));
+            });
         }
     }
 
@@ -215,6 +218,10 @@
             // the search as it was (a typed-then-erased letter) asks nothing.
             form.dataset.submitted = input.value.trim();
             const handleInput = IWACUtils.debounce(() => {
+                // A facet or page swap inside the pause replaced this form.
+                // Its detached tree still answers closest() with the live
+                // id, so a stale search would abort the reader's newer swap.
+                if (!form.isConnected) return;
                 const value = input.value.trim();
                 if (value === form.dataset.submitted) return;
                 if (value !== '' && value.length < MIN_SEARCH) return;
@@ -257,7 +264,7 @@
     }
 
     function submitQuery(form) {
-        const root = form.closest(ROOT_SELECTOR);
+        const root = form.isConnected ? form.closest(ROOT_SELECTOR) : null;
         if (!root) return;
         const input = form.querySelector('.linked-resources__search-input');
         form.dataset.submitted = input ? input.value.trim() : '';
@@ -319,6 +326,12 @@
     async function swapContent(rootId, url, options) {
         const root = document.getElementById(rootId);
         if (!root) return;
+        // Only this page's own listings are fetched and pushed into history;
+        // anything else is an ordinary navigation (pushState would throw).
+        if (new URL(url, window.location.href).origin !== window.location.origin) {
+            window.location.assign(url);
+            return;
+        }
         const skipHistory = options && options.skipHistory;
         const fromQuery = Boolean(options && options.query);
 
@@ -405,7 +418,11 @@
             }
             bindRoot(replacement);
 
-            let refocus = activeId ? replacement.querySelector(`[id="${activeId}"]`) : null;
+            // getElementById, not a `[id="…"]` selector: an id holding a quote
+            // or a backslash made querySelector throw after the swap and
+            // sent the reader on a full page load.
+            const byId = activeId ? document.getElementById(activeId) : null;
+            let refocus = byId && replacement.contains(byId) ? byId : null;
             if (!refocus && focusKey) {
                 refocus = focusKey.map((selector) => replacement.querySelector(selector)).find(Boolean) || null;
             }
