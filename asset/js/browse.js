@@ -91,11 +91,12 @@
                         navLinkUrl.searchParams.set('view', view);
                         navLink.href = navLinkUrl.toString();
                     });
-                    // The "go to page" form carries the query as hidden inputs
-                    // rendered server-side, so it only has a `view` input if the
-                    // page was loaded with one. Without this, typing a page
-                    // number after toggling silently reverted the layout.
-                    document.querySelectorAll('.pagination form.pager').forEach((pager) => {
+                    // The "go to page" and sort forms carry the query as hidden
+                    // inputs rendered server-side, so they only have a `view`
+                    // input if the page was loaded with one. Without this,
+                    // typing a page number or choosing an order after toggling
+                    // silently reverted the layout.
+                    document.querySelectorAll('.pagination form.pager, form.sorting').forEach((pager) => {
                         let viewInput = pager.querySelector('input[type="hidden"][name="view"]');
                         if (!viewInput) {
                             viewInput = document.createElement('input');

@@ -157,8 +157,12 @@
             var pos = position();
             var index = leadingIndex();
 
-            if (prevBtn) { prevBtn.disabled = pos <= 0; }
-            if (nextBtn) { nextBtn.disabled = pos >= 1; }
+            // Ends tested in pixels against EPSILON, not on the 0..1 ratio:
+            // a snap landing a fraction short of the end must still disable
+            // "next" (and one a fraction past the start, "previous").
+            var offset = Math.abs(track.scrollLeft);
+            if (prevBtn) { prevBtn.disabled = offset <= EPSILON; }
+            if (nextBtn) { nextBtn.disabled = scrollable() - offset <= EPSILON; }
 
             if (currentOut) { currentOut.textContent = String(index + 1); }
 

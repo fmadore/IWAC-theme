@@ -22,6 +22,9 @@ create.
 - With "Filter values based on site locale" on, a regional site locale such as `en-US` no longer prints "[Untitled]" for titles tagged `en`. Linked records in the metadata list, the cards of the collection hierarchy, the File and Item with metadata blocks, the Media list and the video captions now accept the full locale, its main language and untagged titles, as the browse pages already did since 2.38.
 - On a site without the WebArchive module active, an item with a `.wacz` or `.warc` file shows that file through the regular media embed again. The Archived web page block had already hidden it from the media embed and then had no player to show it with, so the file appeared nowhere.
 - In a Linked resources block, picking a relation chip or a page while a typed search was still pausing no longer brings back the old search and undoes your click. The block also no longer reloads the whole page after a swap when the focused control has an unusual id, and it opens a link to another site as a normal link.
+- Changing the sort order of a browse page keeps the grid or list layout you chose, as paging already did.
+- A carousel's Previous and Next arrows now turn off when a slide stops a fraction of a pixel short of either end.
+- In the full-screen image viewer, stepping to an image whose thumbnail had not loaded yet no longer keeps the previous image's size, and the zoom button appears once the image has loaded. Arrow keys and step buttons do nothing while the viewer is closing.
 
 ### Security
 

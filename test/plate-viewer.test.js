@@ -157,3 +157,47 @@ test('a second close while the plate flies home does not cut the flight short', 
     assert.equal(dialog.open, false);
     dom.window.close();
 });
+
+test('a plate whose thumbnail never loaded drops the last box and offers zoom once its copy arrives', () => {
+    const { dom, doc } = aboutPage((document) => {
+        const thumbs = document.querySelectorAll('.block-asset .asset img');
+        // The first thumbnail is decoded, the second is lazy and never was.
+        Object.defineProperty(thumbs[0], 'naturalWidth', { configurable: true, value: 2400 });
+        Object.defineProperty(thumbs[0], 'naturalHeight', { configurable: true, value: 1600 });
+    });
+    dom.window.Element.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 400 });
+    doc.querySelectorAll('.plate-trigger')[0].click();
+    const dialog = doc.querySelector('dialog.plate-viewer');
+    const plate = dialog.querySelector('.plate-viewer__plate');
+    const zoom = dialog.querySelector('.plate-viewer__tool--zoom');
+    assert.equal(plate.getAttribute('width'), '2400');
+    assert.equal(zoom.hidden, false);
+
+    dialog.querySelector('.plate-viewer__step--next').click();
+    assert.equal(plate.hasAttribute('width'), false, "the previous plate's width is not kept");
+    assert.equal(plate.hasAttribute('height'), false);
+    assert.equal(zoom.hidden, true, 'no size yet, no zoom');
+
+    // The viewer's own copy of the image arrives.
+    Object.defineProperty(plate, 'naturalWidth', { configurable: true, value: 3000 });
+    plate.dispatchEvent(new dom.window.Event('load'));
+    assert.equal(zoom.hidden, false, 'zoom is offered once the size is known');
+    dom.window.close();
+});
+
+test('the series does not step while the plate flies home', () => {
+    const { dom, doc } = aboutPage();
+    dom.window.Element.prototype.animate = function animate() {
+        return { onfinish: null, oncancel: null, cancel() {}, finish() {} };
+    };
+    dom.window.Element.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
+    doc.querySelectorAll('.plate-trigger')[0].click();
+    const dialog = doc.querySelector('dialog.plate-viewer');
+    const status = dialog.querySelector('[role="status"]');
+    const before = status.textContent;
+    dialog.dispatchEvent(new dom.window.Event('cancel', { cancelable: true }));
+    dialog.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    dialog.querySelector('.plate-viewer__step--next').click();
+    assert.equal(status.textContent, before, 'no step under the departing plate');
+    dom.window.close();
+});

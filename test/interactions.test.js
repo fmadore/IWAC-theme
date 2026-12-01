@@ -215,6 +215,9 @@ test('browse layout preference does not add history entries and cleans up Masonr
     assert.equal(new URL(next.href).searchParams.get('sort_by'), 'title');
     const pager = document.querySelector('.pagination form.pager');
     assert.equal(new dom.window.URLSearchParams(new dom.window.FormData(pager)).get('view'), 'list');
+    // A new order keeps the layout too (regression: the sort form dropped it).
+    const sorting = document.querySelector('form.sorting');
+    assert.equal(new dom.window.URLSearchParams(new dom.window.FormData(sorting)).get('view'), 'list');
     assert.equal(new dom.window.URLSearchParams(new dom.window.FormData(pager)).get('sort_by'), 'title');
 
     gridButton.click();
@@ -477,6 +480,36 @@ test('a refused copy selects the citation and says how to finish', async () => {
         assert.match(status, /Text selected/);
         assert.match(status, /⌘C/);
         assert.equal(dom.window.document.querySelector('.citation').classList.contains('is-copied'), false);
+    } finally {
+        dom.window.close();
+    }
+});
+
+test('carousel arrows disable within a pixel of either end (regression: exact 0 and 1 ignored EPSILON)', () => {
+    const dom = fixtureDom('page-about.en');
+    dom.window.matchMedia = () => ({ matches: true, addEventListener() {} });
+    dom.window.IWACUtils = { onReady: (callback) => callback(), debounce: (callback) => callback };
+    dom.window.Element.prototype.scrollBy = function () {};
+    dom.window.requestAnimationFrame = (callback) => { callback(); return 1; };
+    const track = dom.window.document.querySelector('[data-carousel-track]');
+    Object.defineProperty(track, 'scrollWidth', { configurable: true, value: 1200 });
+    Object.defineProperty(track, 'clientWidth', { configurable: true, value: 400 });
+    try {
+        runAsset(dom, 'carousel.js');
+        const prev = dom.window.document.querySelector('[data-carousel-prev]');
+        const next = dom.window.document.querySelector('[data-carousel-next]');
+        const landAt = (left) => {
+            track.scrollLeft = left;
+            track.dispatchEvent(new dom.window.Event('scroll'));
+        };
+        // A snap that stops 0.4px short of the end is the end.
+        landAt(799.6);
+        assert.equal(next.disabled, true, 'next stays enabled a fraction short of the end');
+        assert.equal(prev.disabled, false);
+        // ...and 0.4px past the start is the start.
+        landAt(0.4);
+        assert.equal(prev.disabled, true, 'previous stays enabled a fraction past the start');
+        assert.equal(next.disabled, false);
     } finally {
         dom.window.close();
     }

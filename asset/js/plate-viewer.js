@@ -275,7 +275,27 @@
             v.closeBtn.addEventListener('click', function () { close(); });
             v.prevBtn.addEventListener('click', function () { step(-1); });
             v.nextBtn.addEventListener('click', function () { step(1); });
-            v.zoomBtn.addEventListener('click', function () { setZoom(!zoomed); });
+            v.zoomBtn.addEventListener('click', function () {
+                if (!closing) { setZoom(!zoomed); }
+            });
+
+            // A plate whose thumbnail was never loaded (lazy, below the fold)
+            // has no natural size until the viewer's own copy arrives: record
+            // it then, and offer the zoom tool it now qualifies for.
+            v.plateImg.addEventListener('load', function () {
+                const plate = plates[current];
+                if (!plate || closing || !v.plateImg.naturalWidth) {
+                    return;
+                }
+                if (v.plateImg.currentSrc !== (plate.img.currentSrc || plate.img.src)
+                    && v.plateImg.src !== (plate.img.currentSrc || plate.img.src)) {
+                    return;
+                }
+                plate.loadedWidth = v.plateImg.naturalWidth;
+                if (!zoomed) {
+                    syncZoomTool();
+                }
+            });
 
             // Escape: the UA would slam the dialog shut with no transition, so
             // take the cancel and run the same animated close as the button.
@@ -285,7 +305,9 @@
             });
 
             v.dialog.addEventListener('keydown', function (event) {
-                if (event.altKey || event.ctrlKey || event.metaKey) {
+                // While the close flies home, the series is over: no more
+                // steps under the departing plate.
+                if (closing || event.altKey || event.ctrlKey || event.metaKey) {
                     return;
                 }
                 if (event.key === 'ArrowLeft') {
@@ -402,6 +424,9 @@
         }
 
         function toggleZoomAt(event) {
+            if (closing) {
+                return;
+            }
             if (zoomed) {
                 setZoom(false);
                 return;
@@ -434,6 +459,10 @@
             if (plate.img.naturalWidth) {
                 v.plateImg.width = plate.img.naturalWidth;
                 v.plateImg.height = plate.img.naturalHeight;
+            } else {
+                // Unknown yet: never keep the previous plate's box.
+                v.plateImg.removeAttribute('width');
+                v.plateImg.removeAttribute('height');
             }
             v.plateImg.src = plate.img.currentSrc || plate.img.src;
             // The caption is on screen as text; repeating it as alt would read
@@ -457,6 +486,9 @@
         }
 
         function step(direction) {
+            if (closing) {
+                return false;
+            }
             const next = current + direction;
             if (next < 0 || next >= total) {
                 return false;
@@ -465,13 +497,19 @@
             return true;
         }
 
+        /** The plate's natural width: its thumbnail's, or the viewer copy's once loaded. */
+        function naturalWidthOf(plate) {
+            return plate ? (plate.img.naturalWidth || plate.loadedWidth || 0) : 0;
+        }
+
         function canZoom() {
             const plate = plates[current];
-            if (!plate || !plate.img.naturalWidth) {
+            const natural = naturalWidthOf(plate);
+            if (!natural) {
                 return false;
             }
             const fitted = viewer.plateImg.getBoundingClientRect().width;
-            return fitted > 0 && plate.img.naturalWidth > fitted * ZOOM_THRESHOLD;
+            return fitted > 0 && natural > fitted * ZOOM_THRESHOLD;
         }
 
         // Only offer the hint where the fit actually left a band clear of the
@@ -496,14 +534,14 @@
         function setZoom(on, origin) {
             const v = viewer;
             const plate = plates[current];
-            if (on && (!plate || !plate.img.naturalWidth)) {
+            if (on && !naturalWidthOf(plate)) {
                 return;
             }
 
             if (on) {
                 const fitted = v.plateImg.getBoundingClientRect().width;
                 const width = Math.min(
-                    plate.img.naturalWidth,
+                    naturalWidthOf(plate),
                     Math.round(fitted * ZOOM_CEILING)
                 );
                 v.plateImg.style.width = width + 'px';
