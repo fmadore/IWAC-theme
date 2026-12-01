@@ -19,7 +19,9 @@ i {
 }
 
 blockquote {
-    display: flex;
+    // Block, not flex: a flex row laid a quotation's paragraphs side by
+    // side. The glyph is absolutely positioned and needs neither.
+    display: block;
     background-color: var(--blockquote-bg);
     border-inline-start: var(--accent-line-md) solid var(--blockquote-border);
     // No box-shadow: the tint + start-rule + quote glyph already form one

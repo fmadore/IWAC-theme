@@ -451,3 +451,12 @@
         }
     }
 }
+
+// Forced colours repaint backgrounds as Canvas, which erased the active
+// section's 2px marker: keep it, in the system highlight.
+@media (forced-colors: active) {
+    .main-navigation li.active > a::after {
+        forced-color-adjust: none;
+        background: Highlight;
+    }
+}

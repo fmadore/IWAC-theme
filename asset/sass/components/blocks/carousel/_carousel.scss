@@ -415,3 +415,17 @@
         margin-block-end: var(--space-6);
     }
 }
+
+// Forced colours repaint backgrounds as Canvas: the rule and its mark were
+// both erased. Draw them in system colours instead.
+@media (forced-colors: active) {
+    .carousel__rule {
+        forced-color-adjust: none;
+        background-color: GrayText;
+    }
+
+    .carousel__rule-mark {
+        forced-color-adjust: none;
+        background-color: Highlight;
+    }
+}

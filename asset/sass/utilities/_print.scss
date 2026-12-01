@@ -24,9 +24,15 @@
     //
     // `body[data-theme]` matches whichever manual override is active and ties
     // its specificity (0,1,1); utilities are emitted after abstracts, so
-    // source order carries it.
+    // source order carries it. The root needs the same: the OS-dark block is
+    // `:root:not([data-theme="light"])` (0,2,0) and the toggle's mirror
+    // `:root:has(> body[data-theme])` (0,2,1), and a bare `:root` lost to
+    // both, so printing from dark mode left <html> in `color-scheme: dark`
+    // on the lamplit ground.
     // ----------------------------------------------------------------------
     :root,
+    :root:not([data-theme="light"]),
+    :root:has(> body[data-theme]),
     body,
     body[data-theme] {
         @include iwac-light-theme;
@@ -144,11 +150,16 @@
         page-break-inside: avoid;
     }
 
-    // Ensure blockquotes are readable
+    // Ensure blockquotes are readable. The quote glyph is a screen
+    // ornament, and with the narrower print indent it sat on the text.
     blockquote {
         border-left: var(--accent-line-sm) solid var(--border-strong);
         margin-left: 0;
         padding-left: 1rem;
+
+        &::before {
+            display: none;
+        }
     }
 
     // Tables

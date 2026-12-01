@@ -59,7 +59,7 @@ module.exports = {
         }],
         'declaration-property-value-disallowed-list': [{
             '/.*/': ['/color-mix\\(\\s*in\\s+srgb/'],
-            outline: ['none'],
+            outline: ['none', '0'],
             // A side stripe in a brand, status or categorical colour — the
             // "coloured side-stripe" DESIGN-PHILOSOPHY.md lists under What to
             // Avoid. Hairline dividers in --border-* and the blockquote rule

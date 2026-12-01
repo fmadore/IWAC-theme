@@ -117,15 +117,6 @@
         display: none;
     }
 
-    .iframe-embed__wrapper::after {
-        content: "Embedded content: " attr(data-url);
-        display: block;
-        padding: var(--space-4);
-        text-align: center;
-        color: var(--ink-light);
-        font-style: italic;
-    }
-
     .iframe-embed__open-link {
         color: var(--ink);
         border-color: var(--ink);

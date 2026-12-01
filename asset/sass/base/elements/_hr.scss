@@ -3,9 +3,11 @@
 // Divider element for content separation
 // ==========================================================================
 
+// A border, not a 1px background: forced-colors mode repaints backgrounds
+// as Canvas, which erased the rule, and keeps borders in the text colour.
 hr {
-    background-color: var(--border);
     border: 0;
-    height: 1px;
+    border-block-start: 1px solid var(--border);
+    height: 0;
     margin-block: 0 var(--space-6);
 }

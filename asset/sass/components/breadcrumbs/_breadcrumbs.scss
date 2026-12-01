@@ -94,3 +94,12 @@
         }
     }
 }
+
+// Forced colours repaint backgrounds as Canvas, which erased the current
+// crumb's dot (the plate's own crumbs are handled in _page-head.scss).
+@media (forced-colors: active) {
+    .breadcrumbs span:last-child::before {
+        forced-color-adjust: none;
+        background: CanvasText;
+    }
+}

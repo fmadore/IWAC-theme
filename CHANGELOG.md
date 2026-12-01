@@ -25,6 +25,9 @@ create.
 - Changing the sort order of a browse page keeps the grid or list layout you chose, as paging already did.
 - A carousel's Previous and Next arrows now turn off when a slide stops a fraction of a pixel short of either end.
 - In the full-screen image viewer, stepping to an image whose thumbnail had not loaded yet no longer keeps the previous image's size, and the zoom button appears once the image has loaded. Arrow keys and step buttons do nothing while the viewer is closing.
+- Printing a page while it is shown in dark mode now gives the light sheet everywhere, the page ground included. Before, the page's root stayed dark.
+- A quotation of several paragraphs stacks them instead of placing them side by side. In print, the quote mark no longer sits on the first line, and an embedded frame no longer prints a stray "Embedded content:" line.
+- In Windows high-contrast (forced colours) mode, horizontal rules, the active section marker in the main navigation, the carousel's progress line and the current breadcrumb's dot stay visible. A pressed link also no longer drops its focus outline, and the linter now refuses `outline: 0` as it refuses `outline: none`.
 
 ### Security
 

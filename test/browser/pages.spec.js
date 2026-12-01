@@ -652,8 +652,11 @@ test('print: a record breaks between rows, internal links print no address, the 
             rowBreak: css(table.querySelector('tbody tr'), 'break-inside'),
             controls: [...document.querySelectorAll('.linked-resources__controls')].map((el) => css(el, 'display')),
             panel: [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)],
+            rootScheme: css(document.documentElement, 'color-scheme'),
         };
     });
+    // The root too: a bare `:root` lost to the OS-dark block (regression).
+    expect(sheet.rootScheme).toBe('light');
     expect(sheet.internalAfter).toBe('none');
     expect(sheet.tableBreak).toBe('auto');
     expect(sheet.rowBreak).toBe('avoid');
@@ -853,4 +856,50 @@ test('an annotation panel still opens upward after the page has scrolled (regres
     // An inline `bottom` is the "open below" branch; upward clears it.
     const inlineBottom = await trigger.evaluate((el) => el.closest('.annotation-btn').querySelector('.annotation-tooltip').style.bottom);
     expect(inlineBottom, 'a trigger low in a scrolled viewport opens its panel upward').toBe('');
+});
+
+test('print from the dark toggle: the root takes the light scheme too', async ({ page }) => {
+    await page.emulateMedia({ media: 'print', colorScheme: 'light' });
+    await openFixture(page, 'item.en');
+    await page.evaluate(() => document.body.setAttribute('data-theme', 'dark'));
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
+});
+
+test('a quotation of several paragraphs stacks them, on screen and in print', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'item.en');
+    const probe = () => page.evaluate(() => {
+        const quote = document.createElement('blockquote');
+        quote.innerHTML = '<p>First paragraph of the quotation.</p><p>Second paragraph.</p>';
+        document.querySelector('main').append(quote);
+        const [a, b] = [...quote.querySelectorAll('p')].map((p) => p.getBoundingClientRect());
+        const glyph = getComputedStyle(quote, '::before').display;
+        quote.remove();
+        return { stacked: b.top >= a.bottom - 1, glyph };
+    });
+    expect((await probe()).stacked).toBe(true);
+    await page.emulateMedia({ media: 'print' });
+    const printed = await probe();
+    expect(printed.stacked).toBe(true);
+    expect(printed.glyph, 'the quote glyph stays off the sheet').toBe('none');
+});
+
+test('forced colours: the active section marker and the carousel rule stay painted', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'forced-colors emulation is Chromium-only');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.emulateMedia({ forcedColors: 'active' });
+    await openFixture(page, 'page-about.en');
+    const painted = await page.evaluate(() => {
+        const canvas = getComputedStyle(document.body).backgroundColor;
+        const marker = document.querySelector('.main-navigation li.active > a');
+        const mark = document.querySelector('.carousel__rule-mark');
+        return {
+            canvas,
+            marker: marker ? getComputedStyle(marker, '::after').backgroundColor : null,
+            mark: mark ? getComputedStyle(mark).backgroundColor : null,
+        };
+    });
+    expect(painted.marker, 'the About page has an active section').not.toBeNull();
+    expect(painted.marker).not.toBe(painted.canvas);
+    expect(painted.mark).not.toBe(painted.canvas);
 });
