@@ -21,7 +21,6 @@ $socialNetworkNames = [
 	'mastodon' => 'Mastodon',
 	'bluesky' => 'Bluesky',
 ];
-$socialNetworks = array_keys($socialNetworkNames);
 
 // Partner logos. Each links to the partner's own site in the page's language
 // when it has one: none of the four publishes French, so the French site
@@ -61,14 +60,18 @@ if ($footerMenu) {
 }
 $hasMenu = trim($menu['html']) !== '';
 
-$hasSocialNetworks = false;
-
-foreach ($socialNetworks as $social_network) {
-	if ($this->themeSetting("{$social_network}_url")) {
-		$hasSocialNetworks = true;
-		break;
+// The configured networks, read once. FooterMenu::webUrl() keeps only an
+// http(s) address: a `javascript:` value saved in a setting never reaches an
+// href. plugin() first, so Omeka has required the helper's file.
+$this->plugin('FooterMenu');
+$socialLinks = [];
+foreach ($socialNetworkNames as $social_network => $socialName) {
+	$socialUrl = \OmekaTheme\Helper\FooterMenu::webUrl($this->themeSetting("{$social_network}_url"));
+	if ($socialUrl !== null) {
+		$socialLinks[$social_network] = $socialUrl;
 	}
 }
+$hasSocialNetworks = $socialLinks !== [];
 ?>
 
 <footer class="main-footer">
@@ -129,14 +132,12 @@ foreach ($socialNetworks as $social_network) {
 				];
 				?>
 				<div class="main-footer__social-network">
-					<?php foreach ($socialNetworks as $social_network): ?>
-						<?php if ($social_network_url = $this->themeSetting("{$social_network}_url")): ?>
+					<?php foreach ($socialLinks as $social_network => $social_network_url): ?>
 							<a href="<?php echo $escAttr($social_network_url); ?>"
 								aria-label="<?php echo $escAttr($socialNetworkNames[$social_network]); ?>" target="_blank"
 								rel="noopener noreferrer">
 								<?php echo $socialIcons[$social_network] ?? ''; ?>
 							</a>
-						<?php endif; ?>
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>

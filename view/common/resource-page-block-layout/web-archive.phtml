@@ -68,6 +68,11 @@ $collVersion = 'v2';
 // No version query on the base: it is a directory the player's service worker
 // serves the app shell from, not a file.
 $replayBase = $this->assetUrl('vendor/replaywebpage/', 'WebArchive', false, false);
+if (!$replayBase):
+    // MediaKind already hands captures to the media embed when the module
+    // is inactive; this keeps a null out of the head and the attributes.
+    return;
+endif;
 $this->headLink()->appendStylesheet($this->assetUrl('css/web-archive.css', 'WebArchive'));
 $this->headScript()->appendFile($this->assetUrl('vendor/replaywebpage/ui.js', 'WebArchive'));
 ?>

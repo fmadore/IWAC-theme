@@ -60,7 +60,28 @@ final class MediaKind extends AbstractHelper
      */
     public function __invoke(object $media): string
     {
-        return self::classify($media);
+        $kind = self::classify($media);
+        // Without the WebArchive module there is no player to mount: the
+        // capture stays with core's media embed (a file link) rather than
+        // being dropped by both blocks. assetUrl() of an inactive module is
+        // null in Omeka 4.2.1.
+        if ($kind === self::WEB_ARCHIVE && !$this->webArchiveActive()) {
+            return self::VIEWER;
+        }
+        return $kind;
+    }
+
+    private ?bool $webArchiveActive = null;
+
+    /** Whether the WebArchive module (and its ReplayWeb.page player) is active. */
+    public function webArchiveActive(): bool
+    {
+        if ($this->webArchiveActive === null) {
+            $view = $this->getView();
+            $this->webArchiveActive = $view !== null
+                && (bool) $view->assetUrl('vendor/replaywebpage/', 'WebArchive', false, false);
+        }
+        return $this->webArchiveActive;
     }
 
     /**

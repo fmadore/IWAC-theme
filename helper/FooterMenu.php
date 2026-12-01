@@ -110,4 +110,28 @@ final class FooterMenu extends AbstractHelper
         }
         return ['html' => $out, 'layout' => self::LAYOUT_SITEMAP];
     }
+
+    /**
+     * A social-network setting as a link target, or null. Only an absolute
+     * http(s) address with a host passes: the Url form element accepts any
+     * RFC 3986 URI, so a saved `javascript:` or `data:` value would otherwise
+     * be printed into the footer's href on every page.
+     */
+    public static function webUrl(mixed $url): ?string
+    {
+        if (!is_string($url)) {
+            return null;
+        }
+        $url = trim($url);
+        if ($url === '' || preg_match('/[\x00-\x20\x7F]/', $url)) {
+            return null;
+        }
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!is_string($scheme) || !in_array(strtolower($scheme), ['http', 'https'], true)
+            || !is_string($host) || $host === '') {
+            return null;
+        }
+        return $url;
+    }
 }

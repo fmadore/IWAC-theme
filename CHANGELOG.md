@@ -16,10 +16,12 @@ create.
 - Submit buttons that a component restyles keep their own focus and hover colours. Focusing the item list's "Go" page button from the keyboard turned its arrow white on a white ground, and hovering it or the masthead search button painted a solid blue block. Module submit buttons (IwacSearch, IwacVisualizations) keep their own hover states for the same reason. The Reset button of the advanced search form now gets its outlined style.
 - Annotation panels on an item page open above their button again once the page has scrolled. The masthead's height was measured from the top of the document rather than the screen, so after a short scroll every panel opened downward, and near the bottom of the screen it was cut off.
 - With "Filter values based on site locale" on, a regional site locale such as `en-US` no longer prints "[Untitled]" for titles tagged `en`. Linked records in the metadata list, the cards of the collection hierarchy, the File and Item with metadata blocks, the Media list and the video captions now accept the full locale, its main language and untagged titles, as the browse pages already did since 2.38.
+- On a site without the WebArchive module active, an item with a `.wacz` or `.warc` file shows that file through the regular media embed again. The Archived web page block had already hidden it from the media embed and then had no player to show it with, so the file appeared nowhere.
 
 ### Security
 
 - Development tooling: `cross-spawn` (pulled in by ESLint) moves to 7.1.2, clearing a critical advisory about command injection when it runs Windows batch files (GHSA-ghv9-86vm-4v8m). Nothing in the released theme used it.
+- The footer's social-network links print only `http://` and `https://` addresses. Any other value saved in those theme settings, such as a `javascript:` URL, is now ignored instead of becoming a link on every page.
 
 ## [2.39.1] - 2026-11-30
 

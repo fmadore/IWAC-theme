@@ -1642,6 +1642,17 @@ namespace IwacThemeTest {
         same(['web-archive'], $owners('media-2'), 'the WACZ');
         same(['video-embeds'], $owners('R3-2MuTCi7k'), 'the YouTube media');
 
+        // Without the WebArchive module (assetUrl() is null for an inactive
+        // module), the capture falls back to core's embed instead of vanishing.
+        $withoutModule = clone $fake;
+        $withoutModule->helpers['assetUrl'] = static fn (string $file, $module = null): ?string
+            => $module === 'WebArchive' ? null : '/themes/IWAC-theme/asset/' . $file;
+        $withoutModule->helpers['MediaKind'] = (new \OmekaTheme\Helper\MediaKind())->setView($withoutModule);
+        $orphan = $item([$media(2, 'application/wacz', 'file')]);
+        same('', trim($withoutModule->render('common/resource-page-block-layout/web-archive.phtml', ['resource' => $orphan])), 'no player without the module');
+        check(str_contains($withoutModule->render('common/resource-page-block-layout/media-embeds.phtml', ['resource' => $orphan]), 'media-2'),
+            'the capture is left to the media embed');
+
         // A broken YouTube ingest (no video id) is claimed by the video block
         // and dropped there: it renders nowhere, rather than as core's frame.
         foreach ($render($item([$media(4, '', 'youtube')])) as $block => $html) {
@@ -1691,6 +1702,29 @@ namespace IwacThemeTest {
         check(str_contains($html, 'main-footer__top-container--index'), 'the band takes the index layout');
         check(str_contains($html, '<nav class="main-footer__menu main-footer__menu--index" aria-label="Footer">'), 'the menu is a named navigation landmark');
         check(!str_contains($html, 'main-footer__menu-links'), 'a flat menu is not regrouped');
+    });
+
+    test('footer social links print only http(s) addresses', function () {
+        $fm = \OmekaTheme\Helper\FooterMenu::class;
+        same('https://bsky.app/profile/iwac', $fm::webUrl(' https://bsky.app/profile/iwac '));
+        same('http://example.org/x', $fm::webUrl('http://example.org/x'));
+        same('HTTPS://EXAMPLE.ORG', $fm::webUrl('HTTPS://EXAMPLE.ORG'));
+        same(null, $fm::webUrl('javascript:alert(1)'));
+        same(null, $fm::webUrl('JavaScript://example.org/%0Aalert(1)'));
+        same(null, $fm::webUrl('data:text/html,<script>alert(1)</script>'));
+        same(null, $fm::webUrl('//example.org/protocol-relative'));
+        same(null, $fm::webUrl('https://'));
+        same(null, $fm::webUrl('https://exa mple.org'));
+        same(null, $fm::webUrl(''));
+        same(null, $fm::webUrl(null));
+
+        $menuCalls = [];
+        $html = (new FakeView([
+            'facebook_url' => 'javascript:alert(1)',
+            'bluesky_url' => 'https://bsky.app/profile/iwac',
+        ]))->render('common/footer.phtml', ['site' => fakeSite($menuCalls)]);
+        check(!str_contains($html, 'javascript'), 'a javascript: setting reached an href');
+        check(str_contains($html, 'aria-label="Bluesky"') && !str_contains($html, 'aria-label="Facebook"'), 'only the valid link is printed');
     });
 
     test('the footer closes on the site wordmark, and has no menu landmark without a menu', function () {
