@@ -11,6 +11,10 @@ create.
 
 ## [Unreleased]
 
+### Security
+
+- Development tooling: `cross-spawn` (pulled in by ESLint) moves to 7.1.2, clearing a critical advisory about command injection when it runs Windows batch files (GHSA-ghv9-86vm-4v8m). Nothing in the released theme used it.
+
 ## [2.39.1] - 2026-11-30
 
 ### Fixed
