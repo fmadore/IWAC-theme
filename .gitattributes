@@ -85,6 +85,30 @@
 /language/*.pot export-ignore
 /language/*.po  export-ignore
 
+# Asset sources. Templates load the compiled stylesheet and the minified twins
+# in asset/js/dist/, never these. One line per script, not a `*.js` glob: the
+# release guard matches these patterns with bash globbing, where `*` also
+# crosses `/` and would claim dist/. Kept: minimasonry.min.js (vendored, loaded
+# as is) and citation.js (IWAC-SEO enqueues it by that name; layout.phtml then
+# swaps in the twin). A new script ships until it gets a line here, harmlessly.
+/asset/sass/ export-ignore
+/asset/js/browse.js export-ignore
+/asset/js/carousel.js export-ignore
+/asset/js/linked-resources.js export-ignore
+/asset/js/media-masonry.js export-ignore
+/asset/js/mirador-theme-sync.js export-ignore
+/asset/js/navigation.js export-ignore
+/asset/js/pagination-scroll.js export-ignore
+/asset/js/plate-viewer.js export-ignore
+/asset/js/pwa-install.js export-ignore
+/asset/js/script.js export-ignore
+/asset/js/theme-toggle.js export-ignore
+/asset/js/utils.js export-ignore
+# Image masters the build derives served files from (gen-banner-images.js,
+# gen-pwa-icons.js); neither is ever requested.
+/asset/img/banner.webp export-ignore
+/asset/img/zmo-mark.svg export-ignore
+
 # ---------------------------------------------------------------------------
 # Generated artifacts — collapse in diffs/PR review
 # ---------------------------------------------------------------------------

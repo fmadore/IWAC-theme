@@ -160,7 +160,7 @@ jobs:
           for f in config/theme.ini theme.jpg asset/css/style.css language/fr.mo \
                    view/layout/layout.phtml helper/BrowseLayout.php LICENSE README.md \
                    CHANGELOG.md asset/css/fonts.css asset/fonts/besley-latin-800-normal.woff2 \
-                   asset/fonts/public-sans-latin-wght-normal.woff2 asset/fonts/OFL-Besley.txt; do
+                   asset/fonts/public-sans-latin-wght-normal.woff2 asset/fonts/OFL-Besley.txt                    asset/js/dist/script.min.js asset/js/dist/utils.min.js asset/js/citation.js                    asset/js/minimasonry.min.js tokens.json; do
             grep -qx "IWAC-theme/$f" /tmp/list || { echo "::error::missing $f"; exit 1; }
           done
 

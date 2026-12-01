@@ -16,6 +16,10 @@ create.
 - A Linked resources block that is filtered or searched now counts its "All" chip with a bare count query, without sorting or loading an item.
 - Development tooling: `npm run build` now rebuilds `tokens.json` before checking it, so a token change is checked against the new file in the same build. The compiled-CSS check also reads the first rule inside an `@media` block, and the token export reads four- and eight-digit hex colours correctly. Locally, `check:generated` no longer lets a stale `fr.po` pass as a hand edit. CI's frontend job skips the fixture render its older PHP cannot run, and `test:minified` runs only the tests that load a theme script.
 
+### Removed
+
+- The release ZIP no longer ships the Sass sources, the unminified theme scripts or the two image masters the build works from (75 fewer files on the server). Templates never loaded any of them. `citation.js` and the vendored MiniMasonry stay, and the release check now also requires the minified scripts and `tokens.json`.
+
 ### Fixed
 
 - Submit buttons that a component restyles keep their own focus and hover colours. Focusing the item list's "Go" page button from the keyboard turned its arrow white on a white ground, and hovering it or the masthead search button painted a solid blue block. Module submit buttons (IwacSearch, IwacVisualizations) keep their own hover states for the same reason. The Reset button of the advanced search form now gets its outlined style.
