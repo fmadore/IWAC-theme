@@ -32,6 +32,12 @@
     margin-block-end: var(--space-4);
 
     // The generic error page shows Lucide's triangle-alert in place of a code.
+    // The code's 0.15 is for a numeral; the icon sets its own (0.6 of 0.15
+    // drew it at 9%).
+    &--icon {
+        opacity: 1;
+    }
+
     &--icon::before {
         @include icon-mask("../img/triangle-alert.svg");
         content: "";

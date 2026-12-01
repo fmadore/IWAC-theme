@@ -22,7 +22,7 @@ IWAC-theme is the public face of the **Islam West Africa Collection** (ZMO Berli
 open-access digital collection of newspaper articles, Islamic publications, archival
 documents, audiovisual records, photographs, and academic references on Islam and Muslim
 societies in Benin, Burkina Faso, Côte d'Ivoire, Niger, Nigeria, and Togo. The theme is
-an Omeka S 4.2+ theme (a substantially diverged fork of Freedom) serving two live sites:
+an Omeka S 4.2.1+ theme (a substantially diverged fork of Freedom) serving two live sites:
 [EN](https://islam.zmo.de/s/westafrica/) and [FR](https://islam.zmo.de/s/afrique_ouest/).
 Success means researchers can locate, read, cite, and contextualize sources quickly, and
 trust what they see — including knowing which metadata is AI-generated.
@@ -38,8 +38,8 @@ the press register grounded in the collection's own material.
 
 ## Operating Context
 
-- **Runtime:** Omeka S 4.2+, PHP templates (`view/`), Sass on the modern module system
-  (`asset/sass/`), Gulp build, vanilla JS. `asset/css/` is generated.
+- **Runtime:** Omeka S 4.2.1+, PHP templates (`view/`), Sass on the modern module system
+  (`asset/sass/`), a plain Node build (`scripts/build-css.js`), vanilla JS. `asset/css/` is generated.
 - **Deployment:** theme changes reach the live server **only via a GitHub release** —
   the live Omeka installs the release ZIP. Pushing to `master` deploys nothing.
 - **No local Omeka instance.** Visual verification runs through the machine-local
@@ -80,8 +80,8 @@ the press register grounded in the collection's own material.
   colour; ink is the brand (resolved light `--primary` = `#18298d`, dark `#7aa2ff`);
   secondary `#85253a` claret — **data-only**, never UI chrome. (Burnt orange and
   slate until 2.33; the old defaults are read as unset.)
-- **Three-font system:** Besley (Clarendon display), Source Serif 4 (long-form text),
-  Public Sans (UI) — all verified for Arabic-transliteration diacritics.
+- **Four-font system:** Besley (Clarendon display), Source Serif 4 (long-form text),
+  Public Sans (UI), Fira Sans Condensed (tracked uppercase labels, datelines, chart text) — all verified for Arabic-transliteration diacritics.
 - **Icons:** **Lucide** — 24×24, `stroke-width: 2`, round caps — as SVG masks in
   `asset/img/` via the `icon-mask()` mixin. The switch was deliberate (commit `8d1bd28`,
   "Change to Lucide Icons", Jan 2026): it converted the set **in place and kept the old
@@ -96,8 +96,8 @@ the press register grounded in the collection's own material.
   `translate`, `download`, `triangle-alert`). The one deliberate exception is the
   footer's seven brand marks (`footer.phtml`), still inlined: brand marks stay each
   platform's own official logo, not a system glyph. The same rule covers the two
-  identifier marks, `doi.svg` and `wikidata.svg` (single-colour, from Simple Icons,
-  CC0): masks inked `--muted`, drawn before a DOI or Wikidata value on the item page
+  identifier marks, `doi.svg` and `wikidata.svg`: each organisation's own full-colour logo
+  (from Wikimedia Commons), drawn as a background image before a DOI or Wikidata value on the item page
   (`components/external-id`) and on IwacSearch's result cards, which carry a copy. FontAwesome and flag-icon are
   absent — since 2.24 the layout no longer loads Omeka's `iconfonts.css` at all, and
   the `o-icon-*` classes core emits on public pages are re-drawn as masks in
@@ -112,7 +112,7 @@ the press register grounded in the collection's own material.
 - `tokens.json` (generated), `docs/DESIGN-SYSTEM.md` (token contract, generated
   tables), `docs/DESIGN-PHILOSOPHY.md` (register), `docs/MIRADOR.md`, `docs/PWA.md`.
 - `.claude/` preview rig with an archive of ~200 reference screenshots.
-- Playwright e2e suite (`npm run test`) locating elements by accessible name.
+- Playwright browser suite (`npm run test:browser`) locating elements by accessible name.
 - No testimonials, benchmarks, or usage statistics on hand — do not fabricate any.
 
 ## Product Principles

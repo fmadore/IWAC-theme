@@ -589,10 +589,10 @@ namespace IwacThemeTest {
 
     test('CssLength admits one plain length and nothing that could carry more CSS', function () {
         $css = \OmekaTheme\Helper\CssLength::class;
-        foreach (['400px' => '400px', ' 50vh ' => '50vh', '32rem' => '32rem', '.5em' => '.5em', '60svh' => '60svh', '-1px' => '-1px', '100%' => '100%'] as $in => $out) {
+        foreach (['400px' => '400px', ' 50vh ' => '50vh', '32rem' => '32rem', '.5em' => '.5em', '60svh' => '60svh', '100%' => '100%'] as $in => $out) {
             same($out, $css::parse($in), "accepts '$in'");
         }
-        foreach (['', '400', 'px', '10px; background: url(https://x.test/a.png)', '10px}body{', 'calc(100vh - 2rem)', '1e3px', '10 px', '10PX'] as $bad) {
+        foreach (['', '400', 'px', '-1px', '10px; background: url(https://x.test/a.png)', '10px}body{', 'calc(100vh - 2rem)', '1e3px', '10 px', '10PX'] as $bad) {
             same(null, $css::parse($bad), "refuses '$bad'");
         }
         same(null, $css::parse(null));

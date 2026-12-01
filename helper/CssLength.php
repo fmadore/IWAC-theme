@@ -18,7 +18,8 @@ use Laminas\View\Helper\AbstractHelper;
  */
 final class CssLength extends AbstractHelper
 {
-    public const PATTERN = '/^-?[0-9]*\.?[0-9]+(px|em|rem|%|vh|vw|svh|dvh|lvh)$/';
+    // Unsigned: every caller sets a height, where a negative length is invalid.
+    public const PATTERN = '/^[0-9]*\.?[0-9]+(px|em|rem|%|vh|vw|svh|dvh|lvh)$/';
 
     /** The trimmed length, or null when the value is empty or anything else. */
     public function __invoke(mixed $value): ?string

@@ -179,8 +179,9 @@ of its own, so the guards do not yet refuse line-height literals.
 ### Font weights — only the ones the theme loads
 
 The theme self-hosts (`asset/fonts/`, `asset/sass/base/_fonts.scss`)
-**Besley at 500/600/800 only**, Public Sans at 400–700 (italic 400) and
-Source Serif 4 at 400–600 with its optical-size axis (italic 400). A weight
+**Besley at 500/600/800 only**, Public Sans at 400–700 (italic 400),
+Source Serif 4 at 400–600 with its optical-size axis (italic 400) and
+Fira Sans Condensed at 500/600. A weight
 outside that set is not rendered; the browser substitutes the nearest face, so
 `font-weight: 700` on a `--font-headings` element renders at **800** and the
 stylesheet describes a weight nobody sees. The theme's own `section-head` mixin
@@ -885,7 +886,7 @@ It has now bitten this repo three times:
 
 Every time, `tokens.json` published the correct dark value and the browser
 delivered the light one. Three occurrences with the same shape is a missing
-check, so `npm run check:tokens` now asserts it statically across the four
+check, so `npm run check:tokens` now asserts it statically across the five
 variable files: for each light-scope declaration, if its value references a
 token the dark block redeclares, the declaration must be redeclared there too.
 The fix is always the same — move the pair into the light/dark mixin pair.

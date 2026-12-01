@@ -121,11 +121,6 @@
         padding-inline-start: 0;
         margin-inline-start: calc(-1 * var(--space-3));
 
-        li {
-            &::before {
-                content: none !important;
-            }
-        }
 
         >li {
             //main menu items
@@ -401,10 +396,6 @@
         list-style: none;
         margin: 0;
         padding-inline-start: 0;
-
-        li::before {
-            content: none !important;
-        }
 
         > li {
             flex: 0 0 auto;

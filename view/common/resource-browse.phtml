@@ -12,7 +12,6 @@
  * - $liClass:      resource-type class for each card <li>
  * - $title:        the page heading
  */
-$translate = $this->plugin('translate');
 $this->inlineScript()->appendFile($this->assetUrl('js/minimasonry.min.js'));
 $this->inlineScript()->appendFile($this->assetUrl('js/dist/browse.min.js'));
 $this->htmlElement('body')->appendAttribute('class', $bodyClass);

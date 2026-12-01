@@ -117,10 +117,6 @@
     &__item {
         margin: 0;
 
-        &::before {
-            content: none !important;
-        }
-
         &:not(:last-child) {
             margin-block-end: var(--space-1);
         }

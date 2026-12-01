@@ -8,7 +8,7 @@ $this->htmlElement('body')->appendAttribute('class', 'items search');
 // longer run. What is left is core's advanced search, for a standalone theme.
 ?>
 
-<h2><?php echo $this->escapeHtml($translate('Advanced item search')); ?></h2>
+<?php echo $this->pageTitle($translate('Advanced item search'), 1); ?>
 <form id="advanced-search" method="get" action="<?php echo $this->escapeHtmlAttr($this->url(null, ['action' => 'browse'], true)); ?>">
 <?php echo $this->partial(
     'common/advanced-search',

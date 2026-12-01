@@ -19,7 +19,7 @@ abstract: >-
   "press archive" design register — masthead wordmark, ink rules, datelines
   and ledger rows — over an OKLCH design-token system derived from a single
   admin-set brand seed, with a light/dark mode toggle, a per-site installable
-  web app manifest, English/French interface translations and WCAG 2.1 AA
+  web app manifest, English/French interface translations and WCAG 2.2 AA
   accessibility. Its tokens are the single source of truth for the sibling
   IwacSearch and IwacVisualizations modules, which consume them through a
   generated tokens.json contract instead of defining their own palette.

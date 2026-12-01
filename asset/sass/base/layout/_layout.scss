@@ -20,23 +20,3 @@ html {
 .container {
     @include container;
 }
-
-#main-content {
-    padding-block: var(--space-8) var(--space-12);
-
-    @media (min-width: $lg) {
-        padding-block: var(--space-12) var(--space-16);
-    }
-
-    body.items.search & {
-        @media (min-width: $lg) {
-            max-width: var(--measure-wide);
-            padding: var(--space-12) var(--space-40) var(--space-16) var(--space-16);
-        }
-
-        @media (min-width: $xl) {
-            max-width: var(--measure-wide);
-            padding: var(--space-12) var(--space-40) var(--space-16);
-        }
-    }
-}

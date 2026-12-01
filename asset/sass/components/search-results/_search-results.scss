@@ -10,32 +10,5 @@ body.search {
             display: flex;
             align-items: center;
         }
-
-        // Hairline-separated result rows. Density over comfort: list of
-        // facts, not a wall of cards. Decorative side-stripe removed in
-        // v2.1.0 (research-instrument register).
-        .result {
-            padding: var(--space-4) 0;
-            border-block-end: 1px solid var(--border-light);
-            transition: background-color var(--transition-fast);
-
-            &:first-child {
-                border-block-start: 1px solid var(--border-light);
-            }
-
-            &:hover {
-                background-color: color-mix(in oklab, var(--surface-raised) 60%, var(--surface));
-            }
-        }
-
-        // Highlight matching terms — quiet primary tint, ink color stays
-        mark,
-        .highlight {
-            background-color: color-mix(in oklab, var(--primary) 16%, transparent);
-            color: inherit;
-            padding-inline: 3px;
-            border-radius: var(--radius-sm);
-            font-weight: 500;
-        }
     }
 }

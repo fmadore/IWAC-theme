@@ -16,20 +16,16 @@ $showHeading = in_array('resource-heading', $this->components);
 $showBody = in_array('resource-body', $this->components);
 $headingTerm = $this->siteSetting('browse_heading_property_term');
 $bodyTerm = $this->siteSetting('browse_body_property_term');
-// The block names its resource type by API name ('items'); the browse pages'
-// cards carry the singular class ('item'). Same card, same class.
-$liClass = [
-    'items' => 'item',
-    'item_sets' => 'item-set',
-    'media' => 'media',
-][$this->resourceType] ?? $this->resourceType;
+// Core passes the singular card class already ('item', 'item-set', 'media';
+// Site\BlockLayout\BrowsePreview::render()): the browse pages' class.
+$liClass = $this->resourceType;
 ?>
 
 <div class="preview-block clearfix">
 
     <?php if ($this->heading) : ?>
         <div class="preview-header">
-            <h3><?php echo $this->hyperlink($this->heading, $queryUrl); ?></h3>
+            <h2><?php echo $this->hyperlink($this->heading, $queryUrl); ?></h2>
         </div>
     <?php endif; ?>
 

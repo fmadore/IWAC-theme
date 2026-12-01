@@ -245,9 +245,10 @@
 
     /**
      * Initialize: sync theme once Mirador is ready, then watch for changes.
-     * Bail immediately on pages without a Mirador mount point — this script
-     * is enqueued site-wide, and polling 50 timers on every page for a
-     * viewer that isn't there is pure waste.
+     * Bail immediately on pages without a Mirador mount point. layout.phtml
+     * enqueues this script only where the content mentions "mirador", which
+     * can still be a page with no viewer, and polling 50 timers for a viewer
+     * that isn't there is pure waste.
      */
     function init() {
         const hasMount = window.miradors

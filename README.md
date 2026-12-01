@@ -36,7 +36,7 @@ This is a customized Omeka S theme for the [Islam West Africa Collection](https:
 
 ### Additional Features
 - **Responsive** - Mobile-first approach with flexible layouts
-- **Accessible** - WCAG 2.1 AA compliant with proper contrast ratios
+- **Accessible** - WCAG 2.2 AA compliant with proper contrast ratios
 - **Customizable** - Extensive theme settings and Sass-based styling
 - **Modular Sass** - Modern `@use`/`@forward` syntax (no deprecated `@import`)
 

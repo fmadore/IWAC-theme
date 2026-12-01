@@ -6,7 +6,7 @@
 // desktop section strip: solid surface, uppercase section entries on
 // hairline rules, indented sub-entries, slim ink chevrons. No glass
 // (backdrop-filter stays reserved for the sticky header), no pill buttons,
-// no filled-orange states.
+// no filled-primary states.
 // ==========================================================================
 
 .menu-drawer {
@@ -112,10 +112,6 @@
             &.active > a {
                 color: var(--primary);
             }
-
-            &::before {
-                content: none !important;
-            }
         }
 
         // Top-level entries: the drawer's ledger rows — uppercase like the
@@ -201,10 +197,6 @@
 
                 li {
                     position: static;
-
-                    &::before {
-                        content: none !important;
-                    }
                 }
             }
 

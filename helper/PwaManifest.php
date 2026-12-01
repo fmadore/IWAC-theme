@@ -25,7 +25,13 @@ final class PwaManifest extends AbstractHelper
         if (method_exists($site, 'summary') && $site->summary()) {
             $description = (string) $site->summary();
         } elseif ($view->themeSetting('footer_site_info')) {
-            $description = trim(strip_tags((string) $view->themeSetting('footer_site_info')));
+            // The setting is HTML: its entities (&amp;, &eacute;) would show
+            // raw in the JSON manifest's plain-text description.
+            $description = trim(html_entity_decode(
+                strip_tags((string) $view->themeSetting('footer_site_info')),
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8'
+            ));
         }
 
         $language = $view->lang() ?: 'en';

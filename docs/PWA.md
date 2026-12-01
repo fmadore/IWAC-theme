@@ -126,8 +126,6 @@ Two constraints stay baked into the generated file, both learned the hard way:
 `--surface`. The PNGs hold the same colour in pixels where nothing can compare
 it, so when the SVG is stale the whole set is.
 
-### Regenerating
-
 ### The screenshots are the hero, duotoned offline
 
 `screenshots` is what turns Chrome's terse install bar into the richer dialog —

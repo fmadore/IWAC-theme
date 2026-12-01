@@ -267,7 +267,8 @@ transform, not a bundle — no module format, so top-level names (the `IWACUtils
 global the scripts share) survive; `npm run test:minified` proves it by running the
 whole behaviour suite against the twins. Vendored `*.min.js` (MiniMasonry) are not
 inputs and stay where they are. `citation.js` is enqueued by IWAC-SEO, not the theme,
-so `layout.phtml` swaps its src for the twin in the same pass that defers it.
+so `layout.phtml` swaps its src for the twin in the same pass that moves the head
+scripts to the end of `<body>`.
 
 ### The browser suite runs the same rendered pages, with the real CSS
 

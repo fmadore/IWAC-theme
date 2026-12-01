@@ -15,10 +15,12 @@ create.
 
 - A Linked resources block that is filtered or searched now counts its "All" chip with a bare count query, without sorting or loading an item.
 - Development tooling: `npm run build` now rebuilds `tokens.json` before checking it, so a token change is checked against the new file in the same build. The compiled-CSS check also reads the first rule inside an `@media` block, and the token export reads four- and eight-digit hex colours correctly. Locally, `check:generated` no longer lets a stale `fr.po` pass as a hand edit. CI's frontend job skips the fixture render its older PHP cannot run, and `test:minified` runs only the tests that load a theme script.
+- The advanced item search page (shown only without IwacSearch) opens on a level-one heading, and a Browse preview block's heading is a level-two heading, as in core, so neither page skips a heading level.
 
 ### Removed
 
 - The release ZIP no longer ships the Sass sources, the unminified theme scripts or the two image masters the build works from (75 fewer files on the server). Templates never loaded any of them. `citation.js` and the vendored MiniMasonry stay, and the release check now also requires the minified scripts and `tokens.json`.
+- Styles and files nothing renders: the unused `.tooltip` styles and their icon, rules for a `#main-content` id and search-result rows the templates never print, six list-marker resets, and the media browse template (Omeka has no public media browse page). A negative banner height setting is now ignored, and the installed app's description no longer shows HTML entities such as `&amp;`.
 
 ### Fixed
 
@@ -34,6 +36,7 @@ create.
 - A quotation of several paragraphs stacks them instead of placing them side by side. In print, the quote mark no longer sits on the first line, and an embedded frame no longer prints a stray "Embedded content:" line.
 - In Windows high-contrast (forced colours) mode, horizontal rules, the active section marker in the main navigation, the carousel's progress line and the current breadcrumb's dot stay visible. A pressed link also no longer drops its focus outline, and the linter now refuses `outline: 0` as it refuses `outline: none`.
 - The French catalogue (`language/fr.po`) now declares its plural rule (`Plural-Forms`) in its header, as the compiled `fr.mo` already did, so `msgfmt -c` and Poedit accept it.
+- The generic error page's warning icon is drawn at its intended strength (it showed at 9% opacity). The back-to-top button, the app-install hint and a focused skip link get the theme's one remaining shadow again; they had been left on a shadow token that has drawn nothing since 2.33.
 
 ### Security
 
@@ -71,7 +74,7 @@ create.
 
 ### Security
 
-- Resolved the open CodeQL code-scanning alerts. The Quality workflow no longer takes a ref to check out: a manual release rebuild now runs on the tag itself (`gh workflow run release.yml --ref vX.Y.Z`; the `tag` input is gone, and a run started on a branch stops at once), so no job checks out a caller-chosen ref beside a shared npm or Playwright cache. The build and test scripts read files without a separate existence check, escape every regular-expression character they interpolate, and strip HTML comments from release notes without leaving a partial `
+- Resolved the open CodeQL code-scanning alerts. The Quality workflow no longer takes a ref to check out: a manual release rebuild now runs on the tag itself (`gh workflow run release.yml --ref vX.Y.Z`; the `tag` input is gone, and a run started on a branch stops at once), so no job checks out a caller-chosen ref beside a shared npm or Playwright cache. The build and test scripts read files without a separate existence check, escape every regular-expression character they interpolate, and strip HTML comments from release notes without leaving a partial `<!--` behind.
 
 ## [2.38.3] - 2026-11-30
 
