@@ -83,8 +83,10 @@ function check(name, css, themeVersion) {
     if (!/\{[^}]*\}/.test(noComments)) findings.push(`${name}: no rules`);
 
     // 5. Selectors that can never match.
-    for (const match of noComments.matchAll(/(^|[};])\s*([^{};]+)\{/g)) {
-        const selector = match[2];
+    // A selector starts after `}`, `;` or `{` — the last so the first rule
+    // inside an @media / @supports block is read too (it was skipped).
+    for (const match of noComments.matchAll(/(?:^|(?<=[{};]))\s*([^{};]+)\{/g)) {
+        const selector = match[1];
         if (/^\s*@/.test(selector)) continue;
         const bad = [...selector].find((ch) => {
             const c = ch.charCodeAt(0);

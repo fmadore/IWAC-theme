@@ -57,7 +57,7 @@ const GROUPS = [
         // fr.po is both: a translator edits it, and build-i18n rewrites its
         // references and adds new msgids on every build.
         outputs: ['language/template.pot', 'language/fr.mo', 'language/fr.po'],
-        inputs: ['view/', 'helper/', 'config/', 'language/fr.po', 'scripts/build-i18n.js'],
+        inputs: ['view/', 'helper/', 'language/fr.po', 'scripts/build-i18n.js'],
         rebuild: 'npm run build:i18n',
     },
 ];
@@ -75,6 +75,17 @@ function git(args) {
 function changed(paths) {
     return git(['status', '--porcelain', '--untracked-files=all', '--', ...paths])
         .split('\n').filter(Boolean).map((line) => line.slice(3).replace(/^.* -> /, ''));
+}
+
+/**
+ * Whether a catalogue's diff from HEAD carries a translation — a non-empty
+ * msgstr added or removed — rather than only what build:i18n writes itself
+ * (source references, new msgids with an empty msgstr, the header).
+ */
+function translated(file) {
+    if (!file.endsWith('.po')) return true;
+    return git(['diff', 'HEAD', '-U0', '--', file]).split('\n')
+        .some((line) => /^[+-]msgstr(?:\[\d+\])? "[^"]/.test(line));
 }
 
 const isOutput = (file) => GROUPS.some((group) => group.outputs.some((out) => (out.endsWith('/') ? file.startsWith(out) : file === out)));
@@ -106,8 +117,10 @@ for (const group of GROUPS) {
     const stale = changed(group.outputs);
     if (!stale.length) continue;
     // A rebuilt artifact is not an input — unless the group lists it as one
-    // too (fr.po), where a hand edit is the change being committed.
-    const inputs = changed(group.inputs).filter((file) => !isOutput(file) || group.inputs.includes(file));
+    // too (fr.po) AND a translator touched it. build:i18n rewrites fr.po's
+    // references and adds empty entries on every run, so counting any change
+    // as a hand edit let a stale catalogue pass as "travels with its input".
+    const inputs = changed(group.inputs).filter((file) => !isOutput(file) || (group.inputs.includes(file) && translated(file)));
     if (inputs.length) {
         console.log(`• ${stale.join(', ')} changed together with ${inputs.length} input(s) `
             + `(${inputs.slice(0, 3).join(', ')}${inputs.length > 3 ? ', …' : ''}) — commit them together.`);

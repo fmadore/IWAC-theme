@@ -82,11 +82,12 @@ const {
     hexToOklab,
 } = require('./lib/oklab');
 
-/** Normalise #rgb / #rrggbb (drop any alpha) to lowercase 6-digit. */
+/** Normalise #rgb / #rgba / #rrggbb / #rrggbbaa (drop any alpha) to lowercase 6-digit. */
 function normalizeHex(hex) {
     let h = hex.replace('#', '').toLowerCase();
+    // Alpha off first: expanding afterwards turned #f0a8 into #f0a.
+    if (h.length === 4 || h.length === 8) h = h.slice(0, h.length - h.length / 4);
     if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-    if (h.length === 8 || h.length === 4) h = h.slice(0, h.length === 4 ? 3 : 6);
     return '#' + h.slice(0, 6);
 }
 

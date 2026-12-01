@@ -4,7 +4,7 @@
   "description": "Islam West Africa Collection Theme - A customized Omeka S theme for the IWAC digital collection.",
   "scripts": {
     "start": "node scripts/build-css.js --watch",
-    "build": "npm run check:tokens && npm run build:tokens && npm run build:i18n && npm run build:js && npm run build:css && npm run check:css",
+    "build": "npm run build:tokens && npm run check:tokens && npm run build:i18n && npm run build:js && npm run build:css && npm run check:css",
     "build:css": "node scripts/build-css.js",
     "test": "node scripts/run-tests.js",
     "test:minified": "node scripts/run-tests.js --minified",

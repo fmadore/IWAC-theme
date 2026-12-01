@@ -14,6 +14,7 @@ create.
 ### Changed
 
 - A Linked resources block that is filtered or searched now counts its "All" chip with a bare count query, without sorting or loading an item.
+- Development tooling: `npm run build` now rebuilds `tokens.json` before checking it, so a token change is checked against the new file in the same build. The compiled-CSS check also reads the first rule inside an `@media` block, and the token export reads four- and eight-digit hex colours correctly. Locally, `check:generated` no longer lets a stale `fr.po` pass as a hand edit. CI's frontend job skips the fixture render its older PHP cannot run, and `test:minified` runs only the tests that load a theme script.
 
 ### Fixed
 
@@ -28,6 +29,7 @@ create.
 - Printing a page while it is shown in dark mode now gives the light sheet everywhere, the page ground included. Before, the page's root stayed dark.
 - A quotation of several paragraphs stacks them instead of placing them side by side. In print, the quote mark no longer sits on the first line, and an embedded frame no longer prints a stray "Embedded content:" line.
 - In Windows high-contrast (forced colours) mode, horizontal rules, the active section marker in the main navigation, the carousel's progress line and the current breadcrumb's dot stay visible. A pressed link also no longer drops its focus outline, and the linter now refuses `outline: 0` as it refuses `outline: none`.
+- The French catalogue (`language/fr.po`) now declares its plural rule (`Plural-Forms`) in its header, as the compiled `fr.mo` already did, so `msgfmt -c` and Poedit accept it.
 
 ### Security
 

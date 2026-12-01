@@ -145,6 +145,8 @@ test('the integrity check refuses a mid-file BOM, a late @charset, a stale heade
         [good.replace('Version: 1.2.3', 'Version: 1.2.2'), /header says Version 1\.2\.2, config\/theme\.ini says 1\.2\.3/],
         [good.replace(/^@charset "UTF-8";\n\/\*[\s\S]*?\*\/\n/, '@charset "UTF-8";'), /header comment/],
         [good.replace('color:red', 'color:var(--nowhere)'), /var\(--nowhere\) has no definition/],
+        // The first rule inside an at-rule block (regression: skipped).
+        [`${good}@media (min-width:1px){\u0007.bad{color:red}}`, /selector contains U\+0007/],
         ['', /empty/],
     ];
     for (const [css, message] of cases) {

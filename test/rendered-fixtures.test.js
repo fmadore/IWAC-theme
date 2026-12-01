@@ -17,6 +17,12 @@ const { spawnSync } = require('node:child_process');
 const ROOT = path.join(__dirname, '..');
 
 test('rendered fixtures match a fresh render of the templates', (t) => {
+    // CI's frontend job sets this: its runner's php is older than the
+    // supported floor, and the PHP job checks the fixtures (check:php).
+    if (process.env.IWAC_SKIP_PHP) {
+        t.skip('IWAC_SKIP_PHP is set — the PHP job runs check:fixtures');
+        return;
+    }
     const check = spawnSync('php', ['test/php/render-fixtures.php', '--check'], { cwd: ROOT, encoding: 'utf8' });
     if (check.error && check.error.code === 'ENOENT') {
         t.skip('no php on PATH — run `npm run check:fixtures` where there is one');

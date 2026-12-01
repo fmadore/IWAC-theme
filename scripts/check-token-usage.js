@@ -597,12 +597,11 @@ for (const file of walk(SASS_DIR, ['.scss'])) {
 /* ------------------------------------------------------------------ */
 /*  Rules 6-7: artifacts that restate tokens.json                      */
 /*                                                                    */
-/*  NOTE the ordering inside `npm run build`: check:tokens runs BEFORE */
-/*  build:tokens, so on the very build that changes a token this reads */
-/*  the PREVIOUS tokens.json. That is why each failure message names   */
-/*  both sides and says which command refreshes the artifact — the     */
-/*  guards are exact in steady state, and drift can survive at most    */
-/*  one build.                                                        */
+/*  `npm run build` runs build:tokens BEFORE check:tokens, so these    */
+/*  read the tokens.json that build just wrote. (Until 2.39 the order  */
+/*  was the reverse: the build that changed a token checked the old    */
+/*  file.) Run alone, check:tokens reads the committed tokens.json, so */
+/*  each failure message names both sides and the refreshing command.  */
 /* ------------------------------------------------------------------ */
 
 const artifactFailures = [];

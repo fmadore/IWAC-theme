@@ -22,7 +22,7 @@ values — `tokens.json` stays normative; when tokens change, refresh `DESIGN.md
 
 ```bash
 npm run check:tokens   # fast gate: fails if any var(--…) in asset/sass doesn't resolve
-npm run build          # check:tokens → build:tokens → build:i18n → build:js → build:css → check:css
+npm run build          # build:tokens → check:tokens → build:i18n → build:js → build:css → check:css
 npm run build:css      # just the stylesheet: sass → autoprefixer → cssnano (scripts/build-css.js)
 npm run start          # compile once, then watch: .scss → CSS, base/_fonts.scss → tokens, asset/js → dist
 npm run bump -- patch  # write every version declaration (patch|minor|major|X.Y.Z)
