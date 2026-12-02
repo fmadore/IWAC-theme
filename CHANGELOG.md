@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.40.2] - 2026-12-02
+
 ### Security
 
 - Development tooling: `glob` (pulled in by Lighthouse through `@sentry/node`) moves to 14.0.7, clearing a moderate advisory about `ignore` patterns escaping the brace-expansion limit (GHSA-qxr8-q827-836c). Lighthouse 13.6.0 stays; only its Sentry dependency moves to 11.21.0, inside its own range. Nothing in the released theme used it.
@@ -355,7 +357,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.40.1...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.40.2...HEAD
+[2.40.2]: https://github.com/fmadore/IWAC-theme/compare/v2.40.1...v2.40.2
 [2.40.1]: https://github.com/fmadore/IWAC-theme/compare/v2.40.0...v2.40.1
 [2.40.0]: https://github.com/fmadore/IWAC-theme/compare/v2.39.1...v2.40.0
 [2.39.1]: https://github.com/fmadore/IWAC-theme/compare/v2.39.0...v2.39.1
