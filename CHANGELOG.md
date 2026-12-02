@@ -14,6 +14,7 @@ create.
 ### Security
 
 - Development tooling: `glob` (pulled in by Lighthouse through `@sentry/node`) moves to 14.0.7, clearing a moderate advisory about `ignore` patterns escaping the brace-expansion limit (GHSA-qxr8-q827-836c). Lighthouse 13.6.0 stays; only its Sentry dependency moves to 11.21.0, inside its own range. Nothing in the released theme used it.
+- Development tooling: `minimatch` moves to 11.0.10 (the `overrides` floor rises with it), clearing a high advisory about quadratic compile time for long wildcard patterns (GHSA-cf2h-pxjq-68xw), and `ws` under Lighthouse's Puppeteer moves to 8.23.1, clearing a high advisory about memory exhaustion through automatic pong replies (GHSA-37g9-w4hg-h9qr). Both are development dependencies; the released theme ships neither.
 
 ## [2.40.1] - 2026-12-01
 
