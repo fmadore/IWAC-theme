@@ -1,18 +1,23 @@
 @use "../../abstracts/abstracts" as *;
 
 // ==========================================================================
-// External identifiers — a DOI or a Wikidata entity on a record
+// External identifiers — a DOI, Wikidata, OpenAlex or ORCID on a record
 //
 //   [doi] 10.48734/akofena.n018.vol.1.13.2025 ↗
 //   [||||] Q141697087 ↗
+//   [ooo] W4256569460 ↗
+//   [iD] 0000-0002-5768-2845 ↗
 //
 // Printed by common/resource-values.phtml for the values that
 // helper/ExternalIdentifier.php recognises. The scheme's own mark leads, in
 // its own colours (the DOI disc, the Wikidata barcode's red/green/blue, from
-// the official files on Wikimedia Commons): a brand mark is fixed artwork,
-// like the AI-model logos, so it is a background image rather than an
-// ink-able mask. The identifier is an ordinary link; the arrow says it
-// leaves the site. IwacSearch draws the same two files on its result cards.
+// the official files on Wikimedia Commons; ORCID's green iD from orcid.org):
+// a brand mark is fixed artwork, like the AI-model logos, so it is a
+// background image rather than an ink-able mask. OpenAlex is the exception:
+// its mark is a black silhouette that would vanish on the dark theme, so it
+// is a mask inked with the link's colour. The identifier is an ordinary
+// link; the arrow says it leaves the site. IwacSearch draws the same four
+// files on its result cards.
 // ==========================================================================
 
 .ext-id {
@@ -55,6 +60,20 @@
         height: 0.75em;
         aspect-ratio: 24 / 14.834;
         top: 0;
+    }
+
+    &--orcid &__mark {
+        background-image: url("../img/orcid.svg");
+        width: 1em;
+        height: 1em;
+    }
+
+    // Three discs cropped to their own box (520 × 488).
+    &--openalex &__mark {
+        @include icon-mask("../img/openalex.svg", LinkText);
+        height: 0.9em;
+        aspect-ratio: 520 / 488;
+        top: 0.05em;
     }
 
     &::after {

@@ -11,6 +11,10 @@ create.
 
 ## [Unreleased]
 
+### Added
+
+- An item page links an OpenAlex identifier (a reference's work, a researcher's author profile) and a researcher's ORCID iD under each scheme's mark, as it already did for a DOI or a Wikidata entity. Nothing to configure: the values already on `dcterms:identifier` take the new form.
+
 ### Changed
 
 - The stylesheet is now minified by cssnano 10 (from 9). Its output differs from the previous build in 34 places, none of which changes how a page renders: a few keywords are written as `initial` (`font-style`, `white-space`, `order`), a redundant `calc()` around `clamp()`/`min()` is dropped, and a handful of rules and media blocks stay where the source puts them instead of being merged into earlier ones. Development tooling also moves to `@axe-core/playwright` 4.14.1, autoprefixer 10.7.1, ESLint 10.16.0, PostCSS 8.5.34 and sharp 0.35.6.

@@ -2636,11 +2636,29 @@ namespace IwacThemeTest {
         same(null, $id(fakeValue('iwac-index-0000001'), 'dcterms:identifier'));
     });
 
-    test('a DOI or Wikidata value carries its mark; other links keep core markup', function () {
+    test('ExternalIdentifier reads an OpenAlex entity and an ORCID iD by their address', function () {
+        $id = (new FakeView())->helpers['ExternalIdentifier'];
+        $work = ['scheme' => 'openalex', 'id' => 'W4256569460', 'url' => 'https://openalex.org/W4256569460', 'label' => 'OpenAlex'];
+        same($work, $id(fakeUri('https://openalex.org/W4256569460', 'W4256569460'), 'dcterms:identifier'));
+        same($work, $id(fakeUri('https://api.openalex.org/works/w4256569460/')));
+        same('A5027693883', $id(fakeUri('https://openalex.org/authors/A5027693883'))['id']);
+        same(null, $id(fakeUri('https://openalex.org/works?filter=doi:10.1000/182')));
+
+        $orcid = ['scheme' => 'orcid', 'id' => '0000-0002-4340-465X', 'url' => 'https://orcid.org/0000-0002-4340-465X', 'label' => 'ORCID'];
+        same($orcid, $id(fakeUri('https://orcid.org/0000-0002-4340-465X', '0000-0002-4340-465X'), 'dcterms:identifier'));
+        same($orcid, $id(fakeUri('http://www.orcid.org/0000-0002-4340-465x/')));
+        same(null, $id(fakeUri('https://orcid.org/0000-0002-4340')));
+        // A bare iD is text: only the address says which scheme it is.
+        same(null, $id(fakeValue('0000-0002-4340-465X'), 'dcterms:identifier'));
+    });
+
+    test('a DOI, Wikidata, ORCID or OpenAlex value carries its mark; other links keep core markup', function () {
         $values = valueRows([
             'bibo:doi' => ['doi', [fakeUri('https://doi.org/10.48734/akofena.n018.vol.1.13.2025', '10.48734/akofena.n018.vol.1.13.2025')], null],
             'dcterms:identifier' => ['Identifier', [
                 fakeUri('https://www.wikidata.org/wiki/Q216920', 'Q216920'),
+                fakeUri('https://orcid.org/0000-0002-5768-2845', '0000-0002-5768-2845'),
+                fakeUri('https://openalex.org/A5027693883', 'A5027693883'),
                 fakeValue('iwac-index-0000001'),
             ], null],
             'fabio:hasURL' => ['URL', [fakeUri('https://example.org/article', 'Article')], null],
@@ -2650,10 +2668,12 @@ namespace IwacThemeTest {
         check(str_contains($html, '<a class="uri-value-link ext-id ext-id--doi" href="https://doi.org/10.48734/akofena.n018.vol.1.13.2025" target="_blank" rel="noopener" dir="ltr"><span class="ext-id__mark" role="img" aria-label="DOI" title="DOI"></span><span class="ext-id__id" translate="no">10.48734/akofena.n018.vol.1.13.2025</span></a>'), 'DOI link');
         check(str_contains($html, 'class="uri-value-link ext-id ext-id--wikidata" href="https://www.wikidata.org/wiki/Q216920"'), 'Wikidata link');
         check(str_contains($html, 'aria-label="Wikidata"'), 'the scheme must name the Wikidata link');
+        check(str_contains($html, 'class="uri-value-link ext-id ext-id--orcid" href="https://orcid.org/0000-0002-5768-2845"'), 'ORCID link');
+        check(str_contains($html, 'class="uri-value-link ext-id ext-id--openalex" href="https://openalex.org/A5027693883"'), 'OpenAlex link');
         // The IWAC key beside it, and an ordinary URL, are untouched.
         check(str_contains($html, '<span class="value-content" dir="auto">iwac-index-0000001</span>'), 'literal identifier changed');
         check(str_contains($html, '<span class="value-content" dir="auto"><a class="uri-value-link" target="_blank" href="https://example.org/article">Article</a></span>'), 'plain URI lost core markup');
-        same(2, substr_count($html, 'ext-id__mark'), 'one mark per recognised identifier');
+        same(4, substr_count($html, 'ext-id__mark'), 'one mark per recognised identifier');
     });
 
     // ---- PageHead: the plate page head of section pages -----------------------
