@@ -109,7 +109,9 @@ async function buildCss(root = ROOT) {
             // Structural minification: merges/dedupes rules and shortens values.
             // The default preset is rendering-safe and passes modern colour
             // syntax (oklch / color-mix / CSS masks) through untouched.
-            cssnano({ preset: 'default' }),
+            // cssnano 10 takes the preset module itself, not its name, and is
+            // ESM-only: require() of it needs Node 22.12+ (.nvmrc pins 24).
+            cssnano({ preset: require('cssnano/presets/default') }),
         ]).process(compiled.css, { from, to, map: false });
         for (const warning of result.warnings()) console.warn(warning.toString());
         outputs.push({ to, css: withHeader(result.css, fs.readFileSync(from, 'utf8'), name) });
