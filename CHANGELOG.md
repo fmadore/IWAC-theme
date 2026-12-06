@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.41.0] - 2026-12-06
+
 ### Added
 
 - An item page links an OpenAlex identifier (a reference's work, a researcher's author profile) and a researcher's ORCID iD under each scheme's mark, as it already did for a DOI or a Wikidata entity. Nothing to configure: the values already on `dcterms:identifier` take the new form.
@@ -365,7 +367,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.40.2...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.41.0...HEAD
+[2.41.0]: https://github.com/fmadore/IWAC-theme/compare/v2.40.2...v2.41.0
 [2.40.2]: https://github.com/fmadore/IWAC-theme/compare/v2.40.1...v2.40.2
 [2.40.1]: https://github.com/fmadore/IWAC-theme/compare/v2.40.0...v2.40.1
 [2.40.0]: https://github.com/fmadore/IWAC-theme/compare/v2.39.1...v2.40.0
