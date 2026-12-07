@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.42.0] - 2026-12-07
+
 ### Changed
 
 - **Faster pages on mobile: Source Serif 4 now loads as static files.** The reading serif (the homepage's "About" text, full text, tables of contents, citations) came as variable font files of 122 KB (regular) and 130 KB (italic), fetched at top priority on any page that shows the serif. It now ships as static weights 400, 500 and 600 plus italic 400, about 20 KB each, so the homepage loads 60 KB of serif instead of 248 KB. In a Lighthouse mobile run of the homepage, the first paint came 1.1 s sooner and the banner 1.3 s sooner. The text looks the same: the serif is only set at reading sizes, where the optical-size axis the variable files carried made almost no difference. `tokens.json` now lists the serif's weights as 400, 500 and 600.
@@ -371,7 +373,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.41.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.42.0...HEAD
+[2.42.0]: https://github.com/fmadore/IWAC-theme/compare/v2.41.0...v2.42.0
 [2.41.0]: https://github.com/fmadore/IWAC-theme/compare/v2.40.2...v2.41.0
 [2.40.2]: https://github.com/fmadore/IWAC-theme/compare/v2.40.1...v2.40.2
 [2.40.1]: https://github.com/fmadore/IWAC-theme/compare/v2.40.0...v2.40.1
