@@ -95,7 +95,7 @@ $this->headLink()->prependStylesheet($this->assetUrl('css/style.css'));
 // the stylesheet was still preloaded on every page, and with it 77 KB of
 // fa-solid-900.woff2 for the two search-submit glyphs that were its last use.
 // Webfonts are SELF-HOSTED: Besley, Public Sans, Fira Sans Condensed and
-// Source Serif 4 (with its optical-size axis) are @font-face rules in the compiled style.css
+// Source Serif 4 are @font-face rules in the compiled style.css
 // (asset/sass/base/_fonts.scss) pointing at asset/fonts/*.woff2. They came from
 // a Bunny Fonts stylesheet until 2026-10 — render-blocking, one more origin
 // (DNS + TLS) on the critical path, and a third party seeing every visitor's

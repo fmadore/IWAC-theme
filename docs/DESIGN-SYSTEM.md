@@ -180,7 +180,7 @@ of its own, so the guards do not yet refuse line-height literals.
 
 The theme self-hosts (`asset/fonts/`, `asset/sass/base/_fonts.scss`)
 **Besley at 500/600/800 only**, Public Sans at 400–700 (italic 400),
-Source Serif 4 at 400–600 with its optical-size axis (italic 400) and
+Source Serif 4 at 400/500/600 (italic 400; static cuts since 2.42) and
 Fira Sans Condensed at 500/600. A weight
 outside that set is not rendered; the browser substitutes the nearest face, so
 `font-weight: 700` on a `--font-headings` element renders at **800** and the
