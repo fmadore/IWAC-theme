@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.43.0] - 2026-12-08
+
 ### Added
 
 - **The image viewer opens with a strip of thumbnails on a record with several images.** An eight-page newspaper issue shows its eight pages under the current one, and a click goes to any of them; the arrows were the only way through before. A record with a single image gets no strip, and neither does a phone (below 768px), where the strip would take a fifth of the viewer; the viewer's own menu still offers it there. Nothing to configure, and a thumbnail position already set in the Mirador module's configuration is left as it is.
@@ -378,7 +380,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.42.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.43.0...HEAD
+[2.43.0]: https://github.com/fmadore/IWAC-theme/compare/v2.42.0...v2.43.0
 [2.42.0]: https://github.com/fmadore/IWAC-theme/compare/v2.41.0...v2.42.0
 [2.41.0]: https://github.com/fmadore/IWAC-theme/compare/v2.40.2...v2.41.0
 [2.40.2]: https://github.com/fmadore/IWAC-theme/compare/v2.40.1...v2.40.2
