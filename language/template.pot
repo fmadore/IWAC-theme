@@ -120,7 +120,7 @@ msgstr ""
 msgid "Collection at a glance"
 msgstr ""
 
-#: view/common/citation.phtml:81
+#: view/common/citation.phtml:81 view/layout/layout.phtml:348
 msgid "Copied"
 msgstr ""
 
@@ -128,8 +128,16 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
+#: view/layout/layout.phtml:349
+msgid "Copy failed"
+msgstr ""
+
 #: view/common/citation.phtml:82
 msgid "Copy failed. Text selected: press Ctrl+C or ⌘C."
+msgstr ""
+
+#: view/layout/layout.phtml:347
+msgid "Copy manifest link"
 msgstr ""
 
 #: view/common/banner.phtml:222
@@ -158,6 +166,10 @@ msgstr ""
 
 #: view/common/citation.phtml:89
 msgid "Download"
+msgstr ""
+
+#: view/layout/layout.phtml:350
+msgid "Download PDF"
 msgstr ""
 
 #: view/error/index.phtml:10
@@ -206,6 +218,10 @@ msgstr ""
 
 #: view/common/footer.phtml:153
 msgid "How to install this app"
+msgstr ""
+
+#: view/layout/layout.phtml:345
+msgid "IIIF manifest"
 msgstr ""
 
 #: view/common/block-layout/asset.phtml:25
@@ -328,6 +344,10 @@ msgstr ""
 msgid "Open menu"
 msgstr ""
 
+#: view/layout/layout.phtml:346
+msgid "Open the IIIF manifest, or drag this link into another IIIF viewer"
+msgstr ""
+
 #: view/common/pagination.phtml:43 view/common/pagination.phtml:44
 msgid "Page"
 msgstr ""
@@ -386,6 +406,10 @@ msgstr ""
 
 #: view/omeka/site/item/search.phtml:19
 msgid "Reset"
+msgstr ""
+
+#: view/layout/layout.phtml:344
+msgid "Reuse these images"
 msgstr ""
 
 #: helper/PwaManifest.php:111 view/common/search-form.phtml:61 view/common/search-form.phtml:69 view/omeka/site/item/search.phtml:18

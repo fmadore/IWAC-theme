@@ -18,17 +18,22 @@ const assert = require('node:assert/strict');
 const { flush, runAsset } = require('../test-support/dom');
 const { fixtureDom } = require('../test-support/fixtures');
 
-function fakeStore(windows) {
+function fakeStore(windows, extra = {}) {
     const listeners = [];
     const dispatched = [];
-    const state = { windows };
+    const state = { windows, ...extra };
     return {
         dispatched,
         getState: () => state,
         subscribe(listener) {
             listeners.push(listener);
-            return () => {};
+            return () => {
+                const index = listeners.indexOf(listener);
+                if (index >= 0) listeners.splice(index, 1);
+            };
         },
+        listeners,
+        state,
         dispatch(action) {
             dispatched.push(action);
             if (action.type === 'mirador/MINIMIZE_WINDOW') {
@@ -41,6 +46,9 @@ function fakeStore(windows) {
         },
     };
 }
+
+/** Objects made inside jsdom carry its realm's prototypes; compare them as data. */
+const plain = (value) => JSON.parse(JSON.stringify(value));
 
 /** The item page, its body themed as layout.phtml's inline script leaves it. */
 function itemPage(theme = 'light') {
@@ -65,7 +73,6 @@ test('the site theme reaches Mirador on load and on every toggle', async () => {
     const { store, doc } = mount({ theme: 'dark' });
     // Actions are built inside the jsdom realm, so compare their shape, not
     // their prototypes.
-    const plain = (action) => JSON.parse(JSON.stringify(action));
     assert.deepEqual(plain(store.dispatched[0]), { type: 'mirador/UPDATE_CONFIG', config: { selectedTheme: 'dark' } });
 
     doc.body.setAttribute('data-theme', 'light');
@@ -168,4 +175,148 @@ test('a page without a viewer starts no polling at all', () => {
     dom.window.IWACUtils = { onReady: (callback) => callback() };
     runAsset(dom, 'mirador-theme-sync.js');
     assert.equal(intervals, 0);
+});
+
+// ---- The thumbnail strip and the tools under the viewer -----------------------
+//
+// The state below is the live item page's, cut down: a window naming its
+// manifest and its thumbnail companion window, and the manifest entry Mirador
+// fills in once it has fetched it.
+
+const MANIFEST_ID = 'https://example.test/iiif/8558/manifest';
+
+function manifestJson({ canvases = 8, pdfs = 1 } = {}) {
+    return {
+        id: 'https://example.test/iiif/3/8558/manifest',
+        type: 'Manifest',
+        items: Array.from({ length: canvases }, (_, i) => ({ id: `c${i + 1}`, type: 'Canvas' })),
+        rendering: Array.from({ length: pdfs }, (_, i) => ({
+            id: `https://example.test/files/original/${i + 1}.pdf`,
+            type: 'Text',
+            format: 'application/pdf',
+        })),
+    };
+}
+
+function mountViewer({ page = 'item.en', json = manifestJson(), wide = true, strip = 'off', entry } = {}) {
+    const dom = fixtureDom(page);
+    dom.window.document.body.setAttribute('data-theme', 'light');
+    dom.window.matchMedia = (query) => ({
+        matches: query === '(min-width: 768px)' ? wide : false,
+        addEventListener() {},
+    });
+    const store = fakeStore(
+        { w1: { maximized: false, manifestId: MANIFEST_ID, thumbnailNavigationId: 'cw-thumbs' } },
+        {
+            companionWindows: { 'cw-thumbs': { id: 'cw-thumbs', content: 'thumbnailNavigation', position: strip } },
+            manifests: { [MANIFEST_ID]: entry || { id: MANIFEST_ID, isFetching: false, json } },
+        },
+    );
+    dom.window.miradors = { 'mirador-1': { store } };
+    const copied = [];
+    dom.window.IWACUtils = {
+        onReady: (callback) => callback(),
+        copyText: (text) => { copied.push(text); return Promise.resolve(); },
+    };
+    runAsset(dom, 'mirador-theme-sync.js');
+    return { dom, store, doc: dom.window.document, copied };
+}
+
+const stripActions = (store) => store.dispatched.filter((a) => a.type === 'mirador/UPDATE_COMPANION_WINDOW');
+
+test('a record with several images opens with the thumbnail strip', () => {
+    const { dom, store } = mountViewer();
+    assert.deepEqual(plain(stripActions(store)), [{
+        type: 'mirador/UPDATE_COMPANION_WINDOW',
+        windowId: 'w1',
+        id: 'cw-thumbs',
+        payload: { position: 'far-bottom' },
+    }]);
+    assert.equal(store.listeners.length, 1, 'only the maximize watcher stays subscribed once the manifest is in');
+    dom.window.close();
+});
+
+test('the strip stays off for a single image, on a phone, and where the module already placed it', () => {
+    for (const options of [{ json: manifestJson({ canvases: 1 }) }, { wide: false }, { strip: 'far-right' }]) {
+        const { dom, store } = mountViewer(options);
+        assert.deepEqual(stripActions(store), [], JSON.stringify(Object.keys(options)));
+        dom.window.close();
+    }
+});
+
+test('the manifest, a copy button and the PDF are printed under the viewer', async () => {
+    const { dom, doc, copied } = mountViewer();
+    const tools = doc.querySelector('.block-mirador > .mirador-tools');
+    assert.ok(tools, 'no tools under the viewer');
+    assert.equal(tools.previousElementSibling.id, 'mirador-1');
+    assert.equal(tools.getAttribute('aria-label'), 'Reuse these images');
+
+    const manifest = tools.querySelector('a.mirador-tools__action--manifest');
+    const id = 'https://example.test/iiif/3/8558/manifest';
+    assert.equal(manifest.getAttribute('href'), `${id}?manifest=${id}`);
+    assert.equal(manifest.textContent, 'IIIF manifest');
+
+    const pdf = tools.querySelector('a.mirador-tools__action--pdf');
+    assert.equal(pdf.getAttribute('href'), 'https://example.test/files/original/1.pdf');
+
+    const copy = tools.querySelector('button.mirador-tools__action--copy');
+    assert.equal(copy.textContent, 'Copy manifest link');
+    copy.click();
+    await flush();
+    assert.deepEqual(copied, [id]);
+    assert.equal(copy.textContent, 'Copied');
+    assert.ok(copy.classList.contains('is-copied'));
+    assert.equal(tools.querySelector('[role="status"]').textContent, 'Copied');
+    dom.window.close();
+});
+
+test('the tools speak the page language', () => {
+    const { dom, doc } = mountViewer({ page: 'item.fr' });
+    assert.equal(doc.querySelector('.mirador-tools__action--copy').textContent, 'Copier le lien du manifeste');
+    assert.equal(doc.querySelector('.mirador-tools__action--pdf').textContent, 'Télécharger le PDF');
+    dom.window.close();
+});
+
+test('no PDF link without exactly one PDF, and a version 2 manifest is read too', () => {
+    for (const pdfs of [0, 2]) {
+        const { dom, doc } = mountViewer({ json: manifestJson({ pdfs }) });
+        assert.ok(doc.querySelector('.mirador-tools__action--manifest'));
+        assert.equal(doc.querySelector('.mirador-tools__action--pdf'), null, `${pdfs} PDFs`);
+        dom.window.close();
+    }
+
+    const { dom, doc, store } = mountViewer({ json: {
+        '@id': 'https://example.test/iiif/2/8558/manifest',
+        '@type': 'sc:Manifest',
+        sequences: [{
+            canvases: [{ '@id': 'c1' }, { '@id': 'c2' }],
+            rendering: { '@id': 'https://example.test/files/original/v2.pdf', format: 'application/pdf' },
+        }],
+    } });
+    assert.equal(stripActions(store).length, 1);
+    assert.equal(doc.querySelector('.mirador-tools__action--pdf').getAttribute('href'), 'https://example.test/files/original/v2.pdf');
+    dom.window.close();
+});
+
+test('the tools wait for the manifest, and a failed or foreign one prints none', () => {
+    const waiting = mountViewer({ entry: { id: MANIFEST_ID, isFetching: true } });
+    assert.equal(waiting.doc.querySelector('.mirador-tools'), null);
+    Object.assign(waiting.store.state.manifests[MANIFEST_ID], { isFetching: false, json: manifestJson() });
+    waiting.store.notify();
+    assert.ok(waiting.doc.querySelector('.mirador-tools'));
+    assert.equal(stripActions(waiting.store).length, 1);
+    waiting.store.notify();
+    assert.equal(waiting.doc.querySelectorAll('.mirador-tools').length, 1);
+    assert.equal(stripActions(waiting.store).length, 1);
+    waiting.dom.window.close();
+
+    for (const entry of [
+        { id: MANIFEST_ID, isFetching: false, error: 'HTTP 500' },
+        { id: MANIFEST_ID, isFetching: false, json: { id: 'https://example.test/c', type: 'Collection', items: [{}, {}] } },
+    ]) {
+        const { dom, doc, store } = mountViewer({ entry });
+        assert.equal(doc.querySelector('.mirador-tools'), null);
+        assert.deepEqual(stripActions(store), []);
+        dom.window.close();
+    }
 });

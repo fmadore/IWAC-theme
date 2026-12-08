@@ -51,9 +51,42 @@
         };
     }
 
+    /**
+     * Copy text to the clipboard, resolving on success. The async Clipboard
+     * API needs a secure context and permission; a hidden textarea and
+     * execCommand cover the rest.
+     */
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+            let field = null;
+            try {
+                field = document.createElement('textarea');
+                field.value = text;
+                field.setAttribute('readonly', '');
+                field.style.position = 'absolute';
+                field.style.left = '-9999px';
+                document.body.appendChild(field);
+                field.select();
+                if (document.execCommand('copy')) {
+                    resolve();
+                } else {
+                    reject(new Error('execCommand failed'));
+                }
+            } catch (error) {
+                reject(error);
+            } finally {
+                if (field && field.parentNode) field.parentNode.removeChild(field);
+            }
+        });
+    }
+
     window.IWACUtils = {
         onReady: onReady,
         debounce: debounce,
+        copyText: copyText,
         localStore: safeStorage('localStorage'),
         sessionStore: safeStorage('sessionStorage')
     };

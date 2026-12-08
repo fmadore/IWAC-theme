@@ -150,3 +150,96 @@ body {
         overflow-y: hidden;
     }
 }
+
+// ==========================================================================
+// Tools Under The Viewer
+// mirador-theme-sync.js prints the record's IIIF manifest, a button that
+// copies its address and, when the manifest names one, its PDF: quiet
+// outlined chips in the register of the "How to cite" downloads. The list is
+// a sibling of the module's container, so none of the resets above reach it.
+// ==========================================================================
+
+.mirador-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+
+    &__action {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--size-control-sm);
+        padding: var(--space-2) var(--space-3);
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--ink-light);
+        font-family: $font__body;
+        font-size: var(--text-xs);
+        font-weight: 600;
+        line-height: var(--line-height-tight);
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+            color var(--transition-fast),
+            border-color var(--transition-fast);
+
+        &:hover {
+            background: transparent;
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        @include focus-ring;
+    }
+
+    // A third-party mark in its own colours, as the DOI and ORCID marks are.
+    // Background images survive forced-colors mode, so it needs no fallback.
+    &__mark {
+        flex: none;
+        height: 1em;
+        aspect-ratio: 350 / 312;
+        background: url("../img/iiif.svg") no-repeat center / contain;
+    }
+
+    &__action--copy::before,
+    &__action--pdf::before {
+        content: "";
+        width: 0.9em;
+        height: 0.9em;
+        flex: none;
+    }
+
+    &__action--copy::before {
+        @include icon-mask("../img/clipboard.svg", ButtonText);
+    }
+
+    &__action--pdf::before {
+        @include icon-mask("../img/download.svg", LinkText);
+    }
+
+    // Copied: the check and the border carry the green (non-text marks, 3:1);
+    // the label stays in ink, as on the citation's copy button.
+    &__action--copy.is-copied {
+        color: var(--ink);
+        border-color: var(--success);
+
+        &::before {
+            @include icon-mask("../img/check2.svg", ButtonText);
+            color: var(--success);
+        }
+    }
+
+    &__status {
+        @include visually-hidden;
+    }
+}
+
+@media print {
+    .mirador-tools {
+        display: none;
+    }
+}

@@ -11,6 +11,11 @@ create.
 
 ## [Unreleased]
 
+### Added
+
+- **The image viewer opens with a strip of thumbnails on a record with several images.** An eight-page newspaper issue shows its eight pages under the current one, and a click goes to any of them; the arrows were the only way through before. A record with a single image gets no strip, and neither does a phone (below 768px), where the strip would take a fifth of the viewer; the viewer's own menu still offers it there. Nothing to configure, and a thumbnail position already set in the Mirador module's configuration is left as it is.
+- **The IIIF manifest and the PDF are one click away, under the viewer.** Three controls follow the Mirador block: "IIIF manifest" (the link carries the IIIF logo and can be dragged into another IIIF viewer), "Copy manifest link", and "Download PDF" when the record has exactly one PDF. They were three and two clicks deep in the viewer's own menu, which keeps them too. The theme reads all of it from the viewer the Mirador module (3.4.18) starts, so no module file is overridden.
+
 ## [2.42.0] - 2026-12-07
 
 ### Changed

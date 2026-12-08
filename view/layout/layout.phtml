@@ -336,6 +336,22 @@ if ($layoutIsHomepage) {
 		}
 		if (stripos($pageContent, 'mirador') !== false) {
 			$this->inlineScript()->prependFile($this->assetUrl('js/dist/mirador-theme-sync.min.js'));
+			// The words of the tools the script prints under the viewer. The
+			// viewer's block is the Mirador module's markup, so there is no
+			// theme template of its own for them to ride on; the script falls
+			// back to English without this island.
+			$miradorStrings = [
+				'tools'        => $this->translate('Reuse these images'),
+				'manifest'     => $this->translate('IIIF manifest'),
+				'manifestHint' => $this->translate('Open the IIIF manifest, or drag this link into another IIIF viewer'),
+				'copy'         => $this->translate('Copy manifest link'),
+				'copied'       => $this->translate('Copied'),
+				'copyFailed'   => $this->translate('Copy failed'),
+				'pdf'          => $this->translate('Download PDF'),
+			];
+			?>
+		<script type="application/json" id="iwac-mirador-strings"><?php echo json_encode($miradorStrings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>
+			<?php
 		}
 		// The head's parser-blocking scripts, taken out of the <head> by the
 		// MoveBlockingHeadScripts pass, run first: ahead of the body's own, as

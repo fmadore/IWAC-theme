@@ -126,6 +126,33 @@ shared config is enough; the JS does the rest. `asset/sass/components/mirador/_m
 only contains z-index containment and resets for theme styles that leak into
 MUI panels — no colour overrides.
 
+## Thumbnails and the tools under the viewer
+
+Two more things `mirador-theme-sync.js` does once a window's manifest has
+loaded (`state.manifests[manifestId].json`, the same state the module's own
+`?page=` / `?canvas=` opener waits on). Neither needs a setting.
+
+- **Thumbnail strip.** A manifest with two or more canvases opens with the
+  strip at `far-bottom`, from 768px up. This is done in the script and not with
+  `thumbnailNavigation.defaultPosition`, because a setting applies to every
+  record and every screen: a strip of one under each photograph, and 130px of
+  a 600px viewer on a phone. The script only opens a strip that is still
+  `off`, so setting `defaultPosition` in the module's configuration overrides
+  it for every record.
+- **Tools.** A list (`.mirador-tools`) is appended to `.block-mirador`, after
+  the module's container: the manifest as a link with the IIIF logo
+  (`<manifest>?manifest=<manifest>`, the IIIF drag-and-drop form), a button
+  that copies the manifest's address, and the PDF when the manifest's
+  `rendering` names exactly one. It is printed only for a viewer with a single
+  window. Its words come from the `iwac-mirador-strings` JSON island that
+  `layout.phtml` prints beside the script; without it they are English.
+
+Both read `window.miradors[id].store` and nothing else of the module's. No
+module template is overridden, so a module upgrade can only affect them by
+changing Mirador's state shape (`windows[id].thumbnailNavigationId`,
+`companionWindows[id].position`, `manifests[id]`), which
+`test/mirador-theme-sync.test.js` describes. Checked against module 3.4.18.
+
 ## Token → palette mapping
 
 Both Mirador palettes are derived from the theme's colour tokens

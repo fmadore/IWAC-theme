@@ -119,7 +119,7 @@ msgstr "Réduire le texte intégral"
 msgid "Collection at a glance"
 msgstr "La collection en un coup d’œil"
 
-#: view/common/citation.phtml:81
+#: view/common/citation.phtml:81 view/layout/layout.phtml:348
 msgid "Copied"
 msgstr "Copié"
 
@@ -127,9 +127,17 @@ msgstr "Copié"
 msgid "Copy"
 msgstr "Copier"
 
+#: view/layout/layout.phtml:349
+msgid "Copy failed"
+msgstr "Échec de la copie"
+
 #: view/common/citation.phtml:82
 msgid "Copy failed. Text selected: press Ctrl+C or ⌘C."
 msgstr "Échec de la copie. Texte sélectionné : appuyez sur Ctrl+C ou ⌘C."
+
+#: view/layout/layout.phtml:347
+msgid "Copy manifest link"
+msgstr "Copier le lien du manifeste"
 
 #: view/common/banner.phtml:222
 msgid "Corpus in depth"
@@ -158,6 +166,10 @@ msgstr "Types de documents"
 #: view/common/citation.phtml:89
 msgid "Download"
 msgstr "Télécharger"
+
+#: view/layout/layout.phtml:350
+msgid "Download PDF"
+msgstr "Télécharger le PDF"
 
 #: view/error/index.phtml:10
 msgid "Error"
@@ -206,6 +218,10 @@ msgstr "Comment citer cette page"
 #: view/common/footer.phtml:153
 msgid "How to install this app"
 msgstr "Comment installer cette application"
+
+#: view/layout/layout.phtml:345
+msgid "IIIF manifest"
+msgstr "Manifeste IIIF"
 
 #: view/common/block-layout/asset.phtml:25
 msgid "Image %1 of %2"
@@ -327,6 +343,10 @@ msgstr "Plus anciens d’abord"
 msgid "Open menu"
 msgstr "Ouvrir le menu"
 
+#: view/layout/layout.phtml:346
+msgid "Open the IIIF manifest, or drag this link into another IIIF viewer"
+msgstr "Ouvrir le manifeste IIIF, ou glisser ce lien dans un autre visualiseur IIIF"
+
 #: view/common/pagination.phtml:43 view/common/pagination.phtml:44
 msgid "Page"
 msgstr ""
@@ -386,6 +406,10 @@ msgstr "Relation"
 #: view/omeka/site/item/search.phtml:19
 msgid "Reset"
 msgstr ""
+
+#: view/layout/layout.phtml:344
+msgid "Reuse these images"
+msgstr "Réutiliser ces images"
 
 #: helper/PwaManifest.php:111 view/common/search-form.phtml:61 view/common/search-form.phtml:69 view/omeka/site/item/search.phtml:18
 msgid "Search"
