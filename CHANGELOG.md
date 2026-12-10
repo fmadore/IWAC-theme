@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.44.0] - 2026-12-10
+
 ### Changed
 
 - **Rights statements are drawn by the theme, translated, and no longer need the RightsStatements module** (#13). A record's rights statement (`dcterms:rights`) or licence (`dcterms:license`) now shows its official icon and its name as text, in the page's language — "Protégé par le droit d’auteur – Utilisation à des fins pédagogiques autorisée" on the French site — linked to the statement's `https://rightsstatements.org/…` page. The module's badge was an image with the English name lettered into it, on both sites. The theme reads the twelve RightsStatements.org statements, the Creative Commons licences, CC0 and the Public Domain Mark by their address, whether a value is still stored by the module or as an ordinary URI, so nothing changes in the data for this release. A value it does not recognise, such as "All rights reserved", is shown as plain text, without a badge. The module can be uninstalled once the values have been converted to ordinary URIs; until then it is still needed to edit them.
@@ -385,7 +387,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.43.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.44.0...HEAD
+[2.44.0]: https://github.com/fmadore/IWAC-theme/compare/v2.43.0...v2.44.0
 [2.43.0]: https://github.com/fmadore/IWAC-theme/compare/v2.42.0...v2.43.0
 [2.42.0]: https://github.com/fmadore/IWAC-theme/compare/v2.41.0...v2.42.0
 [2.41.0]: https://github.com/fmadore/IWAC-theme/compare/v2.40.2...v2.41.0
