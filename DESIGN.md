@@ -470,7 +470,7 @@ typography. `--shadow-xs/sm/md`, `--panel-shadow` and the three `--glow-*` token
 published as a transparent zero shadow (`0 0 0 0 transparent`, not `none`, so composed
 `box-shadow` lists stay valid) because both modules still consume the names. Exactly one
 real elevation remains: `--shadow-lg`, a small separating shadow for what genuinely floats
-over the page — the drawer, menus, the language switcher, tooltips, annotation popovers,
+over the page — menus, the language switcher, tooltips, annotation popovers,
 the typeahead. `backdrop-filter` glass exists in one place: the sticky header
 (`--surface-overlay`); opaque popovers use `--surface`.
 
@@ -489,13 +489,17 @@ the typeahead. `backdrop-filter` glass exists in one place: the sticky header
 new component that needs a corner or a lift to read as a unit is asking for a rule instead.
 
 **The Overlay-Only Shadow Rule.** `--shadow-lg` is for things that float over the page and
-dismiss — drawer, menu, popover, tooltip, typeahead. A panel in the flow never takes it.
+dismiss — menu, popover, tooltip, typeahead. A panel in the flow never takes it, and
+neither does the full-width mobile drawer, which covers the page rather than floating
+over it.
 
 **The Glass Once Rule.** Backdrop-filter belongs to the sticky header and nowhere else.
 
 **The Rules-Not-Boxes Rule.** Before adding a card, try a 2px ink rule or a hairline. Boxes
-are a last resort for true panels (charts). The AI lede, the linked-resources filter bar,
-the transcript disclosure and every page block were boxes once and are rules now.
+are a last resort for true panels (charts). The linked-resources filter bar, the
+transcript disclosure and every page block were boxes once and are rules now; the AI
+lede was a box, then an ink-ruled section, and is now a plain ledger row set apart by
+its type.
 
 **The Outline-First Focus Rule.** `--focus-outline` at 2px offset is the focus indicator.
 The `--ring-focus` halo is the exception for inputs and clipped controls — paired with
@@ -507,10 +511,10 @@ focus rings are white.
 
 Rectilinear and editorial. Every control, chip, tab, input, panel, figure and thumbnail is
 square-cornered (`--radius-sm/md/lg` = 0). `--radius-full` belongs to dots, status pips,
-switch thumbs and the circular add/remove-value and masthead icon controls — never a
+switch thumbs and the circular add/remove-value controls — never a
 control's outline, never a tab or toggle. No blobs, no organic masks, no skewed sections.
 The recurring silhouette is the horizontal rule: 2px ink to open (`h1.title`, page
-sections, section heads, footer top, almanac figures, the AI lede) and to close the
+sections, section heads, footer top, almanac figures) and to close the
 header; hairlines to divide rows, newspaper columns and footer bands, and to carry
 "continued" labels. Accent lines come in 2px (`--accent-line-sm`) and 3px
 (`--accent-line-md`). Coloured side-stripes (`border-left` / `border-inline-start` in a
@@ -573,7 +577,8 @@ adds the 3px `--ring-focus` over a transparent outline — no transform. Placeho
 Masthead: Besley 800 wordmark row, then the uppercase Fira Sans Condensed strip
 (0.8125rem, 600, +0.04em); the active section gets a 2px primary tab sitting on the closing ink rule. The
 mobile drawer speaks the same register — solid `--surface`, uppercase entries on hairline
-rules, `--shadow-lg` because it floats — no glass, no pill buttons.
+rules, full-width and shadowless because it covers the page rather than floating over
+it — no glass, no pill buttons.
 
 ### Plate Page Head (signature)
 A section page's title printed on the press plate: full-bleed band, ground
@@ -639,7 +644,7 @@ trail stays one line and never pushes the document sideways on a phone.
 - **Do** time motion from `--duration-fast/base/slow` (150 / 200 / 300ms), alone or as
   `--transition-*` on `cubic-bezier(0.25, 1, 0.5, 1)`.
 - **Do** mark AI-generated fields with the EU "AI GENERATED" provenance treatment on the
-  label, and open the lede on an ink rule.
+  label, and set the lede apart by its type (the reading serif, full width), not by a rule.
 - **Do** mix colours `in oklab`, derive primary variants from the seed, build the plate
   from `--primary-base`, and run `npm run check:tokens` before trusting any token name.
 - **Do** test any new font against `ḥ ṣ ḍ ṭ ẓ ʿ ā ī ū` before adopting it.

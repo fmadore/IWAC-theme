@@ -463,7 +463,7 @@
         "name": "shadow-lg",
         "value": "0 4px 12px -4px rgba(9, 11, 15, 0.18), 0 1px 3px 0 rgba(20, 22, 27, 0.06)",
         "dark": "0 4px 14px -4px rgba(0, 0, 0, 0.4), 0 1px 3px 0 rgba(0, 0, 0, 0.2)",
-        "purpose": "The one real elevation: overlays that float over the page and dismiss (drawer, menus, language switcher, tooltips, annotation popovers, typeahead). Dark is struck from pure black at higher alpha. Declared in BOTH theme mixins."
+        "purpose": "The one real elevation: overlays that float over the page and dismiss (menus, language switcher, tooltips, annotation popovers, typeahead). Dark is struck from pure black at higher alpha. Declared in BOTH theme mixins."
       },
       {
         "name": "panel-shadow",
@@ -958,7 +958,7 @@
       },
       {
         "name": "The Overlay-Only Shadow Rule",
-        "body": "`--shadow-lg` is for things that float over the page and dismiss — drawer, menu, popover, tooltip, typeahead. A panel in the flow never takes it.",
+        "body": "`--shadow-lg` is for things that float over the page and dismiss — menu, popover, tooltip, typeahead. A panel in the flow never takes it, and neither does the full-width mobile drawer, which covers the page rather than floating over it.",
         "section": "elevation-and-depth"
       },
       {
@@ -968,7 +968,7 @@
       },
       {
         "name": "The Rules-Not-Boxes Rule",
-        "body": "Before adding a card, try a 2px ink rule or a hairline. Boxes are a last resort for true panels (charts). The AI lede, the linked-resources filter bar, the transcript disclosure and every page block were boxes once and are rules now.",
+        "body": "Before adding a card, try a 2px ink rule or a hairline. Boxes are a last resort for true panels (charts). The linked-resources filter bar, the transcript disclosure and every page block were boxes once and are rules now; the AI lede was a box, then an ink-ruled section, and is now a plain ledger row set apart by its type.",
         "section": "elevation-and-depth"
       },
       {
@@ -994,7 +994,7 @@
       "**Do** declare every composed or aliased token in **both** theme blocks.",
       "**Do** publish any colour that encodes data as a named light/dark pair in `tokens.json`, and let the guards compare it.",
       "**Do** time motion from `--duration-fast/base/slow` (150 / 200 / 300ms), alone or as `--transition-*` on `cubic-bezier(0.25, 1, 0.5, 1)`.",
-      "**Do** mark AI-generated fields with the EU \"AI GENERATED\" provenance treatment on the label, and open the lede on an ink rule.",
+      "**Do** mark AI-generated fields with the EU \"AI GENERATED\" provenance treatment on the label, and set the lede apart by its type (the reading serif, full width), not by a rule.",
       "**Do** mix colours `in oklab`, derive primary variants from the seed, build the plate from `--primary-base`, and run `npm run check:tokens` before trusting any token name.",
       "**Do** test any new font against `ḥ ṣ ḍ ṭ ẓ ʿ ā ī ū` before adopting it.",
       "**Do** give every interactive element a visible focus state — `--focus-outline` first — and respect `prefers-reduced-motion`."

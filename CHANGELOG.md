@@ -11,6 +11,10 @@ create.
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation: `DESIGN.md` and its `.impeccable/design.json` sidecar describe the AI lede as a ledger row set apart by its type (its ink rule went in 2.38.1), the mobile drawer as full-width and shadowless, and the masthead icon controls as square (#47).
+
 ## [2.43.0] - 2026-12-08
 
 ### Added
