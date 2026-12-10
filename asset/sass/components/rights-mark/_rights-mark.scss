@@ -1,0 +1,88 @@
+@use "../../abstracts/abstracts" as *;
+
+// ==========================================================================
+// Rights marks — a record's rights statement or licence
+//
+//   (©) Protégé par le droit d'auteur - Utilisation à des fins pédagogiques autorisée ↗
+//   (cc)(by)(nc)(sa) CC BY-NC-SA 4.0 ↗
+//
+// Printed by common/resource-values.phtml for the dcterms:rights and
+// dcterms:license values helper/RightsBadge.php recognises (issue #13). It
+// replaces the RightsStatements module's badge, an image with the statement's
+// English name lettered into it — English on the French site, and inline-
+// styled to 4em. Here the name is text, translated, and the mark beside it is
+// the official icon alone:
+//
+//   - rights-inc / -noc / -other: the three RightsStatements.org icons
+//     (rightsstatements.org/files/icons, the "dark" variant);
+//   - cc-*: the Creative Commons licence-element icons
+//     (mirrors.creativecommons.org/presskit/icons), without the white disc
+//     drawn behind them, which a mask would read as solid.
+//
+// Both are one-colour marks, so they are masks inked with the link's colour:
+// legible on the dark theme, and LinkText in forced-colours mode, where a
+// mask painted with a background colour would otherwise vanish.
+// ==========================================================================
+
+.rights-mark {
+    // Mark and name are one unit, like an identifier link: a line may wrap
+    // inside the name (it can be long), never between the mark and the name.
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+    max-width: 100%;
+
+    &__icons {
+        display: inline-flex;
+        flex: none;
+        gap: 0.15em;
+        // An empty flex item sits on the baseline by its bottom edge.
+        position: relative;
+        top: 0.15em;
+    }
+
+    &__icon {
+        width: 1.1em;
+        height: 1.1em;
+    }
+
+    &__label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    @each $icon, $file in (
+        inc: "rights-inc",
+        noc: "rights-noc",
+        other: "rights-other",
+        cc: "cc-cc",
+        by: "cc-by",
+        nc: "cc-nc",
+        sa: "cc-sa",
+        nd: "cc-nd",
+        zero: "cc-zero",
+        pd: "cc-pd",
+    ) {
+        &__icon--#{$icon} {
+            @include icon-mask("../img/#{$file}.svg", LinkText);
+        }
+    }
+
+    // It leaves the site, like an identifier link. The arrow rides on the
+    // name, not on the flex row: a name that wraps (a phone) would otherwise
+    // leave it at the far end of the line, apart from the last word.
+    &__label::after {
+        @include icon-mask("../img/box-arrow-up-right.svg", LinkText);
+        content: "";
+        width: 0.75em;
+        height: 0.75em;
+        margin-inline-start: 0.3em;
+        vertical-align: -0.05em;
+        opacity: 0.7;
+        transition: opacity var(--transition-fast);
+    }
+
+    &:hover &__label::after {
+        opacity: 1;
+    }
+}

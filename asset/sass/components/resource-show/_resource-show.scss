@@ -172,11 +172,10 @@ body.item-set {
             }
 
             // Images inside value links: linked-resource thumbnails (place
-            // photos, publisher and institution logos) and image-only values
-            // such as the RightsStatements badge. They stay visible — hiding
-            // them left image-only rows (dcterms:rights) empty and stripped
-            // the item-set logos — but constrained to a quiet mark sitting
-            // on the text line, not the old 60px card thumb.
+            // photos, publisher and institution logos). They stay visible —
+            // hiding them stripped the item-set logos — but constrained to a
+            // quiet mark sitting on the text line, not the old 60px card
+            // thumb. (Rights statements are text now: components/rights-mark.)
             //
             // The block margin is the mark's leading. At 36px it is taller
             // than the 25.5px text line, so it IS the line box, and with no
@@ -203,12 +202,6 @@ body.item-set {
             // thumb centres against it via vertical-align above.
             > dd .resource-link {
                 display: inline;
-            }
-
-            // The RightsStatements module inline-styles its badge to
-            // height:4em — !important is the only way past an inline style.
-            > dd img.rights-statements-img {
-                height: 2.25rem !important;
             }
         }
 

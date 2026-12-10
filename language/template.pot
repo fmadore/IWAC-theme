@@ -112,7 +112,7 @@ msgstr ""
 msgid "Close viewer"
 msgstr ""
 
-#: view/common/resource-values.phtml:136
+#: view/common/resource-values.phtml:141
 msgid "Collapse the full text"
 msgstr ""
 
@@ -138,6 +138,14 @@ msgstr ""
 
 #: view/layout/layout.phtml:347
 msgid "Copy manifest link"
+msgstr ""
+
+#: helper/RightsBadge.php:58
+msgid "Copyright Not Evaluated"
+msgstr ""
+
+#: helper/RightsBadge.php:59
+msgid "Copyright Undetermined"
 msgstr ""
 
 #: view/common/banner.phtml:222
@@ -232,6 +240,26 @@ msgstr ""
 msgid "Image viewer"
 msgstr ""
 
+#: helper/RightsBadge.php:49
+msgid "In Copyright"
+msgstr ""
+
+#: helper/RightsBadge.php:50
+msgid "In Copyright - EU Orphan Work"
+msgstr ""
+
+#: helper/RightsBadge.php:51
+msgid "In Copyright - Educational Use Permitted"
+msgstr ""
+
+#: helper/RightsBadge.php:52
+msgid "In Copyright - Non-Commercial Use Permitted"
+msgstr ""
+
+#: helper/RightsBadge.php:53
+msgid "In Copyright - Rights-holder(s) Unlocatable or Unidentifiable"
+msgstr ""
+
 #: view/common/banner.phtml:151
 msgid "Index"
 msgstr ""
@@ -324,6 +352,26 @@ msgstr ""
 msgid "Next slide"
 msgstr ""
 
+#: helper/RightsBadge.php:54
+msgid "No Copyright - Contractual Restrictions"
+msgstr ""
+
+#: helper/RightsBadge.php:55
+msgid "No Copyright - Non-Commercial Use Only"
+msgstr ""
+
+#: helper/RightsBadge.php:56
+msgid "No Copyright - Other Known Legal Restrictions"
+msgstr ""
+
+#: helper/RightsBadge.php:57
+msgid "No Copyright - United States"
+msgstr ""
+
+#: helper/RightsBadge.php:60
+msgid "No Known Copyright"
+msgstr ""
+
 #: view/omeka/site/page/browse.phtml:14
 msgid "No pages found"
 msgstr ""
@@ -388,11 +436,15 @@ msgstr ""
 msgid "Previous slide"
 msgstr ""
 
-#: view/common/resource-values.phtml:158 view/hierarchy/common/block-layout/hierarchy-public.phtml:88
+#: view/common/resource-values.phtml:167 view/hierarchy/common/block-layout/hierarchy-public.phtml:88
 msgid "Private"
 msgstr ""
 
-#: view/common/resource-values.phtml:131
+#: helper/RightsBadge.php:63
+msgid "Public Domain Mark 1.0"
+msgstr ""
+
+#: view/common/resource-values.phtml:136
 msgid "Read the full text — %s more words"
 msgstr ""
 
@@ -436,7 +488,7 @@ msgstr ""
 msgid "Search the linked resources by title"
 msgstr ""
 
-#: view/common/resource-values.phtml:171
+#: view/common/resource-values.phtml:180
 msgid "Show annotation"
 msgstr ""
 
@@ -524,7 +576,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: view/common/resource-values.phtml:180
+#: view/common/resource-values.phtml:189
 msgid "Value Annotations"
 msgstr ""
 

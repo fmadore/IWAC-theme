@@ -97,6 +97,11 @@ foreach ($values as $term => $propertyData):
             // A DOI or a Wikidata entity: printed with its scheme's mark and
             // the canonical link (helper/ExternalIdentifier.php).
             $externalId = $this->ExternalIdentifier($value, $term);
+            // A RightsStatements.org statement or a Creative Commons licence:
+            // its official mark, a translated name and the canonical link
+            // (helper/RightsBadge.php) — in place of the RightsStatements
+            // module's English badge image.
+            $rights = $this->RightsBadge($value, $term);
             // Long OCR body: an opening extract, the rest in a <details>.
             $transcript = 'literal' === $valueType && $rv::TRANSCRIPT_TERM === $term
                 ? $rv::transcript($term, $valueType, (string) $value->value())
@@ -139,6 +144,10 @@ foreach ($values as $term => $propertyData):
                             <div class="transcript__body value-content" dir="auto"<?php echo $proseLangAttr; ?>><?php echo nl2br($escape($transcriptRest)); ?></div>
                         </details>
                     </div>
+                <?php elseif ($rights !== null): ?>
+                    <?php // The marks are decoration: the name beside them is
+                          // the link's text, in the page's language. ?>
+                    <span class="value-content"><a class="uri-value-link rights-mark rights-mark--<?php echo $escapeAttr($rights['scheme']); ?>" href="<?php echo $escapeAttr($rights['url']); ?>" target="_blank" rel="noopener"><span class="rights-mark__icons" aria-hidden="true"><?php foreach ($rights['icons'] as $rightsIcon): ?><span class="rights-mark__icon rights-mark__icon--<?php echo $escapeAttr($rightsIcon); ?>"></span><?php endforeach; ?></span><span class="rights-mark__label"><?php echo $escape($translate($rights['label'])); ?></span></a></span>
                 <?php elseif ($externalId !== null): ?>
                     <?php // The mark is the scheme's name ("Wikidata Q141697087"):
                           // the label alone would leave a bare QID in the link's

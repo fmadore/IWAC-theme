@@ -128,8 +128,14 @@
     // On screen an identifier link is an inline-flex row so its mark never
     // wraps away from it; on paper the printed address would be an unshrinkable
     // flex item running off the page, so the link goes back to flowing text.
-    main .ext-id {
+    main .ext-id,
+    main .rights-mark {
         display: inline;
+    }
+
+    // On paper the printed address says the link leaves the site.
+    main .rights-mark__label::after {
+        content: none;
     }
 
     main .citation__text a[href]::after {

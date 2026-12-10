@@ -159,7 +159,10 @@ function records(string $locale): array
                 new Annotation(106303, ['iwac:summaryModel' => [Value::link($model)]])),
         ])
         ->with('dcterms:subject', [Value::link($r('items', 1301, 'Tabaski', 'Concept'))])
-        ->with('dcterms:spatial', [Value::link($r('items', 1290, 'Ouagadougou', 'Place'))]);
+        ->with('dcterms:spatial', [Value::link($r('items', 1290, 'Ouagadougou', 'Place'))])
+        // As issue #13's migration stores it: a plain URI value, its English
+        // name as the label. resource-values prints it as a .rights-mark.
+        ->with('dcterms:rights', [Value::fromUri('https://rightsstatements.org/vocab/InC-EDU/1.0/', 'In Copyright - Educational Use Permitted')]);
 
     // Carrefour africain's run, oldest numbers first, as its ledger lists them.
     $articles = [];

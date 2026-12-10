@@ -13,6 +13,7 @@ create.
 
 ### Changed
 
+- **Rights statements are drawn by the theme, translated, and no longer need the RightsStatements module** (#13). A record's rights statement (`dcterms:rights`) or licence (`dcterms:license`) now shows its official icon and its name as text, in the page's language — "Protégé par le droit d’auteur – Utilisation à des fins pédagogiques autorisée" on the French site — linked to the statement's `https://rightsstatements.org/…` page. The module's badge was an image with the English name lettered into it, on both sites. The theme reads the twelve RightsStatements.org statements, the Creative Commons licences, CC0 and the Public Domain Mark by their address, whether a value is still stored by the module or as an ordinary URI, so nothing changes in the data for this release. A value it does not recognise, such as "All rights reserved", is shown as plain text, without a badge. The module can be uninstalled once the values have been converted to ordinary URIs; until then it is still needed to edit them.
 - Documentation: `DESIGN.md` and its `.impeccable/design.json` sidecar describe the AI lede as a ledger row set apart by its type (its ink rule went in 2.38.1), the mobile drawer as full-width and shadowless, and the masthead icon controls as square (#47).
 
 ## [2.43.0] - 2026-12-08

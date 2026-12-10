@@ -2676,6 +2676,116 @@ namespace IwacThemeTest {
         same(4, substr_count($html, 'ext-id__mark'), 'one mark per recognised identifier');
     });
 
+    // ---- RightsBadge: rights statements and licences (issue #13) ---------------
+
+    /** A value stored by the RightsStatements module: its own data type, the same uri(). */
+    function fakeRightsStatement(string $uri, string $label): object
+    {
+        return new class(fakeUri($uri, $label)) {
+            public function __construct(private object $value)
+            {
+            }
+
+            public function type(): string
+            {
+                return 'rights_statement';
+            }
+
+            /** Declared, as on core's ValueRepresentation: the helper asks method_exists(). */
+            public function uri(): string
+            {
+                return $this->value->uri();
+            }
+
+            public function __call(string $name, array $args)
+            {
+                return $this->value->$name(...$args);
+            }
+
+            /** The module's badge: an English image, inline-styled. */
+            public function asHtml($lang = null): string
+            {
+                return '<a class="rights-statements-link" href="' . htmlspecialchars($this->value->uri()) . '"><img class="rights-statements-img" style="height: 4em"></a>';
+            }
+        };
+    }
+
+    test('RightsBadge reads a RightsStatements.org statement by its address, whatever the spelling', function () {
+        $badge = (new FakeView())->helpers['RightsBadge'];
+        $edu = ['scheme' => 'rightsstatements', 'id' => 'InC-EDU', 'url' => 'https://rightsstatements.org/vocab/InC-EDU/1.0/', 'label' => 'In Copyright - Educational Use Permitted', 'icons' => ['inc']];
+        // What IWAC stores today (the module, legacy http://) and after the migration (core uri, https).
+        same($edu, $badge(fakeRightsStatement('http://rightsstatements.org/vocab/InC-EDU/1.0/', 'In Copyright - Educational Use Permitted'), 'dcterms:rights'));
+        same($edu, $badge(fakeUri('https://rightsstatements.org/vocab/InC-EDU/1.0/', 'In Copyright - Educational Use Permitted'), 'dcterms:rights'));
+        same($edu, $badge(fakeUri('https://rightsstatements.org/page/inc-edu/1.0/?language=fr'), 'dcterms:license'));
+        same($edu, $badge(fakeUri('http://rightsstatements.org/vocab/InC-EDU/1.0'), 'dcterms:rights'));
+        same(['noc'], $badge(fakeUri('https://rightsstatements.org/vocab/NoC-US/1.0/'), 'dcterms:rights')['icons']);
+        same(['other'], $badge(fakeUri('https://rightsstatements.org/vocab/CNE/1.0/'), 'dcterms:rights')['icons']);
+        same('InC-RUU', $badge(fakeUri('http://rightsstatements.org/vocab/InC-RUU/1.0/'), 'dcterms:rights')['id']);
+        // An id the vocabulary does not have, another version, another host.
+        same(null, $badge(fakeUri('https://rightsstatements.org/vocab/InC-XYZ/1.0/'), 'dcterms:rights'));
+        same(null, $badge(fakeUri('https://rightsstatements.org/vocab/InC/2.0/'), 'dcterms:rights'));
+        same(null, $badge(fakeUri('https://example.org/vocab/InC/1.0/'), 'dcterms:rights'));
+        // Only the rights properties: the same address cited elsewhere is a link.
+        same(null, $badge(fakeUri('https://rightsstatements.org/vocab/InC/1.0/'), 'dcterms:references'));
+    });
+
+    test('RightsBadge reads a Creative Commons licence, CC0 and the Public Domain Mark', function () {
+        $badge = (new FakeView())->helpers['RightsBadge'];
+        $bySa = ['scheme' => 'creativecommons', 'id' => 'by-nc-sa-4.0', 'url' => 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'label' => 'CC BY-NC-SA 4.0', 'icons' => ['cc', 'by', 'nc', 'sa']];
+        same($bySa, $badge(fakeUri('https://creativecommons.org/licenses/by-nc-sa/4.0/'), 'dcterms:license'));
+        same($bySa, $badge(fakeUri('http://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr'), 'dcterms:license'));
+        same($bySa, $badge(fakeUri('https://creativecommons.org/licenses/BY-NC-SA/4.0/legalcode.fr'), 'dcterms:license'));
+        same($bySa, $badge(fakeUri('https://creativecommons.org/licenses/by-nc-sa/4.0'), 'dcterms:license'));
+        // A ported 3.0 licence keeps its jurisdiction; "deed" is not one.
+        $ported = $badge(fakeUri('https://creativecommons.org/licenses/by/3.0/de/deed.en'), 'dcterms:license');
+        same('https://creativecommons.org/licenses/by/3.0/de/', $ported['url']);
+        same('CC BY 3.0 DE', $ported['label']);
+        same(['cc', 'zero'], $badge(fakeUri('https://creativecommons.org/publicdomain/zero/1.0/deed.fr'), 'dcterms:license')['icons']);
+        same('Public Domain Mark 1.0', $badge(fakeUri('https://creativecommons.org/publicdomain/mark/1.0/'), 'dcterms:rights')['label']);
+        // Not a licence: an element combination CC never issued, a page about licences.
+        same(null, $badge(fakeUri('https://creativecommons.org/licenses/nc-sa/4.0/'), 'dcterms:license'));
+        same(null, $badge(fakeUri('https://creativecommons.org/about/cclicenses/'), 'dcterms:license'));
+    });
+
+    test('RightsBadge reads a legacy literal only by its exact name; free text gets no badge', function () {
+        $badge = (new FakeView())->helpers['RightsBadge'];
+        same('InC', $badge(fakeValue('In Copyright'), 'dcterms:rights')['id']);
+        // The module's capital "Holder", and a typographic dash.
+        same('InC-RUU', $badge(fakeValue('In Copyright – Rights-Holder(s) Unlocatable or Unidentifiable'), 'dcterms:rights')['id']);
+        same('https://rightsstatements.org/vocab/InC/1.0/', $badge(fakeValue('http://rightsstatements.org/vocab/InC/1.0/'), 'dcterms:rights')['url']);
+        same('by-nc-sa-4.0', $badge(fakeValue('CC BY-NC-SA 4.0'), 'dcterms:license')['id']);
+        same('by-4.0', $badge(fakeValue('CC-BY-4.0'), 'dcterms:license')['id']);
+        same('cc0-1.0', $badge(fakeValue('CC0'), 'dcterms:license')['id']);
+        // "All rights reserved" is a notice, not a statement or a licence.
+        same(null, $badge(fakeValue('All rights reserved'), 'dcterms:rights'));
+        same(null, $badge(fakeValue('Tous droits réservés'), 'dcterms:rights'));
+        same(null, $badge(fakeValue('In Copyright, more or less'), 'dcterms:rights'));
+        // A linked record is never read as a statement.
+        same(null, $badge(fakeValue('In Copyright', null, '', new \stdClass()), 'dcterms:rights'));
+    });
+
+    test('a rights statement prints its mark and translated name instead of the module badge', function () {
+        $values = valueRows([
+            'dcterms:rights' => ['Rights', [
+                fakeRightsStatement('http://rightsstatements.org/vocab/InC-EDU/1.0/', 'In Copyright - Educational Use Permitted'),
+                fakeValue('All rights reserved'),
+            ], null],
+            'dcterms:license' => ['License', [fakeUri('https://creativecommons.org/licenses/by-nc-sa/4.0/', 'CC BY-NC-SA 4.0')], null],
+        ]);
+        $view = new FakeView();
+        $view->helpers['translate'] = static fn ($message): string => $message === 'In Copyright - Educational Use Permitted'
+            ? 'Protégé par le droit d’auteur - Utilisation à des fins pédagogiques autorisée'
+            : (string) $message;
+        $html = $view->render('common/resource-values.phtml', ['values' => $values, 'resource' => null]);
+
+        check(str_contains($html, '<a class="uri-value-link rights-mark rights-mark--rightsstatements" href="https://rightsstatements.org/vocab/InC-EDU/1.0/" target="_blank" rel="noopener"><span class="rights-mark__icons" aria-hidden="true"><span class="rights-mark__icon rights-mark__icon--inc"></span></span><span class="rights-mark__label">Protégé par le droit d’auteur - Utilisation à des fins pédagogiques autorisée</span></a>'), 'statement mark');
+        check(str_contains($html, 'href="https://creativecommons.org/licenses/by-nc-sa/4.0/"'), 'licence link');
+        same(5, substr_count($html, 'rights-mark__icon '), 'one icon for the statement, four for the licence');
+        // The module's image is gone; free text stays text.
+        check(!str_contains($html, 'rights-statements-img'), 'module badge still printed');
+        check(str_contains($html, '<span class="value-content" dir="auto">All rights reserved</span>'), 'free text changed');
+    });
+
     // ---- PageHead: the plate page head of section pages -----------------------
 
     /** A Laminas navigation page, or (no label) its container. */

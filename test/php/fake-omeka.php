@@ -387,6 +387,7 @@ const PROPERTIES = [
     'dcterms:isPartOf' => ['Is Part Of', null],
     'iwac:descriptionModel' => ['AI Model - Description', null],
     'dcterms:identifier' => ['Identifier', null],
+    'dcterms:rights' => ['Rights', null],
 ];
 
 /** What resource-values.phtml takes: term => property, alternate label, values. */
