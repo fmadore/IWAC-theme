@@ -15,6 +15,11 @@ updates:
     # toolchain. Keep an upgrade that rewrites asset/css/ separate from an
     # advisory fix when reviewing it (CLAUDE.md, "An unfixable advisory…").
     groups:
+      # Advisory fixes arrive as one PR per run, apart from the routine group.
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       development-tooling:
         patterns:
           - '*'
@@ -37,6 +42,11 @@ updates:
     # the same action carries the same pin in every workflow. One grouped PR
     # moves them all together, so the pins cannot drift apart again.
     groups:
+      # Advisory fixes arrive as one PR per run, apart from the routine group.
+      actions-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       github-actions:
         patterns:
           - '*'
