@@ -6,7 +6,11 @@
   "measuredFrom": [
     "46353431659.1",
     "46369820652.1",
-    "46369841298.1"
+    "46369841298.1",
+    "47854178329.1",
+    "48801847855.1",
+    "49227209331.1",
+    "49227607862.1"
   ],
   "pages": {
     "home": {
@@ -14,45 +18,45 @@
       "accessibility": 1,
       "best-practices": 1,
       "seo": 1,
-      "document": 11593,
-      "stylesheet": 51830,
-      "font": 348875,
-      "script": 58946,
-      "image": 72386,
+      "document": 11614,
+      "stylesheet": 52035,
+      "font": 158802,
+      "script": 59352,
+      "image": 72406,
       "data": 0,
       "thirdParty": 0,
-      "requests": 37,
-      "serverResponseTime": 225
+      "requests": 38,
+      "serverResponseTime": 228
     },
     "search": {
-      "performance": 0.89,
-      "accessibility": 0.97,
+      "performance": 0.92,
+      "accessibility": 1,
       "best-practices": 1,
       "seo": 0.92,
-      "document": 19061,
-      "stylesheet": 48351,
-      "font": 123402,
-      "script": 125415,
-      "image": 197325,
-      "data": 2915,
+      "document": 22622,
+      "stylesheet": 49272,
+      "font": 173216,
+      "script": 126218,
+      "image": 33629,
+      "data": 2922,
       "thirdParty": 0,
-      "requests": 44,
-      "serverResponseTime": 244
+      "requests": 42,
+      "serverResponseTime": 238
     },
     "everything": {
-      "performance": 0.89,
-      "accessibility": 0.97,
+      "performance": 0.91,
+      "accessibility": 1,
       "best-practices": 1,
       "seo": 0.92,
-      "document": 25442,
-      "stylesheet": 48346,
-      "font": 123401,
-      "script": 125421,
-      "image": 197300,
-      "data": 2916,
+      "document": 29342,
+      "stylesheet": 49272,
+      "font": 173248,
+      "script": 126226,
+      "image": 33643,
+      "data": 2923,
       "thirdParty": 0,
-      "requests": 44,
-      "serverResponseTime": 249
+      "requests": 42,
+      "serverResponseTime": 243
     },
     "collection-overview": {
       "performance": 0.8,
@@ -74,15 +78,15 @@
       "accessibility": 1,
       "best-practices": 1,
       "seo": 1,
-      "document": 22980,
-      "stylesheet": 45629,
-      "font": 348885,
-      "script": 63420,
-      "image": 64745,
+      "document": 23232,
+      "stylesheet": 45836,
+      "font": 158772,
+      "script": 65042,
+      "image": 68119,
       "data": 0,
       "thirdParty": 0,
-      "requests": 43,
-      "serverResponseTime": 634
+      "requests": 46,
+      "serverResponseTime": 605
     }
   }
 }

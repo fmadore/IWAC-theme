@@ -6,6 +6,7 @@
 //     node scripts/check-lighthouse-live.js                       # measure, compare, fail on a regression
 //     node scripts/check-lighthouse-live.js --only=home,search --runs=5
 //     node scripts/check-lighthouse-live.js --baseline-from=<dir> # rewrite the baseline from past runs
+//     node scripts/check-lighthouse-live.js --baseline-from=<dir> --only=search # rewrite those pages, keep the rest
 //
 // IwacVisualizations and IwacSearch gate their pull requests on Lighthouse
 // budgets measured from committed fixtures, served locally. Those gates are
@@ -300,8 +301,16 @@ function findRuns(dir) {
 }
 
 /** Pool several CI runs' runs.json into a new baseline; returns the exit code. */
-function rebaseline(dir) {
+function rebaseline(dir, only) {
     const attempts = findRuns(dir).map((file) => ({ file, ...JSON.parse(readFileSync(file, 'utf8')) }));
+    // --only re-baselines the pages named and keeps every other page's row, so
+    // a page whose content moved can be re-measured without lowering the floor
+    // of a page that is red for a real regression.
+    const kept = only && existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
+    if (kept && (kept.lighthouse !== attempts[0]?.lighthouse || kept.chromium !== attempts[0]?.chromium)) {
+        console.error('✗ lighthouse-live: --only keeps rows measured by another Lighthouse or Chromium; re-baseline every page');
+        return 1;
+    }
     const refusals = [];
     for (const attempt of attempts) {
         if (!attempt.ci) refusals.push(`${attempt.file}: not measured in CI`);
@@ -312,7 +321,7 @@ function rebaseline(dir) {
     }
     const pages = {};
     const spread = [];
-    for (const page of Object.keys(PAGES)) {
+    for (const page of only || Object.keys(PAGES)) {
         const pageAttempts = attempts.filter((attempt) => attempt.pages[page]);
         if (pageAttempts.length < MIN_ATTEMPTS) {
             refusals.push(`${page}: ${pageAttempts.length} run(s) in ${dir}, at least ${MIN_ATTEMPTS} needed`);
@@ -346,8 +355,13 @@ function rebaseline(dir) {
         site: attempts[0].site,
         lighthouse: attempts[0].lighthouse,
         chromium: attempts[0].chromium,
-        measuredFrom: attempts.map((attempt) => attempt.run || attempt.startedAt).sort(),
-        pages,
+        measuredFrom: [...new Set([
+            ...(kept?.measuredFrom || []),
+            ...attempts.map((attempt) => attempt.run || attempt.startedAt),
+        ])].sort(),
+        pages: Object.fromEntries(Object.keys(PAGES)
+            .filter((page) => pages[page] || kept?.pages[page])
+            .map((page) => [page, pages[page] || kept.pages[page]])),
     };
     writeFileSync(BASELINE, `${JSON.stringify(baseline, null, 2)}\n`);
     console.log(`✓ lighthouse-live: wrote ${path.relative(ROOT, BASELINE)} from ${attempts.length} runs\n`);
@@ -378,7 +392,7 @@ function summarise(pages, measured, problems, warnings, runs) {
 
 async function main() {
     const args = parseArgs(process.argv.slice(2));
-    if (args.baselineFrom) return rebaseline(args.baselineFrom);
+    if (args.baselineFrom) return rebaseline(args.baselineFrom, args.only);
 
     const pages = args.only || Object.keys(PAGES);
     const committed = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : { pages: {} };

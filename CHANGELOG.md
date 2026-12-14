@@ -11,6 +11,15 @@ create.
 
 ## [Unreleased]
 
+### Changed
+
+- The live Lighthouse baseline is re-measured for the search pages, the home
+  page and the article page. Since 11 December the default search results open
+  with references whose titles carry transliterated Arabic (ā, ḥ, ʿ), which
+  correctly load the latin-ext font subsets. `--baseline-from` now honours
+  `--only`, so collection-overview keeps its 1.00 accessibility floor while its
+  touch-target failure is fixed in IwacVisualizations.
+
 ## [2.44.0] - 2026-12-10
 
 ### Changed
