@@ -209,8 +209,9 @@ burnt orange on rounded, shadowed cards with tracked uppercase labels everywhere
 together read as a generic template product rather than an archive.
 
 Density is a feature, not a compromise: researchers want more items per screen, flat
-ledger rows over boxed cards, metadata flowing inline with interpunct separators, short
-prose flowing into newspaper columns rather than sitting in a capped measure. Restraint
+ledger rows over boxed cards, metadata flowing inline with interpunct separators, and
+headed prose blocks anchored by an asymmetric left heading rail beside one unbroken
+reading column. Restraint
 is the resting state — the quiet control is the default and loudness opts in. Confirmed
 anti-references: not a small museum's website, not a warm editorial magazine, not a
 generic dashboard, not a SaaS card grid; no cream or parchment, no pastiche of aged
@@ -445,12 +446,13 @@ extract with the remainder behind a native `<details>`, so the sections below st
 reachable.
 
 ### Named Rules
-**The Fill-the-Width Rule.** Prose never sits in a narrow capped column with an empty half
-beside it. Short prose (an HTML block under ~2,400 characters with no table, figure, embed
-or numbered list; the AI summary on an item) flows into balanced newspaper columns from
-1024px — 28rem column width, `--space-10` gap, a 1px `--border` column rule, headings
-spanning all columns. Long prose stays one column at the full container width; phones
-get one column. `helper/ProseColumns.php` decides.
+**The Editorial-Spine Rule.** Prose never breaks mid-sentence across CSS multi-columns and
+never stretches to 1300px lines. Full-width HTML blocks opening on a single `<h2>`
+(`helper/ProseSplit.php`) place the heading in a ~24% left rail aligned with neighbouring
+`3/12` asset columns and flow the body in one unbroken column capped at `--measure-base`
+(`52.5rem`) from 1024px upward. Unheaded blocks, item AI summaries (`bibo:shortDescription`)
+and footer legal copy stay single-column at `--measure-base`; wide tables and embeds keep
+the full container width; phones stack cleanly.
 
 **The One-Spelling Breakpoint Rule.** `min-width` sits on a published breakpoint and
 `max-width` at breakpoint − 1px (`#{$md - 1px}`), never Bootstrap's − 0.02px — carrying
@@ -636,8 +638,9 @@ trail stays one line and never pushes the document sideways on a phone.
   typography is the architecture, rules are the joinery.
 - **Do** keep every corner square and every in-flow surface shadowless; reserve
   `--shadow-lg` for overlays.
-- **Do** flow short prose into balanced columns at wide viewports and let long prose take
-  the full container width.
+- **Do** pair full-width headed prose blocks with a ~24% left heading rail and a single
+  `--measure-base` body column at wide viewports, and keep unheaded prose, AI summaries
+  and footer legal copy in one calibrated `--measure-base` column.
 - **Do** declare every composed or aliased token in **both** theme blocks.
 - **Do** publish any colour that encodes data as a named light/dark pair in `tokens.json`,
   and let the guards compare it.
@@ -654,7 +657,8 @@ trail stays one line and never pushes the document sideways on a phone.
 ### Don't:
 - **Don't** round a corner or lift a panel, card or button with a shadow or glow.
 - **Don't** set tracked uppercase anywhere but the nav strip and datelines.
-- **Don't** put prose in a capped measure with an empty half beside it.
+- **Don't** split running prose mid-sentence across CSS multi-columns or let lines stretch
+  across the full 1300px container.
 - **Don't** use warm cream or parchment surfaces — wrong register ("manuscript museum
   brochure").
 - **Don't** add atmospheric gradients, gradient bars, glassmorphism (outside the sticky

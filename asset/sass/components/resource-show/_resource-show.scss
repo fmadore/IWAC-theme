@@ -393,23 +393,11 @@ body.item-set {
         > dl > .property.property--ai[data-property-term="bibo:shortDescription"] {
             padding-block-start: var(--space-5);
 
-            // A short summary set as a newspaper sets a short story: balanced
-            // columns across the full width at wide viewports, instead of a
-            // capped measure with half the row empty (2.33; the HTML-block
-            // version is components/blocks/prose-columns/). The summary is
-            // a few hundred characters by construction, so it never runs
-            // taller than the viewport.
+            // The label already sits in the 168px left column; keep the AI
+            // summary in one calibrated reading column instead of splitting a
+            // few sentences into two sub-columns beside it.
             > dd {
-                @media (min-width: $lg) {
-                    column-width: 28rem;
-                    column-gap: var(--space-10);
-                    column-rule: 1px solid var(--border);
-
-                    p {
-                        orphans: 2;
-                        widows: 2;
-                    }
-                }
+                max-inline-size: var(--measure-base);
             }
         }
 

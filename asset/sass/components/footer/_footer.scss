@@ -346,17 +346,11 @@
         padding-block: var(--space-5) var(--space-6);
     }
 
-    // A paragraph of legal copy at --text-xs across a 1300px container is a
-    // 230-character line. Two columns bring it to a readable measure — the
-    // same answer short prose gets on a page (design principle 4).
+    // Keep the legal notice in a single calibrated reading column instead of
+    // stretching across 1300px or splitting sentences across two columns.
     &__copyright {
         line-height: var(--line-height-normal);
-
-        @media (min-width: $lg) {
-            columns: 2;
-            column-gap: var(--space-12);
-            column-rule: 1px solid var(--footer-divider);
-        }
+        max-inline-size: var(--measure-base);
     }
 
     &__copyright,

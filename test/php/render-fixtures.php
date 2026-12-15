@@ -638,10 +638,9 @@ function aboutPage(string $locale): array
                 ['html', 12, htmlBlock($view, $fr
                     ? '<p>La <em>Collection Islam Afrique de l’Ouest</em> retrace le développement de l’islam et des communautés musulmanes en Afrique de l’Ouest depuis les années 1960.</p>'
                     : '<p>The <em>Islam West Africa Collection</em> (IWAC) traces the development of Islam and Muslim communities in West Africa from the 1960s to the present.</p>')],
-                // The history section: under ProseColumns::MAX_CHARS, so it flows.
+                // The history section: unheaded prose, renders in one calibrated column.
                 ['html', 12, htmlBlock($view, liveProse($fr ? 'about-history.fr' : 'about-history.en'))],
-                // A procedure (from the AI access page, so English only): its
-                // numbered lists keep it in one column at full width.
+                // A procedure (from the AI access page, so English only): renders in one calibrated column.
                 ...($fr ? [] : [['html', 12, htmlBlock($view, liveProse('ai-access-steps'))]]),
                 // No alt text on the asset: the caption names it.
                 ['asset', 3, $view->partial('common/block-layout/asset', ['attachments' => $asset([

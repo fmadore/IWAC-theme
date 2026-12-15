@@ -4,14 +4,15 @@
 // purified HTML; the block's <div class="block block-html …"> wrapper is
 // printed around it by core's blockLayout() helper, so it is untouched here.
 //
-// Long prose is printed exactly as core prints it. Short, plain prose is
-// wrapped in .prose-columns, which flows it into balanced newspaper columns at
-// wide viewports instead of leaving a capped measure with an empty half beside
-// it (components/blocks/prose-columns/). Which is which is decided in
-// helper/ProseColumns.php, with its rules tested in test/php/run.php.
+// Full-width HTML blocks that open on a single <h2> are split into a heading
+// rail and a single-column reading body (components/blocks/prose-split/) so
+// the 1300px page width is used with intent without splitting sentences across
+// multi-column CSS flow. Everything else prints exactly as core prints it.
+// The rules live in helper/ProseSplit.php and are tested in test/php/run.php.
 $html = (string) $block->dataValue('html', '');
-if ($this->ProseColumns($html)): ?>
-<div class="prose-columns"><?php echo $html; ?></div>
+$split = $this->ProseSplit($html);
+if ($split !== null): ?>
+<div class="prose-split"><div class="prose-split__head"><?php echo $split['heading']; ?></div><div class="prose-split__body"><?php echo $split['body']; ?></div></div>
 <?php else: ?>
 <?php echo $html; ?>
 <?php endif; ?>

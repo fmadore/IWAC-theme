@@ -620,38 +620,71 @@ namespace IwacThemeTest {
         same(['primary' => '#1c2f9e', 'secondary' => '#85253a'], (new FakeView())->BrandSeeds('#e64a19', '#394f68'), 'registered under its exact name');
     });
 
-    test('ProseColumns flows short plain prose into columns and keeps long or mixed blocks in one', function () {
-        $pc = \OmekaTheme\Helper\ProseColumns::class;
-        $para = static fn (int $chars): string => '<p>' . str_repeat('word ', intdiv($chars, 5)) . '</p>';
-        // Length: between MIN_CHARS and MAX_CHARS of visible text.
-        check(!$pc::flows($para(200)), 'a one-line intro has nothing to balance');
-        check($pc::flows('<h2>About the collection</h2>' . $para(700) . $para(500)), 'a short section flows');
-        check(!$pc::flows($para(1300) . $para(1300)), 'a long section stays one column');
-        check($pc::flows($para(1200) . $para(1100)), 'the French homepage’s 2,300-character About block flows (2.33.0 cut off at 1800)');
-        same($pc::MAX_CHARS, $pc::textLength(str_repeat('a', $pc::MAX_CHARS)), 'the boundary counts characters');
-        check($pc::flows(str_repeat('a', $pc::MAX_CHARS)), 'MAX_CHARS itself flows');
-        check(!$pc::flows(str_repeat('a', $pc::MAX_CHARS + 1)), 'one past MAX_CHARS does not');
-        // Visible text only: markup, attributes and entities do not count, and
-        // a tag is a word boundary.
-        same(7, $pc::textLength('<p class="lede" data-x="long attribute">a&nbsp;b</p><p>c&amp;d</p>'), 'a b c&d');
-        same(3, $pc::textLength("<div>\n<p>a</p>\n\n<p>b</p>\n</div>"));
-        same(4, $pc::textLength('Côte'), 'characters, not bytes');
-        // Content: one table, figure, image, embed or quote keeps it in one column.
-        $prose = $para(800);
-        foreach (['<table><tr><td>1</td></tr></table>', '<figure><img src="a.jpg" alt=""></figure>', '<img src="a.jpg" alt="">',
-            '<iframe src="https://x.test"></iframe>', '<video src="a.mp4"></video>', '<blockquote><p>Quoted.</p></blockquote>',
-            '<pre>code</pre>', '<TABLE></TABLE>', '<ol><li>Open Settings.</li><li>Select Add.</li></ol>'] as $blocker) {
-            check(!$pc::flows($prose . $blocker), "blocked by $blocker");
+    test('ProseSplit splits full-width HTML blocks opening on a single h2 into heading rail + body', function () {
+        $ps = \OmekaTheme\Helper\ProseSplit::class;
+
+        // Direct leading <h2> followed by prose or lists splits cleanly.
+        $direct = $ps::split('<h2 data-heading="Project development">Project development</h2><p>First paragraph.</p><ul><li>One</li></ul>');
+        check($direct !== null, 'direct leading h2 with body splits');
+        same('<h2 data-heading="Project development">Project development</h2>', $direct['heading']);
+        same('<p>First paragraph.</p><ul><li>One</li></ul>', $direct['body']);
+
+        // Leading comment + whitespace before <h2> still splits.
+        $commented = $ps::split("<!-- obsidian -->\n  <h2>Acknowledgments</h2>\n<p>Thanks.</p>");
+        check($commented !== null, 'comment before h2 still splits');
+        same('<h2>Acknowledgments</h2>', $commented['heading']);
+        same('<p>Thanks.</p>', $commented['body']);
+
+        // CKEditor bare <div> wrapper (homepage About block) keeps balanced tags.
+        $wrapped = $ps::split("<div>\n<h2 dir=\"auto\">About the collection</h2>\n\n<p>First.</p>\n</div>\n<div><p>Second.</p></div>");
+        check($wrapped !== null, 'leading bare div wrapping h2 + p splits');
+        same('<h2 dir="auto">About the collection</h2>', $wrapped['heading']);
+        same("<div>\n<p>First.</p>\n</div>\n<div><p>Second.</p></div>", $wrapped['body']);
+
+        // Bare <div> wrapping ONLY the <h2> drops the empty wrapper pair.
+        $divHeadingOnly = $ps::split('<div dir="auto"><h2>Title</h2></div><p>Body text.</p>');
+        check($divHeadingOnly !== null, 'bare div holding only h2 splits without empty div');
+        same('<h2>Title</h2>', $divHeadingOnly['heading']);
+        same('<p>Body text.</p>', $divHeadingOnly['body']);
+
+        // Numbered lists, blockquotes, preformatted blocks and h3/h4 subheads
+        // stay inside the single-column body and do NOT block splitting.
+        $procedure = $ps::split('<h2>Setup</h2><p>Follow these steps:</p><ol><li>Install</li></ol><h3>Notes</h3><blockquote><p>Note.</p></blockquote><pre>cmd</pre>');
+        check($procedure !== null, 'lists, quotes, pre and subheads are allowed inside the split body');
+
+        // Standalone heading blocks (no visible body text after h2) do NOT split.
+        same(null, $ps::split('<h2>Funding</h2>'), 'lone h2 stays un-split');
+        same(null, $ps::split('<div><h2>Project director</h2></div>'), 'lone h2 in div stays un-split');
+        same(null, $ps::split('<h2>Empty</h2><p><!-- obsidian --></p>'), 'h2 followed only by comment/empty tag stays un-split');
+
+        // Zero or multiple h2s stay un-split.
+        same(null, $ps::split('<p>Intro without a heading.</p><p>Second paragraph.</p>'), 'no h2 stays un-split');
+        same(null, $ps::split('<h2>One</h2><p>A.</p><h2>Two</h2><p>B.</p>'), 'multiple h2s stay un-split');
+        same(null, $ps::split('<p>Lead before heading.</p><h2>Later</h2><p>Body.</p>'), 'non-leading h2 stays un-split');
+
+        // Wide media / table / form elements keep the block un-split at full container width.
+        foreach ([
+            '<table><tr><td>1</td></tr></table>',
+            '<figure><img src="a.jpg" alt=""></figure>',
+            '<img src="a.jpg" alt="">',
+            '<iframe src="https://x.test"></iframe>',
+            '<video src="a.mp4"></video>',
+            '<form><input type="text"></form>',
+            '<TABLE></TABLE>',
+        ] as $blocker) {
+            same(null, $ps::split('<h2>Heading</h2><p>Intro.</p>' . $blocker), "blocked by $blocker");
         }
-        check($pc::flows($prose . '<ul><li>Ulrike Freitag;</li><li>Dodji Amouzouvi.</li></ul>'), 'a bulleted list still flows');
-        // …but not an element whose name merely starts the same way.
-        check($pc::flows($prose . '<p><span class="tablet">x</span><a href="/preface">Preface</a></p>'), 'no false positives on <tablet-like names');
-        // The live homepage's "About the collection" flows, and so does the About page's history section (under 2,400).
+        // …but not elements whose name merely starts the same way.
+        check($ps::split('<h2>Heading</h2><p><span class="tablet">x</span><a href="/preface">Preface</a></p>') !== null, 'no false positives on <tablet-like names');
+
+        // Rendered fixtures: homepage About splits; About page's unheaded intro,
+        // unheaded history and h3/h4 procedure stay un-split.
         $home = (string) file_get_contents(ROOT . '/test/fixtures/rendered/page-home.en.html');
-        check(str_contains($home, '<div class="prose-columns"><h2') || str_contains($home, '<div class="prose-columns"><div>'), 'the homepage About block is set in columns');
+        check(str_contains($home, '<div class="prose-split"><div class="prose-split__head"><h2'), 'the homepage About block uses the asymmetric heading rail');
         $about = (string) file_get_contents(ROOT . '/test/fixtures/rendered/page-about.en.html');
-        same(1, substr_count($about, 'prose-columns'), 'on the About page the history flows; the one-line intro and the numbered steps do not');
-        check($pc::flows('') === false && (new FakeView())->ProseColumns(null) === false, 'empty or missing html never flows');
+        same(0, substr_count($about, 'prose-split'), 'unheaded About blocks stay un-split');
+        same(null, $ps::split(''), 'empty html returns null');
+        same(null, (new FakeView())->ProseSplit(null), 'null html returns null through view helper');
     });
 
     test('MoveBlockingHeadScripts takes every parser-blocking script, inline ones in place (regression: Mapping "MappingBasemap is not defined")', function () {

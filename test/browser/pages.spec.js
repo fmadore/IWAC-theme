@@ -279,62 +279,79 @@ test('an autoplay tick moves the carousel track, never the page (regression: #37
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
 });
 
-// ---- 2.33: ruled sections, prose columns, no compact band ----------------------
+// ---- Ruled sections, asymmetric prose split, calibrated reading measure ----
 
-/** Distinct left edges of the visible lines' boxes — one per column. */
-const columnLefts = (page, selector) => page.locator(selector).evaluateAll((elements) => {
-    const lefts = new Set();
-    for (const element of elements) {
-        for (const rect of element.getClientRects()) {
-            if (rect.width > 0) lefts.add(Math.round(rect.left));
-        }
-    }
-    return [...lefts];
-});
-
-test('short prose flows into balanced columns at a wide viewport and stays one column on a phone', async ({ page }) => {
+test('headed HTML block places h2 in a left rail beside one unbroken prose column and stacks on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openFixture(page, 'page-home.en');
-    const prose = page.locator('.block-html .prose-columns');
-    await expect(prose).toHaveCount(1);
-    const wide = await prose.evaluate((element) => {
-        const box = element.getBoundingClientRect();
-        const heading = element.querySelector('h2').getBoundingClientRect();
-        const block = element.closest('.blocks-inner').getBoundingClientRect();
-        return { width: box.width, height: box.height, blockWidth: block.width, headingWidth: heading.width, rule: getComputedStyle(element).columnRuleStyle };
+    const split = page.locator('.block-html .prose-split');
+    await expect(split).toHaveCount(1);
+    const wide = await split.evaluate((element) => {
+        const head = element.querySelector('.prose-split__head').getBoundingClientRect();
+        const body = element.querySelector('.prose-split__body').getBoundingClientRect();
+        const paragraphs = [...element.querySelectorAll('.prose-split__body p')];
+        const lefts = new Set(paragraphs.flatMap((p) => [...p.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.left))));
+        return {
+            headLeft: Math.round(head.left),
+            headRight: Math.round(head.right),
+            headTop: Math.round(head.top),
+            bodyLeft: Math.round(body.left),
+            bodyTop: Math.round(body.top),
+            bodyWidth: Math.round(body.width),
+            columnCount: lefts.size,
+        };
     });
-    // Two columns of the 1300px container, under a heading that spans both,
-    // and the prose fills the column: no capped measure beside an empty half.
-    expect(await columnLefts(page, '.prose-columns p')).toHaveLength(2);
-    expect(wide.headingWidth).toBeGreaterThan(wide.width * 0.95);
-    expect(wide.width).toBeGreaterThan(wide.blockWidth * 0.95);
-    expect(wide.rule).toBe('solid');
-    // Balanced and short: the whole story inside one laptop viewport.
-    expect(wide.height).toBeLessThan(900);
-    // The kicker link is never the first line of a column.
-    const kicker = await page.locator('.prose-columns p:last-child:has(> a:only-child)').last().boundingBox();
-    const tops = await page.locator('.prose-columns p').evaluateAll((ps) => ps.map((p) => Math.round(p.getBoundingClientRect().top)));
-    expect(kicker.y).toBeGreaterThan(Math.min(...tops));
+    // Heading sits in the left rail; body flows to its right in ONE unbroken column capped at --measure-base (~840px).
+    expect(wide.bodyLeft).toBeGreaterThan(wide.headRight);
+    expect(Math.abs(wide.bodyTop - wide.headTop)).toBeLessThanOrEqual(8);
+    expect(wide.columnCount).toBe(1);
+    expect(wide.bodyWidth).toBeLessThanOrEqual(845);
+    expect(wide.bodyWidth).toBeGreaterThan(600);
 
     await page.setViewportSize({ width: 390, height: 844 });
-    expect(await columnLefts(page, '.prose-columns p')).toHaveLength(1);
+    const narrow = await split.evaluate((element) => {
+        const head = element.querySelector('.prose-split__head').getBoundingClientRect();
+        const body = element.querySelector('.prose-split__body').getBoundingClientRect();
+        return { headBottom: Math.round(head.bottom), bodyTop: Math.round(body.top) };
+    });
+    expect(narrow.bodyTop).toBeGreaterThanOrEqual(narrow.headBottom);
     expect(await hasNoHorizontalScroll(page)).toBe(true);
 });
 
-test('numbered steps fill the full width in a single column', async ({ page }) => {
+test('unheaded prose blocks, AI summaries and footer legal copy stay in one calibrated column', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openFixture(page, 'page-about.en');
-    // The procedure block is not wrapped (helper/ProseColumns.php keeps any
-    // <ol> out of columns); over-length prose is pinned in test/php/run.php.
     const steps = page.locator('.blocks-inner > .block-html').filter({ has: page.locator('ol') });
     await expect(steps).toHaveCount(1);
-    await expect(steps.locator('.prose-columns')).toHaveCount(0);
+    await expect(steps.locator('.prose-split')).toHaveCount(0);
     const widths = await steps.evaluate((block) => ({
         block: block.getBoundingClientRect().width,
         paragraphs: [...block.querySelectorAll('p')].map((p) => p.getBoundingClientRect().width),
     }));
     expect(widths.paragraphs.length).toBeGreaterThan(1);
-    for (const width of widths.paragraphs) expect(width).toBeGreaterThan(widths.block * 0.95);
+    for (const width of widths.paragraphs) {
+        expect(width).toBeLessThanOrEqual(845);
+        expect(width).toBeLessThan(widths.block);
+    }
+
+    // Item page: AI summary and footer copyright stay single-column at --measure-base.
+    await openFixture(page, 'item.en');
+    const itemMeasures = await page.evaluate(() => {
+        const ai = document.querySelector('[data-property-term="bibo:shortDescription"] > dd');
+        const copy = document.querySelector('.main-footer__copyright');
+        return {
+            aiColCount: getComputedStyle(ai).columnCount,
+            aiColWidth: getComputedStyle(ai).columnWidth,
+            aiWidth: Math.round(ai.getBoundingClientRect().width),
+            copyColCount: getComputedStyle(copy).columnCount,
+            copyWidth: Math.round(copy.getBoundingClientRect().width),
+        };
+    });
+    expect(itemMeasures.aiColCount).toBe('auto');
+    expect(itemMeasures.aiColWidth).toBe('auto');
+    expect(itemMeasures.aiWidth).toBeLessThanOrEqual(845);
+    expect(itemMeasures.copyColCount).toBe('auto');
+    expect(itemMeasures.copyWidth).toBeLessThanOrEqual(845);
 });
 
 test('page blocks are ruled sections on one flat surface, not cards', async ({ page }) => {

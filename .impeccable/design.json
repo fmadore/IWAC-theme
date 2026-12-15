@@ -429,7 +429,7 @@
       },
       "body-serif": {
         "displayName": "Long-form (Source Serif 4)",
-        "purpose": "Article full text and ledes at line-height 1.7; long AI and OCR prose one step up at 1.1875rem. Short prose flows into balanced columns from 1024px."
+        "purpose": "Article full text and ledes at line-height 1.7; long AI and OCR prose one step up at 1.1875rem. Headed HTML blocks use a ~24% left heading rail beside a single --measure-base reading column from 1024px."
       },
       "label": {
         "displayName": "Label (Public Sans 600, sentence case)",
@@ -861,7 +861,7 @@
   ],
   "narrative": {
     "northStar": "The Research Broadsheet",
-    "overview": "A 20th-century broadsheet operated as a scientific instrument. The site is a scholarly database — LLM sentiment models, LDA topics, embeddings, IIIF — that carries the visual grammar of the newspapers it preserves: masthead wordmark, uppercase section strip, thick 2px ink rules, datelines, ledger-style result rows, a press collage printed on a blue plate. The execution is a modern broadsheet's digital archive run by a university press: newspaper typographic conventions with Linear/Stripe-grade product polish.\n\nInk is the brand; blue is the spot colour. A broadsheet prints in black and adds one second plate where it matters, and since 2.33 the system does exactly that: square corners, no elevation on the page, no cards — sections divided by rules on one flat `--surface` — and a deep press blue used the way a second plate is used. It replaced a burnt orange on rounded, shadowed cards with tracked uppercase labels everywhere, which together read as a generic template product rather than an archive.\n\nDensity is a feature, not a compromise: researchers want more items per screen, flat ledger rows over boxed cards, metadata flowing inline with interpunct separators, short prose flowing into newspaper columns rather than sitting in a capped measure. Restraint is the resting state — the quiet control is the default and loudness opts in. Confirmed anti-references: not a small museum's website, not a warm editorial magazine, not a generic dashboard, not a SaaS card grid; no cream or parchment, no pastiche of aged paper.\n\nThe system is enforced, not merely written down. Every value the token generator publishes is compared by a guard in this repo and in both consumer modules; a rule that lives only in prose is a rule that has already drifted. That doctrine — publish it and assert it — is why the palette below includes the twenty categorical chart slots and the eleven resource-type and entity hues.",
+    "overview": "A 20th-century broadsheet operated as a scientific instrument. The site is a scholarly database — LLM sentiment models, LDA topics, embeddings, IIIF — that carries the visual grammar of the newspapers it preserves: masthead wordmark, uppercase section strip, thick 2px ink rules, datelines, ledger-style result rows, a press collage printed on a blue plate. The execution is a modern broadsheet's digital archive run by a university press: newspaper typographic conventions with Linear/Stripe-grade product polish.\n\nInk is the brand; blue is the spot colour. A broadsheet prints in black and adds one second plate where it matters, and since 2.33 the system does exactly that: square corners, no elevation on the page, no cards — sections divided by rules on one flat `--surface` — and a deep press blue used the way a second plate is used. It replaced a burnt orange on rounded, shadowed cards with tracked uppercase labels everywhere, which together read as a generic template product rather than an archive.\n\nDensity is a feature, not a compromise: researchers want more items per screen, flat ledger rows over boxed cards, metadata flowing inline with interpunct separators, and headed prose blocks anchored by an asymmetric left heading rail beside one unbroken reading column. Restraint is the resting state — the quiet control is the default and loudness opts in. Confirmed anti-references: not a small museum's website, not a warm editorial magazine, not a generic dashboard, not a SaaS card grid; no cream or parchment, no pastiche of aged paper.\n\nThe system is enforced, not merely written down. Every value the token generator publishes is compared by a guard in this repo and in both consumer modules; a rule that lives only in prose is a rule that has already drifted. That doctrine — publish it and assert it — is why the palette below includes the twenty categorical chart slots and the eleven resource-type and entity hues.",
     "keyCharacteristics": [
       "Ink and one spot colour: a deep press blue, used where a second plate would be",
       "Square and flat: zero radii, no shadows on the page, rules instead of boxes",
@@ -937,8 +937,8 @@
         "section": "typography"
       },
       {
-        "name": "The Fill-the-Width Rule",
-        "body": "Prose never sits in a narrow capped column with an empty half beside it. Short prose (an HTML block under ~2,400 characters with no table, figure, embed or numbered list; the AI summary on an item) flows into balanced newspaper columns from 1024px — 28rem column width, `--space-10` gap, a 1px `--border` column rule, headings spanning all columns. Long prose stays one column at the full container width; phones get one column. `helper/ProseColumns.php` decides.",
+        "name": "The Editorial-Spine Rule",
+        "body": "Prose never breaks mid-sentence across CSS multi-columns and never stretches to 1300px lines. Full-width HTML blocks opening on a single `<h2>` (`helper/ProseSplit.php`) place the heading in a ~24% left rail aligned with neighbouring `3/12` asset columns and flow the body in one unbroken column capped at `--measure-base` (`52.5rem`) from 1024px upward. Unheaded blocks, item AI summaries (`bibo:shortDescription`) and footer legal copy stay single-column at `--measure-base`; wide tables and embeds keep the full container width; phones stack cleanly.",
         "section": "layout"
       },
       {
@@ -990,7 +990,7 @@
     "dos": [
       "**Do** open sections with 2px ink rules and divide rows and columns with hairlines — typography is the architecture, rules are the joinery.",
       "**Do** keep every corner square and every in-flow surface shadowless; reserve `--shadow-lg` for overlays.",
-      "**Do** flow short prose into balanced columns at wide viewports and let long prose take the full container width.",
+      "**Do** pair full-width headed prose blocks with a ~24% left heading rail and a single `--measure-base` body column at wide viewports, and keep unheaded prose, AI summaries and footer legal copy in one calibrated `--measure-base` column.",
       "**Do** declare every composed or aliased token in **both** theme blocks.",
       "**Do** publish any colour that encodes data as a named light/dark pair in `tokens.json`, and let the guards compare it.",
       "**Do** time motion from `--duration-fast/base/slow` (150 / 200 / 300ms), alone or as `--transition-*` on `cubic-bezier(0.25, 1, 0.5, 1)`.",

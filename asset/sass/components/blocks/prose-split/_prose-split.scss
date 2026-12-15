@@ -1,0 +1,62 @@
+@use "../../../abstracts/abstracts" as *;
+
+// ==========================================================================
+// Prose split — asymmetric editorial grid for HTML blocks
+//
+// Full-width HTML blocks that open on a single <h2> (helper/ProseSplit.php)
+// place the heading in a left rail (~24%, aligned with the 3/12 asset column
+// of neighbouring block groups) and set the body in one unbroken reading
+// column at --measure-base (52.5rem / 840px) from $lg (1024px) upward.
+//
+// Narrow grid cells (grid-span-1..11, such as bios beside portraits) and
+// viewports below $lg stay stacked vertically.
+// ==========================================================================
+
+.prose-split {
+    &__head > h2 {
+        margin-block-start: 0;
+    }
+
+    &__body {
+        min-width: 0;
+
+        > :first-child,
+        > div:first-child > :first-child {
+            margin-block-start: 0;
+        }
+
+        > :last-child,
+        > div:last-child > :last-child {
+            margin-block-end: 0;
+        }
+
+        p {
+            font-size: var(--text-base);
+            line-height: var(--line-height-relaxed);
+        }
+
+        // Keep body subheads strictly below the rail's h2 (--text-2xl).
+        h3 {
+            font-size: var(--text-xl);
+        }
+
+        h4 {
+            font-size: var(--text-lg);
+        }
+    }
+}
+
+:is(.block-html.grid-span-12, .block-html:not([class*="grid-span-"])) > .prose-split {
+    @media (min-width: $lg) {
+        display: grid;
+        grid-template-columns: minmax(15rem, 24%) minmax(0, var(--measure-base));
+        column-gap: var(--space-10);
+        align-items: start;
+
+        > .prose-split__head > h2 {
+            margin-block: 0;
+            font-size: var(--text-2xl);
+            line-height: var(--line-height-tight);
+        }
+    }
+}

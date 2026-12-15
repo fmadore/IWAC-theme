@@ -226,15 +226,15 @@ $ruled-section: ".blocks-inner > .block:not(:first-child):not(.block-pageTitle):
 // Rich typography and visual interest for main content areas
 // ==========================================================================
 
-// (Standalone HTML blocks were cards until 2.33, and the homepage's "About
-// the collection" alone was let out of the card onto a capped reading measure
-// — a narrow column with half the page empty beside it. Every HTML block is
-// now a plain section at the full column width; short prose flows into
-// newspaper columns instead of being capped — see ../prose-columns/.)
+// (Standalone HTML blocks were cards until 2.33, and short blocks flowed into
+// two newspaper columns until 2.45. Sections with a leading <h2> now place
+// their heading in a left rail beside a single --measure-base reading column —
+// see ../prose-split/ — while un-split prose blocks cap text elements at the
+// same --measure-base so no paragraph stretches across the full 1300px.)
 //
-// The homepage's prose keeps the reading serif (principle 3: long-form
-// reading is Source Serif 4's) — the one page where the HTML blocks are the
-// collection's own introduction rather than documentation.
+// The homepage's prose keeps the reading serif (long-form reading is Source
+// Serif 4's) — the one page where the HTML blocks are the collection's own
+// introduction rather than documentation.
 .is-homepage .block-html p {
     font-family: var(--font-serif-text);
 }
@@ -251,6 +251,15 @@ $ruled-section: ".blocks-inner > .block:not(:first-child):not(.block-pageTitle):
     // Ensure first element has no top margin to avoid double spacing with padding
     > :first-child {
         margin-block-start: 0;
+    }
+
+    // Calibrated single-column measure for prose elements; wide tables,
+    // figures and embeds stay free to use the full container width.
+    p,
+    ul,
+    ol,
+    blockquote {
+        max-inline-size: var(--measure-base);
     }
 
     // Lead paragraph styling (first paragraph gets subtle emphasis)
