@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.45.0] - 2026-12-15
+
 ### Changed
 
 - **Prose blocks, AI summaries and footer legal notices no longer split into two CSS columns.** Full-width HTML blocks that open on a single `<h2>` (such as *About the collection* on the homepage and the text sections of *About*) now use an asymmetric editorial layout from 1024 px (`helper/ProseSplit.php` + `components/blocks/prose-split/`): the heading sits in a ~24% left rail aligned with neighbouring `3/12` asset columns, while the body reads in one unbroken column capped at `--measure-base` (`52.5rem`). Unheaded HTML blocks, item AI summaries (`bibo:shortDescription`) and the footer rights notice also stay in one calibrated `--measure-base` column instead of breaking sentences across columns.
@@ -397,7 +399,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.44.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.45.0...HEAD
+[2.45.0]: https://github.com/fmadore/IWAC-theme/compare/v2.44.0...v2.45.0
 [2.44.0]: https://github.com/fmadore/IWAC-theme/compare/v2.43.0...v2.44.0
 [2.43.0]: https://github.com/fmadore/IWAC-theme/compare/v2.42.0...v2.43.0
 [2.42.0]: https://github.com/fmadore/IWAC-theme/compare/v2.41.0...v2.42.0
