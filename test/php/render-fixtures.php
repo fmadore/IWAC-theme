@@ -258,7 +258,7 @@ function localDate(string $iso, bool $fr): string
 function citation(string $locale): array
 {
     $site = locales()[$locale]['site'];
-    $url = 'https://islam.zmo.de' . $site->url() . '/item/8558';
+    $url = 'https://islam.zmo.de' . $site->siteUrl() . '/item/8558';
     $link = '<a href="' . $url . '">' . $url . '</a>';
     $fr = $locale === 'fr';
     return [

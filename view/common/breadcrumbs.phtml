@@ -35,7 +35,7 @@ try {
 }
 
 if ($currentSite) {
-    $crumbs[] = ['label' => $translate('Home'), 'url' => $currentSite->url()];
+    $crumbs[] = ['label' => $translate('Home'), 'url' => $currentSite->siteUrl()];
 
     // The browse page's slug differs per site (the French site browses at
     // /parcourir), so resolve it by slug lookup against THIS site's pages

@@ -46,7 +46,7 @@ if ($useModule) {
     $queryName = 'q';
     $query     = $this->params()->fromQuery('q');
 } else {
-    $action    = $site->url() . '/index/search';
+    $action    = $site->siteUrl() . '/index/search';
     $queryName = 'fulltext_search';
     $query     = $this->params()->fromQuery('fulltext_search');
 }

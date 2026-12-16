@@ -81,7 +81,7 @@ $hasSocialNetworks = $socialLinks !== [];
 		<div class="container main-footer__top-container main-footer__top-container--<?php echo $escAttr($hasMenu ? $menu['layout'] : 'no-menu'); ?>">
 
 			<div class="main-footer__brand">
-				<p class="main-footer__title"><a href="<?php echo $escAttr($site->url()); ?>"><?php echo $escHtml($site->title()); ?></a></p>
+				<p class="main-footer__title"><a href="<?php echo $escAttr($site->siteUrl()); ?>"><?php echo $escHtml($site->title()); ?></a></p>
 				<?php if ($footerSiteInfo): ?>
 					<div class="main-footer__site-info"><?php echo $footerSiteInfo; ?></div>
 				<?php endif; ?>

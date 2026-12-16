@@ -35,7 +35,7 @@ final class PwaManifest extends AbstractHelper
         }
 
         $language = $view->lang() ?: 'en';
-        $siteBase = rtrim($site->url(), '/') . '/';
+        $siteBase = rtrim($site->siteUrl(), '/') . '/';
         $icon = static fn (string $file): string => $view->assetUrl('img/pwa/' . $file);
         // Core's fulltext search lives at /index/search; a bare /search is
         // not a core route, so the old fallback opened a 404.
