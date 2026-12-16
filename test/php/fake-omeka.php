@@ -153,7 +153,7 @@ final class Page
 
     public function siteUrl(): string
     {
-        return $this->site->url() . '/page/' . $this->slug;
+        return $this->site->siteUrl() . '/page/' . $this->slug;
     }
 }
 
@@ -194,9 +194,20 @@ final class Site
         return $this->summary;
     }
 
-    public function url(): string
+    public function siteUrl(): string
     {
         return '/s/' . $this->slug;
+    }
+
+    /**
+     * Core's inherited url() answers only when Omeka\Status takes the request
+     * for a site request, and that answer is memoized; on IWAC SEO's clean
+     * routes it was null for whole pages. Templates use siteUrl(), which
+     * assembles the site route directly; null here keeps them honest.
+     */
+    public function url(): ?string
+    {
+        return null;
     }
 
     /** @return list<Page> */
@@ -622,7 +633,7 @@ final class Resource
 
     public function url($action = null): string
     {
-        return $this->site->url() . '/' . self::PATHS[$this->resourceName] . '/' . $this->id;
+        return $this->site->siteUrl() . '/' . self::PATHS[$this->resourceName] . '/' . $this->id;
     }
 
     public function siteUrl($siteSlug = null, $canonical = false, $action = null): string

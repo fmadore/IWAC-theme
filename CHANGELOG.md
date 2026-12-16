@@ -11,6 +11,10 @@ create.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pages no longer fail on IWAC SEO 1.9.0's clean URLs.** The site link in the header, footer, breadcrumbs, search form, error pages and the web-app manifest is now built with `$site->siteUrl()` instead of the inherited `$site->url()`. Core answers `url()` only when `Omeka\Status` takes the request for a site request, and memoizes that answer; on `/<slug>/…` it came back `null` for the whole page, so `helper/PwaManifest.php` threw a `TypeError` (`rtrim()` on `null`) and every public page answered 500. The test fake's `Site::url()` now returns `null`, so a template that relies on it fails the suite.
+
 ## [2.45.0] - 2026-12-15
 
 ### Changed

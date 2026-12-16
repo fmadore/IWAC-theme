@@ -20,7 +20,7 @@ $this->headTitle($translate('Error'));
 
         <div class="error-page__actions">
             <?php if (isset($site)): ?>
-                <a href="<?php echo $escAttr($site->url()); ?>" class="error-page__button error-page__button--primary">
+                <a href="<?php echo $escAttr($site->siteUrl()); ?>" class="error-page__button error-page__button--primary">
                     <?php echo $escHtml($translate('Go to homepage')); ?>
                 </a>
             <?php else: ?>

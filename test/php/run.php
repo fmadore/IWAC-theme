@@ -782,7 +782,7 @@ namespace IwacThemeTest {
                 return 'Collection Islam Afrique de l’Ouest';
             }
 
-            public function url(): string
+            public function siteUrl(): string
             {
                 return '/s/afrique_ouest';
             }
@@ -816,7 +816,7 @@ namespace IwacThemeTest {
                 return 'Islam West Africa Collection';
             }
 
-            public function url(): string
+            public function siteUrl(): string
             {
                 return '/s/westafrica';
             }
@@ -869,7 +869,7 @@ namespace IwacThemeTest {
         $render = static function (array $query): array {
             $fake = new FakeView([], [], $query);
             $fake->helpers['currentSite'] = static fn () => new class {
-                public function url(): string
+                public function siteUrl(): string
                 {
                     return '/s/westafrica';
                 }
@@ -1311,7 +1311,7 @@ namespace IwacThemeTest {
                 return 1;
             }
 
-            public function url(): string
+            public function siteUrl(): string
             {
                 return '/s/westafrica';
             }

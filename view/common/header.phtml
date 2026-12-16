@@ -20,7 +20,7 @@ $navDepth = $navDepthSetting ? $navDepthSetting - 1 : -1;
 			// name; the acronym is presentation only.
 			$siteAcronym = trim((string) $this->themeSetting('site_title_acronym'));
 			?>
-			<a href="<?php echo $this->escapeHtmlAttr($site->url()); ?>"><?php if ($siteAcronym): ?><span class="main-header__site-title-full"><?php echo $this->escapeHtml($site->title()); ?></span><span class="main-header__site-title-acronym" aria-hidden="true"><?php echo $this->escapeHtml($siteAcronym); ?></span><?php else: echo $this->escapeHtml($site->title()); endif; ?></a>
+			<a href="<?php echo $this->escapeHtmlAttr($site->siteUrl()); ?>"><?php if ($siteAcronym): ?><span class="main-header__site-title-full"><?php echo $this->escapeHtml($site->title()); ?></span><span class="main-header__site-title-acronym" aria-hidden="true"><?php echo $this->escapeHtml($siteAcronym); ?></span><?php else: echo $this->escapeHtml($site->title()); endif; ?></a>
 		</div>
 		<div class="main-header__tools">
 			<div class="main-header__search-form">
