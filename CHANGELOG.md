@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.45.1] - 2026-12-16
+
 ### Fixed
 
 - **Pages no longer fail on IWAC SEO 1.9.0's clean URLs.** The site link in the header, footer, breadcrumbs, search form, error pages and the web-app manifest is now built with `$site->siteUrl()` instead of the inherited `$site->url()`. Core answers `url()` only when `Omeka\Status` takes the request for a site request, and memoizes that answer; on `/<slug>/…` it came back `null` for the whole page, so `helper/PwaManifest.php` threw a `TypeError` (`rtrim()` on `null`) and every public page answered 500. The test fake's `Site::url()` now returns `null`, so a template that relies on it fails the suite.
@@ -403,7 +405,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.45.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.45.1...HEAD
+[2.45.1]: https://github.com/fmadore/IWAC-theme/compare/v2.45.0...v2.45.1
 [2.45.0]: https://github.com/fmadore/IWAC-theme/compare/v2.44.0...v2.45.0
 [2.44.0]: https://github.com/fmadore/IWAC-theme/compare/v2.43.0...v2.44.0
 [2.43.0]: https://github.com/fmadore/IWAC-theme/compare/v2.42.0...v2.43.0
