@@ -141,9 +141,27 @@ $ruled-section: ".blocks-inner > .block:not(:first-child):not(.block-pageTitle):
             }
         }
 
-        // Asset beside text: the gutter the card's padding used to give.
         &.block-group-grid {
             column-gap: var(--space-8);
+            row-gap: var(--space-6);
+
+            > .block {
+                min-width: 0;
+            }
+
+            // A group introduction belongs above the whole set of portraits.
+            > .block-html:has(+ .block-asset) > .prose-split:only-child {
+                display: block;
+
+                h2 {
+                    margin-block-end: var(--space-3);
+                }
+            }
+
+            > .block-html > h2:only-child {
+                margin-block: 0;
+                font-size: var(--text-2xl);
+            }
         }
     }
 
@@ -169,6 +187,46 @@ $ruled-section: ".blocks-inner > .block:not(:first-child):not(.block-pageTitle):
 
             > .block + .block {
                 margin-block-start: var(--space-4);
+            }
+        }
+    }
+}
+
+// Only reinterpret automatic placements in a full twelve-track group.
+// Explicit positions and groups occupying part of a page keep their layout.
+.grid-template-columns-12 > .block-group-grid.grid-span-12 {
+    @media (min-width: $md) {
+        // Continue the illustrated article on the same baseline grid even
+        // when the next paragraph was entered in a fresh full-width block.
+        > .block-asset.grid-span-3 + .block-html.grid-span-9
+        + .block-html.grid-position-auto.grid-span-12:has(> p:first-child):not(:has(h2, table, figure, iframe, img)) {
+            grid-column: 4 / -1;
+        }
+    }
+
+    // A named profile gets one row. A short biography no longer leaves
+    // half a page empty beside a long one. Preserve anonymous 2 + 4 layouts.
+    > .block-asset.grid-position-auto.grid-span-2:has(+ .block-html.grid-position-auto.grid-span-4 > h3:first-child) {
+        padding-block-start: var(--space-6);
+        border-block-start: var(--panel-border);
+        justify-self: stretch;
+
+        .asset {
+            max-inline-size: 10rem;
+        }
+
+        + .block-html > h3:first-child {
+            font-size: var(--text-xl);
+            margin-block-end: var(--space-3);
+        }
+
+        @media (min-width: $md) {
+            grid-column: span 3;
+
+            + .block-html.grid-position-auto.grid-span-4 {
+                grid-column: span 9;
+                padding-block-start: var(--space-6);
+                border-block-start: var(--panel-border);
             }
         }
     }

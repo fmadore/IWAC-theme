@@ -4,15 +4,17 @@
 // purified HTML; the block's <div class="block block-html …"> wrapper is
 // printed around it by core's blockLayout() helper, so it is untouched here.
 //
-// Full-width HTML blocks that open on a single <h2> are split into a heading
+// Full-width HTML sections that open on an <h2> are split into a heading
 // rail and a single-column reading body (components/blocks/prose-split/) so
 // the 1300px page width is used with intent without splitting sentences across
 // multi-column CSS flow. Everything else prints exactly as core prints it.
 // The rules live in helper/ProseSplit.php and are tested in test/php/run.php.
 $html = (string) $block->dataValue('html', '');
-$split = $this->ProseSplit($html);
-if ($split !== null): ?>
+$sections = $this->ProseSplit($html);
+if ($sections !== null):
+foreach ($sections as $split): ?>
 <div class="prose-split"><div class="prose-split__head"><?php echo $split['heading']; ?></div><div class="prose-split__body"><?php echo $split['body']; ?></div></div>
-<?php else: ?>
+<?php endforeach;
+else: ?>
 <?php echo $html; ?>
 <?php endif; ?>

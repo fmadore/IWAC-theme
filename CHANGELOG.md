@@ -11,6 +11,22 @@ create.
 
 ## [Unreleased]
 
+## [2.46.0] - 2026-12-18
+
+### Added
+
+- Guides with several consecutive H2 sections in one HTML block now get a
+  heading rail for each section on wide screens. The theme also recognises
+  the empty paragraph that can precede a heading in Obsidian exports.
+
+### Fixed
+
+- In illustrated 3 + 9 groups, a following full-width paragraph block keeps
+  the same reading alignment as the text beside the images.
+- Portrait groups place their introduction above the biographies and show
+  one named profile per row. Groups narrower than the
+  page keep headings above their text.
+
 ## [2.45.1] - 2026-12-16
 
 ### Fixed
@@ -405,7 +421,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.45.1...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.46.0...HEAD
+[2.46.0]: https://github.com/fmadore/IWAC-theme/compare/v2.45.1...v2.46.0
 [2.45.1]: https://github.com/fmadore/IWAC-theme/compare/v2.45.0...v2.45.1
 [2.45.0]: https://github.com/fmadore/IWAC-theme/compare/v2.44.0...v2.45.0
 [2.44.0]: https://github.com/fmadore/IWAC-theme/compare/v2.43.0...v2.44.0

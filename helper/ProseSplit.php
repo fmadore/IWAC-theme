@@ -9,7 +9,7 @@ use Laminas\View\Helper\AbstractHelper;
  * Splits a full-width HTML page block that opens on a single <h2> into a
  * heading rail and a single-column body.
  *
- *     <?php $split = $this->ProseSplit($html); ?>
+ *     <?php $sections = $this->ProseSplit($html); ?>
  *
  * At wide viewports (asset/sass/components/blocks/prose-split/) the <h2> sits
  * in a left rail aligned with the 3/12 asset track of neighbouring block
@@ -44,11 +44,43 @@ final class ProseSplit extends AbstractHelper
     ];
 
     /**
-     * @return array{heading: string, body: string}|null
+     * A guide can contain several consecutive sections. Split only flat
+     * prose, never across a wrapper, list item or quoted heading. Keep the
+     * original markup if any section fails the single-section checks.
+     *
+     * @return list<array{heading: string, body: string}>|null
      */
     public function __invoke(mixed $html): ?array
     {
-        return self::split(is_string($html) ? $html : '');
+        if (!is_string($html)) {
+            return null;
+        }
+        // Obsidian exports can begin with a comment-only paragraph.
+        $html = preg_replace('/^\s*<p>\s*<!--\s*obsidian\s*-->\s*<\/p>\s*/i', '', $html) ?? $html;
+        if (preg_match_all('/<h2\b/i', $html) < 2) {
+            $section = self::split($html);
+            return $section ? [$section] : null;
+        }
+        if (!preg_match('/^\s*<h2\b/i', $html) || self::hasBlockingElement($html)
+            || preg_match('/<!--|<(?:div|section|article|aside|blockquote|details|header|footer|nav|main|pre)\b/i', $html)) {
+            return null;
+        }
+        $parts = preg_split('~(?<=</p>|</ul>|</ol>)\s*(?=<h2\b)~i', $html);
+        if (!$parts) {
+            return null;
+        }
+        $sections = [];
+        foreach ($parts as $part) {
+            if (preg_match_all('/<[ou]l\b/i', $part) !== preg_match_all('~</[ou]l>~i', $part)) {
+                return null;
+            }
+            $section = self::split($part);
+            if (!$section) {
+                return null;
+            }
+            $sections[] = $section;
+        }
+        return $sections;
     }
 
     /**

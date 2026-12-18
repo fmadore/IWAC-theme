@@ -657,10 +657,24 @@ namespace IwacThemeTest {
         same(null, $ps::split('<div><h2>Project director</h2></div>'), 'lone h2 in div stays un-split');
         same(null, $ps::split('<h2>Empty</h2><p><!-- obsidian --></p>'), 'h2 followed only by comment/empty tag stays un-split');
 
-        // Zero or multiple h2s stay un-split.
+        // A single section cannot contain multiple headings.
         same(null, $ps::split('<p>Intro without a heading.</p><p>Second paragraph.</p>'), 'no h2 stays un-split');
         same(null, $ps::split('<h2>One</h2><p>A.</p><h2>Two</h2><p>B.</p>'), 'multiple h2s stay un-split');
         same(null, $ps::split('<p>Lead before heading.</p><h2>Later</h2><p>Body.</p>'), 'non-leading h2 stays un-split');
+
+        $guide = '<p><!-- obsidian --></p><h2 id="one">One</h2><p>A.</p><h2>Two</h2><ol><li>B.</li></ol>';
+        same([
+            ['heading' => '<h2 id="one">One</h2>', 'body' => '<p>A.</p>'],
+            ['heading' => '<h2>Two</h2>', 'body' => '<ol><li>B.</li></ol>'],
+        ], (new FakeView())->ProseSplit($guide), 'a guide gets one rail per section');
+        foreach ([
+            $guide . '<h2>Empty</h2>',
+            $guide . '<img src="wide.jpg">',
+            '<h2>One</h2><div><p>A.</p><h2>Nested</h2><p>B.</p></div>',
+            '<h2>One</h2><ul><li><p>A.</p><h2>Nested</h2><p>B.</p></li></ul>',
+        ] as $unsafe) {
+            same(null, (new FakeView())->ProseSplit($unsafe), 'preserve the entire block when a section cannot split');
+        }
 
         // Wide media / table / form elements keep the block un-split at full container width.
         foreach ([

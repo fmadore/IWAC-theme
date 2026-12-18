@@ -13,6 +13,12 @@
 // ==========================================================================
 
 .prose-split {
+    + .prose-split {
+        margin-block-start: var(--space-8);
+        border-block-start: var(--panel-border);
+        padding-block-start: var(--space-8);
+    }
+
     &__head > h2 {
         margin-block-start: 0;
     }
@@ -46,7 +52,7 @@
     }
 }
 
-:is(.block-html.grid-span-12, .block-html:not([class*="grid-span-"])) > .prose-split {
+:is(.block-html.grid-span-12, .block-html:not([class*="grid-span-"])):not(:where(.block-group-grid[class*="grid-span-"]:not(.grid-span-12) *)) > .prose-split {
     @media (min-width: $lg) {
         display: grid;
         grid-template-columns: minmax(15rem, 24%) minmax(0, var(--measure-base));
@@ -57,6 +63,17 @@
             margin-block: 0;
             font-size: var(--text-2xl);
             line-height: var(--line-height-tight);
+            text-wrap: balance;
+        }
+
+        // Keep a guide's reading column aligned across block boundaries,
+        // including a block containing just one step.
+        .blocks-inner:has(.prose-split + .prose-split) & {
+            grid-template-columns: minmax(15rem, 27%) minmax(0, var(--measure-base));
+
+            > .prose-split__head > h2 {
+                font-size: calc((var(--text-xl) + var(--text-2xl)) / 2);
+            }
         }
     }
 }

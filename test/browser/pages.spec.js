@@ -318,6 +318,54 @@ test('headed HTML block places h2 in a left rail beside one unbroken prose colum
     expect(await hasNoHorizontalScroll(page)).toBe(true);
 });
 
+test('guide sections align across groups and stack in partial-width groups', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openFixture(page, 'page-home.en');
+    await page.locator('.blocks-inner').evaluate((grid) => {
+        const section = grid.querySelector('.prose-split').outerHTML;
+        const group = (span, content) => `<div class="block block-blockGroup block-group-grid grid-span-${span}">
+            <div class="block block-html grid-span-12">${content}</div></div>`;
+        grid.innerHTML = group(12, section + section) + group(12, section) + group(6, section);
+    });
+    const [first, second, single, narrow] = await boxes(page, '.blocks-inner .prose-split__body');
+    expect(first.x).toBe(second.x);
+    expect(first.x).toBe(single.x);
+    expect(narrow.x).toBeLessThan(single.x);
+});
+
+test('illustrated groups align continuation text and keep portraits paired with biographies', async ({ page }) => {
+    await openFixture(page, 'page-home.en');
+    // Reproduce core page-grid.css, loaded after the theme on public pages.
+    await page.addStyleTag({ content: `
+        .grid-template-columns-12 { grid-template-columns: repeat(12, 1fr) }
+        .block-group-grid { display: grid; grid-template-columns: inherit }
+        .grid-span-12 { grid-column-end: span 12 }
+        .grid-span-9 { grid-column-end: span 9 }
+        .grid-span-4 { grid-column-end: span 4 }
+        .grid-span-3 { grid-column-end: span 3 }
+        .grid-span-2 { grid-column-end: span 2 }
+    ` });
+    await page.locator('.blocks-inner').evaluate((grid) => {
+        grid.classList.add('grid-template-columns-12');
+        const pair = '<div class="block block-asset grid-position-auto grid-span-2">Portrait</div>'
+            + '<div class="block block-html grid-position-auto grid-span-4"><h3>Name</h3>Bio</div>';
+        grid.innerHTML = `<div class="block block-blockGroup block-group-grid grid-span-12">
+            <div class="block block-asset grid-position-auto grid-span-3">Photos</div>
+            <div class="block block-html grid-position-auto grid-span-9"><p>History</p></div>
+            <div class="block block-html grid-position-auto grid-span-12"><p>Continuation</p></div>
+            ${pair}${pair}</div>`;
+    });
+    for (const width of [1440, 1024, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        const [photos, history, rest, first, bio, second] = await boxes(page, '.block-group-grid > .block');
+        expect(rest.x).toBe(history.x);
+        expect(rest.width).toBe(history.width);
+        expect(history.x > photos.x).toBe(width !== 390);
+        expect(first.y === bio.y).toBe(width !== 390);
+        expect(second.y).toBeGreaterThan(first.y);
+    }
+});
+
 test('unheaded prose blocks, AI summaries and footer legal copy stay in one calibrated column', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openFixture(page, 'page-about.en');
