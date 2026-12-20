@@ -7,7 +7,7 @@
 #
 #   OMEKA_PATH=/path/to/omeka-s php phpstan.phar analyse
 #
-# (CLAUDE.md, Build, says where to get both.) Templates are not analysed:
+# (AGENTS.md, "Against real Omeka", says where to get both.) Templates are not analysed:
 # every line of them calls Omeka through the view renderer's magic __call, so
 # they are covered behaviourally by test/php/run.php and the rendered fixtures.
 parameters:

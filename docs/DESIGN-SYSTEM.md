@@ -15,7 +15,7 @@ once, consumed everywhere.
     ECharts / MapLibre dashboards (vanilla JS block layouts).
 
 Read this alongside [`DESIGN-PHILOSOPHY.md`](DESIGN-PHILOSOPHY.md) (the visual
-stance) and `CLAUDE.md` (repo gotchas). The canonical token list is the
+stance) and `AGENTS.md` (repo gotchas). The canonical token list is the
 generated `tokens.json`, not prose.
 
 ---
@@ -427,7 +427,7 @@ Two kinds of switch, two treatments — and the loud fill is not either of them.
 
 - **Never a filled-primary active state.** A brand fill is reserved for the one
   loud action — a submit or `.btn--primary` (see the button-default note in
-  CLAUDE.md: the quiet control is the default).
+  AGENTS.md: the quiet control is the default).
 - **`--radius-full` is for dots**, not controls: categorical dots and status
   pips. A pill-shaped chip or tab is off-grammar.
 - **Labels are sentence case.** Tracked uppercase is rationed (2.33) to the

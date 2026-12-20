@@ -88,7 +88,7 @@ try {
     // What MvcListeners::registerThemeHelpers() does for the current theme:
     // require helper/<Name>.php and register \OmekaTheme\Helper\<Name> under
     // <Name>. The filename has to match theme.ini EXACTLY — the servers'
-    // filesystem is case-sensitive even when this one is not (CLAUDE.md).
+    // filesystem is case-sensitive even when this one is not (AGENTS.md).
     $helpers = $theme ? (array) ($theme->getIni('helpers') ?? []) : [];
     $check('theme.ini declares the view helpers', count($helpers) > 0);
     $themeDir = $omekaPath . '/themes/' . $themeName;

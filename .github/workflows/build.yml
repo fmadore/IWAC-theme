@@ -51,7 +51,7 @@ jobs:
       # "green locally" and "green here" mean one thing. In order:
       #   check:js         node --check over every script
       #   lint             ESLint + Stylelint (correctness rules, plus the
-      #                    CLAUDE.md gotchas: no @import, no color-mix in
+      #                    AGENTS.md gotchas: no @import, no color-mix in
       #                    srgb, no outline:none)
       #   check:versions   every version declaration agrees, on the commit
       #                    that drifts one rather than at the next release

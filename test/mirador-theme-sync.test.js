@@ -1,6 +1,6 @@
 'use strict';
 
-// mirador-theme-sync.js carries two behaviours CLAUDE.md calls load-bearing and
+// mirador-theme-sync.js carries two behaviours AGENTS.md calls load-bearing and
 // easy to drop: the dark-mode sync into Mirador's store, and the full-page lift
 // for "Maximize window" (is-maximized on the container, a min-height
 // placeholder on the block, the body class, and Escape to restore). Mirador

@@ -33,7 +33,7 @@ use Laminas\View\Helper\AbstractHelper;
  *
  * Pure static so test/php/run.php can pin every rule without a view;
  * common/block-layout/html.phtml calls it through the invokable, which also
- * guarantees Omeka has required this file (CLAUDE.md).
+ * guarantees Omeka has required this file (AGENTS.md).
  */
 final class ProseSplit extends AbstractHelper
 {

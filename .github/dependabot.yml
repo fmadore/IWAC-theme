@@ -13,7 +13,7 @@ updates:
     # Every dependency is a dev dependency (the theme ships compiled CSS and
     # JS, never node_modules), so one grouped PR a week is one review of the
     # toolchain. Keep an upgrade that rewrites asset/css/ separate from an
-    # advisory fix when reviewing it (CLAUDE.md, "An unfixable advisory…").
+    # advisory fix when reviewing it (AGENTS.md, "An unfixable advisory…").
     groups:
       # Advisory fixes arrive as one PR per run, apart from the routine group.
       npm-security:

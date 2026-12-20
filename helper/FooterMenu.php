@@ -28,7 +28,7 @@ use Laminas\View\Helper\AbstractHelper;
  *
  * Pure static so test/php/run.php can pin it without a view; footer.phtml
  * calls it through the invokable, which also guarantees Omeka has required
- * this file (see CLAUDE.md, "a helper's statics need the helper loaded").
+ * this file (see AGENTS.md, "a helper's statics need the helper loaded").
  */
 final class FooterMenu extends AbstractHelper
 {

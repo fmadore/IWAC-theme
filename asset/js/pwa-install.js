@@ -1,7 +1,7 @@
 /**
  * IWAC PWA installer — manifest + custom install button, no auto-popup.
  *
- * Design intent (see CLAUDE.md): "no annoying pop-up, just a button available
+ * Design intent (see docs/PWA.md): "no annoying pop-up, just a button available
  * to the browser". We therefore:
  *   1. Build the web-app manifest at runtime from per-site data emitted by
  *      layout.phtml and attach it as a same-origin blob: URL. A blob URL is

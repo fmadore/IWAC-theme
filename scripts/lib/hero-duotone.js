@@ -12,7 +12,7 @@
  * JavaScript, over a committed WebP.
  *
  * That makes the recipe a copy of a stylesheet — the shape of drift this repo
- * has been bitten by repeatedly (see the design-token notes in CLAUDE.md). So
+ * has been bitten by repeatedly (see the design-token notes in AGENTS.md). So
  * it lives here in one place: the generator renders from these numbers, and
  * `npm run check:tokens` asserts the stylesheet still spells them, naming this
  * file when it doesn't. Change the hero's duotone and the guard tells you the
