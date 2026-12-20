@@ -11,6 +11,14 @@ create.
 
 ## [Unreleased]
 
+### Changed
+
+- Development tooling updated: Playwright 1.66, cssnano 10.1, ESLint 10.17,
+  jsdom 31.3, Lighthouse 13.8 and PostCSS 8.5.35. cssnano 10.1 merges
+  duplicate media-query blocks, so `style.css` is about 210 bytes smaller.
+  The moved rules were checked against the cascade, and rendering is
+  unchanged.
+
 ## [2.46.0] - 2026-12-18
 
 ### Added
