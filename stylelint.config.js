@@ -4,7 +4,7 @@
  * Stylelint — bug-catching rules only (unknown properties, units and
  * selectors, invalid hex, duplicate declarations, shorthand overrides…), not a
  * house style: the Sass is consistent already, and a formatter pass would be a
- * mass diff for nothing. The rules after the Sass block turn CLAUDE.md gotchas
+ * mass diff for nothing. The rules after the Sass block turn AGENTS.md gotchas
  * and DESIGN-PHILOSOPHY.md prohibitions (glass outside the header, gradients,
  * coloured side-stripes) into errors, the way scripts/check-token-usage.js
  * does for tokens: prose that a rule can check should be a rule. Each
@@ -55,7 +55,7 @@ module.exports = {
         'scss/declaration-nested-properties-no-divided-groups': true,
 
         'at-rule-disallowed-list': [['import'], {
-            message: 'Use @use / @forward, never @import — the theme is on the Sass module system (CLAUDE.md).',
+            message: 'Use @use / @forward, never @import — the theme is on the Sass module system (AGENTS.md).',
         }],
         'declaration-property-value-disallowed-list': [{
             '/.*/': ['/color-mix\\(\\s*in\\s+srgb/'],
@@ -75,7 +75,7 @@ module.exports = {
                 if (/^border-(?:left|inline-start)/.test(property)) {
                     return 'No coloured side-stripes (DESIGN-PHILOSOPHY.md, What to Avoid): a category is a dot, a section opens on a full rule.';
                 }
-                return 'color-mix takes `in oklab`, not `in srgb` — sRGB mixing muddies mid-tones (CLAUDE.md).';
+                return 'color-mix takes `in oklab`, not `in srgb` — sRGB mixing muddies mid-tones (AGENTS.md).';
             },
         }],
 

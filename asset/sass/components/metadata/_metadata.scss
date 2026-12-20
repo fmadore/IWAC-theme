@@ -40,7 +40,7 @@
     // descendant chain reached straight into it — floating the tooltip's own
     // label and indenting its values by the 144px ledger column. The three
     // `!important` resets in components/annotation used to hold that leak
-    // shut; the combinators do it properly. This is the rule CLAUDE.md states
+    // shut; the combinators do it properly. This is the rule AGENTS.md states
     // and the file it is about. (Verified on item/74601's live annotation:
     // `.metadata > dl > … > .annotation-tooltip__wrapper > dl` is six levels
     // deep, so `> dl` cannot reach it.)

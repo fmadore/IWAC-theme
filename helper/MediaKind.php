@@ -23,7 +23,7 @@ use Laminas\View\Helper\AbstractHelper;
  * Each template used to carry its own half of this rule ("keep in sync with
  * that template"); now each asks classify() and keeps only the kind it owns.
  *
- * A new fileless ingester (see CLAUDE.md, "Mirador only shows file-backed
+ * A new fileless ingester (see AGENTS.md, "Mirador only shows file-backed
  * media") needs a kind here AND its own block: Mirador builds its manifest
  * from stored files, so a media it cannot show must be claimed by a block
  * that can, and excluded from VIEWER by being classified here.

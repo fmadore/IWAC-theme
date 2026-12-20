@@ -8,7 +8,7 @@ layer can and cannot see. Process document: export-ignored, not shipped.
 |---|---|---|---|
 | Static guards | `npm run lint`, `check:tokens`, `check:versions`, `check:css`, … | sources and artifacts | Node |
 | PHP helpers and templates | `npm run test:php`, `check:fixtures` (`check:php` runs both) | FakeView | PHP 8.4+ |
-| Omeka compatibility, PHPStan | `test/php/omeka-compatibility.php`, `phpstan analyse` | the official Omeka S 4.2.1 release | PHP, `OMEKA_PATH` (CLAUDE.md, Build) |
+| Omeka compatibility, PHPStan | `test/php/omeka-compatibility.php`, `phpstan analyse` | the official Omeka S 4.2.1 release | PHP, `OMEKA_PATH` (AGENTS.md, "Against real Omeka") |
 | JS behaviour | `npm test`, `test:minified` | jsdom on the rendered fixtures | Node |
 | **Local browsers** | `npm run test:browser` | Chromium, Firefox, WebKit on the rendered fixtures | Playwright browsers |
 | Live sites | `npm run test:live`, `test:live:lighthouse` | islam.zmo.de, after a release | network |

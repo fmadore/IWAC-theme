@@ -2,7 +2,7 @@
 /**
  * check-token-usage.js — the theme's mechanical rules over its own sources.
  *
- * The doctrine these implement is in CLAUDE.md: "when you add a design
+ * The doctrine these implement is in AGENTS.md: "when you add a design
  * decision, publish it and assert it". Every value the generator publishes and
  * a guard compares has stayed correct across a major redesign; every value
  * left to prose has moved. Drift here has never been a discipline problem, it
@@ -268,7 +268,7 @@ for (const file of walk(SASS_DIR, ['.scss'])) {
 // attribute cannot, so they carry the pixel value itself — $lg twice in the
 // masthead/drawer scripts, $md − 1 in layout.phtml. Nothing compared those
 // with _breakpoints.scss: the "documented in a comment beside the value" state
-// CLAUDE.md warns about. Hold them to the rule the Sass is held to.
+// AGENTS.md warns about. Hold them to the rule the Sass is held to.
 const BP_MIN_PX = new Set(Object.values(BP_PX));
 const BP_MAX_PX = new Set(Object.values(BP_PX).map((px) => px - 1));
 const LITERAL_WIDTH_RE = /\((min|max)-width\s*:\s*(\d+(?:\.\d+)?)px\s*\)/g;

@@ -48,6 +48,7 @@
 /phpstan.neon.dist    export-ignore
 
 # Agent and contributor working notes
+/AGENTS.md      export-ignore
 /CLAUDE.md      export-ignore
 # Read by GitHub from the repository; nothing on the server uses it.
 /SECURITY.md    export-ignore

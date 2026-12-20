@@ -18,6 +18,9 @@ create.
   duplicate media-query blocks, so `style.css` is about 210 bytes smaller.
   The moved rules were checked against the cascade, and rendering is
   unchanged.
+- Contributor notes moved from `CLAUDE.md` to the cross-tool `AGENTS.md`, which
+  now leads with commands, a "which check fits the change" table and explicit
+  boundaries. `CLAUDE.md` imports it, and neither file ships in the release ZIP.
 
 ## [2.46.0] - 2026-12-18
 
