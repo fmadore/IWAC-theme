@@ -105,7 +105,7 @@
     // state lie, WCAG 4.1.2), and Escape could not dismiss it — the handler
     // returns focus to the toggle, which is INSIDE the component, so
     // :focus-within immediately re-revealed what the class had just hidden.
-    // script.js stamps .js-enhanced on the root at init, so when JS runs
+    // header.js stamps .js-enhanced on the root at init, so when JS runs
     // .is-open is the only reveal; without JS the dropdown still opens on
     // focus and the links stay reachable.
     &:not(.js-enhanced):focus-within &__list {

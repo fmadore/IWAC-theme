@@ -41,6 +41,17 @@
 				: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 			document.body.setAttribute('data-theme', theme);
 			document.body.setAttribute('data-theme-mode', manual ? stored : 'system');
+			// An explicit choice also colours the browser's own bar: see
+			// syncThemeColor() in js/theme-toggle.js.
+			if (manual) {
+				var metas = document.querySelectorAll('meta[name="theme-color"][media]');
+				var i, chosen = null;
+				for (i = 0; i < metas.length; i++) {
+					metas[i].setAttribute('data-scheme-color', metas[i].content);
+					if (metas[i].getAttribute('media').indexOf(stored) !== -1) { chosen = metas[i].content; }
+				}
+				for (i = 0; chosen && i < metas.length; i++) { metas[i].content = chosen; }
+			}
 		})();
 		</script>
 		<a id="skipnav" href="#content">Skip to main content</a>
@@ -225,14 +236,14 @@
                                             <dd class="value" lang="fr">
                                                     <span class="language">fr</span>
                                                                         <span class="value-content" dir="auto">Hebdomadaire d’information publié à Ouagadougou de 1959 à 1983.</span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:spatial">
         <dt>
         Spatial Coverage                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/1287"><span class="resource-name">Burkina Faso</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
 </dl>
 
@@ -261,6 +272,7 @@
                placeholder="Search by title…"
                autocomplete="off"
                aria-label="Search the linked resources by title">
+                <button type="button" class="linked-resources__clear" hidden aria-label="Clear the search"></button>
     </div>
         <div class="linked-resources__sort">
         <label for="linked-resources-sort" class="linked-resources__sort-label">
@@ -1010,20 +1022,22 @@
             <div class="pager-wrapper">
                 <span class="row-count">1–25 of 26</span>
 
+                                
                 <!-- Prev Button -->
                                     <span class="pagination-nav previous o-icon-prev disabled" aria-hidden="true"></span>
                 
                 <!-- Pager -->
                                 <form class="pager" method="GET" action="">
                                         <label>
-                        Page                        <input type="text" name="lr_page" class="page-input-top" value="1" size="4" aria-label="Page">
+                        Page                        <input type="text" inputmode="numeric" name="lr_page" class="page-input-top" value="1" size="4" aria-label="Page">
                     </label>
                     <span class="page-count">of 2</span>
                     <button type="submit" class="pagination-nav gotopage-btn" aria-label="Go"><span class="sr-only">Go</span></button>
                 </form>
 
                 <!-- Next Button -->
-                                    <a href="/s/westafrica/item-set/2200?lr_page=2#resources-linked" class="pagination-nav next o-icon-next" title="Next" aria-label="Next"></a>                            </div>
+                                    <a href="/s/westafrica/item-set/2200?lr_page=2#resources-linked" class="pagination-nav next o-icon-next" title="Next" aria-label="Next"></a>                
+                            </div>
 
         
     </nav>
@@ -1180,8 +1194,9 @@
 </footer>
 		<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top"></button>
 
-		<script src="/themes/IWAC-theme/asset/js/dist/utils.min.js"></script>
-<script src="/themes/IWAC-theme/asset/js/dist/script.min.js"></script>
+				<script src="/themes/IWAC-theme/asset/js/dist/utils.min.js"></script>
+		<script src="/themes/IWAC-theme/asset/js/dist/header.min.js"></script>
+<script src="/themes/IWAC-theme/asset/js/dist/back-to-top.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/navigation.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/theme-toggle.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/pagination-scroll.min.js"></script>

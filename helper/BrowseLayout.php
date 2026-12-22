@@ -11,7 +11,7 @@ use Laminas\View\Helper\AbstractHelper;
  * honouring the `browse_layout` theme setting and the `?view=` query
  * parameter written by browse.js.
  */
-class BrowseLayout extends AbstractHelper
+final class BrowseLayout extends AbstractHelper
 {
     /**
      * @return array{setting: string, hasToggle: bool, isGrid: bool,
@@ -29,12 +29,6 @@ class BrowseLayout extends AbstractHelper
             $isGrid = ('list' !== $viewParam);
         }
 
-        $decoration = $view->themeSetting('image_decoration');
-        $decorationClass = '';
-        if (is_array($decoration) && in_array('media', $decoration, true)) {
-            $decorationClass = $isGrid ? 'decoration' : 'decoration decoration--thumbnail';
-        }
-
         return [
             'setting' => $layoutSetting,
             'hasToggle' => str_contains($layoutSetting, 'toggle'),
@@ -44,7 +38,7 @@ class BrowseLayout extends AbstractHelper
             // announced as dimmed (unavailable) rather than as selected.
             'gridState' => $isGrid ? 'aria-pressed="true"' : 'aria-pressed="false"',
             'listState' => $isGrid ? 'aria-pressed="false"' : 'aria-pressed="true"',
-            'decorationClass' => $decorationClass,
+            'decorationClass' => $view->ImageDecoration(!$isGrid),
         ];
     }
 }

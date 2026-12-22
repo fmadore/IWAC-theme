@@ -1,33 +1,16 @@
 <?php
 /**
- * Generic error template (fallback for non-404 errors)
+ * Generic error template (fallback for non-404 errors). No search box and no
+ * browse link: whatever failed may well be what they need too.
  */
 $translate = $this->plugin('translate');
-$escHtml = $this->plugin('escapeHtml');
-$escAttr = $this->plugin('escapeHtmlAttr');
 
 $this->htmlElement('body')->appendAttribute('class', 'error error-general');
 $this->headTitle($translate('Error'));
-?>
 
-<div class="error-page">
-    <div class="error-page__content">
-        <span class="error-page__code error-page__code--icon" aria-hidden="true"></span>
-        <h1 class="error-page__title"><?php echo $escHtml($translate('Something went wrong')); ?></h1>
-        <p class="error-page__message">
-            <?php echo $escHtml($translate('An error occurred while processing your request. Please try again later.')); ?>
-        </p>
-
-        <div class="error-page__actions">
-            <?php if (isset($site)): ?>
-                <a href="<?php echo $escAttr($site->siteUrl()); ?>" class="error-page__button error-page__button--primary">
-                    <?php echo $escHtml($translate('Go to homepage')); ?>
-                </a>
-            <?php else: ?>
-                <a href="/" class="error-page__button error-page__button--primary">
-                    <?php echo $escHtml($translate('Go to homepage')); ?>
-                </a>
-            <?php endif; ?>
-        </div>
-    </div>
-</div>
+echo $this->partial('common/error-page', [
+    // See error/404.phtml.
+    'site' => $this->currentSite(),
+    'title' => $translate('Something went wrong'),
+    'message' => $translate('An error occurred while processing your request. Please try again later.'),
+]);

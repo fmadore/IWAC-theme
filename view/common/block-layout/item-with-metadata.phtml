@@ -3,7 +3,6 @@
 $translate = $this->plugin('translate');
 $escape = $this->plugin('escapeHtml');
 $showLocale = (bool) $this->siteSetting('show_locale_label', true);
-$decoration = $this->themeSetting('image_decoration');
 $valueLang = $this->ValueLanguages();
 
 $options = [];
@@ -19,8 +18,11 @@ if ($this->siteSetting('exclude_resources_not_in_site')) {
 
             $primaryMedia = $item->primaryMedia();
 
-            // Get title and title lang.
+            // Title and its language: the value's own tag, else the record's
+            // (helper/ResourceLanguage.php), as on the cards.
             $title = $escape($item->displayTitle(null, $valueLang));
+            $resourceLanguage = $this->plugin('ResourceLanguage');
+            $titleAttribs = $resourceLanguage->attributes($item);
 
             if ($showLocale) {
                 $template = $item->resourceTemplate();
@@ -34,6 +36,7 @@ if ($this->siteSetting('exclude_resources_not_in_site')) {
 
                 if ($titleLang) {
                     $title .= '<span class="language">' . $escape($titleLang) . '</span>';
+                    $titleAttribs = $resourceLanguage->forTag($titleLang);
                 }
             }
         ?>
@@ -42,7 +45,9 @@ if ($this->siteSetting('exclude_resources_not_in_site')) {
             <!-- Header -->
             <div class="item-with-metadata__header">
                 <?php echo $this->ResourceTags($item); ?>
-                <h3 class="item-with-metadata__heading"><?php echo $title; ?></h3>
+                <h3 class="item-with-metadata__heading"<?php foreach ($titleAttribs as $name => $value) {
+                    echo ' ' . $name . '="' . $this->escapeHtmlAttr($value) . '"';
+                } ?>><?php echo $title; ?></h3>
             </div>
 
             <!-- Content -->
@@ -50,7 +55,7 @@ if ($this->siteSetting('exclude_resources_not_in_site')) {
 
                 <!-- Thumbnail -->
                 <?php if ($primaryMedia): ?>
-                    <div class="item-with-metadata__thumbnail <?php echo is_array($decoration) && in_array('media', $decoration) ? 'decoration' : ''; ?>">
+                    <div class="item-with-metadata__thumbnail <?php echo $this->ImageDecoration(); ?>">
                         <?php echo $this->thumbnail($primaryMedia, 'large', ['class' => 'item-thumbnail']); ?>
                     </div>
                 <?php endif; ?>
@@ -73,7 +78,7 @@ if ($this->siteSetting('exclude_resources_not_in_site')) {
                             <div class="property">
                                 <dt><?php echo $this->escapeHtml($translate('Media')); ?></dt>
                                 <?php foreach ($item->media() as $media): ?>
-                                <dd class="value <?php echo is_array($decoration) && in_array('media', $decoration) ? 'decoration decoration--thumbnail' : ''; ?>"><?php echo $media->linkPretty('square', $media->displayTitle(null, $valueLang), ['class' => 'media resource']); ?></dd>
+                                <dd class="value <?php echo $this->ImageDecoration(true); ?>"><?php echo $media->linkPretty('square', $media->displayTitle(null, $valueLang), ['class' => 'media resource']); ?></dd>
                                 <?php endforeach; ?>
                             </div>
                         </dl>

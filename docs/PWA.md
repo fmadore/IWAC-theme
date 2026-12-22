@@ -15,7 +15,7 @@ rather than leave a bare download glyph to be guessed at.
 
 | Piece | File |
 |-------|------|
-| Per-site web-app manifest (built at runtime) | `view/layout/layout.phtml` (JSON island) + `asset/js/pwa-install.js` |
+| Per-site web-app manifest (built at runtime) | `view/common/head-pwa.phtml` (JSON island) + `asset/js/pwa-install.js` |
 | Install button + iOS hint | `view/common/footer.phtml`, `asset/sass/components/footer/_pwa-install.scss` |
 | Icons (app / maskable / monochrome / Apple / favicons) | `asset/img/pwa/*.png` |
 | Scalable favicon (generated — do not hand-edit) | `asset/img/pwa/favicon.svg` |
@@ -44,7 +44,7 @@ and Browse / Search shortcuts. `lang`/`dir` follow the current locale.
 `start_url`/`scope` must be *same-origin* with the manifest URL. A `data:` URL
 has an opaque origin, so Chrome rejects it. A static `.webmanifest` file in the
 theme can't carry per-site values (the theme serves multiple sites) and themes
-can't register an Omeka route to generate one. So `layout.phtml` emits the
+can't register an Omeka route to generate one. So `head-pwa.phtml` emits the
 manifest as a JSON island and `pwa-install.js` turns it into a same-origin
 `blob:` URL (a blob inherits the document origin), resolving every URL to
 absolute first.

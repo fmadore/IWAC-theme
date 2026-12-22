@@ -6,7 +6,7 @@ namespace OmekaTheme\Helper;
 use Laminas\View\Helper\AbstractHelper;
 use Omeka\Api\Representation\AbstractResourceEntityRepresentation;
 
-class ResourceTags extends AbstractHelper
+final class ResourceTags extends AbstractHelper
 {
 
     /**

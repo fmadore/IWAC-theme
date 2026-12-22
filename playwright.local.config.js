@@ -10,8 +10,16 @@ const { defineConfig } = require('@playwright/test');
 //
 // IWAC_BROWSER_CHANNEL=msedge (or chrome) runs the Chromium project on an
 // installed browser instead of Playwright's build — handy on Windows.
+// IWAC_CHROMIUM_PATH=/path/to/chrome runs it on that binary, for a machine that
+// has a Chromium but not the build this Playwright version pins.
 
 const channel = process.env.IWAC_BROWSER_CHANNEL;
+const executablePath = process.env.IWAC_CHROMIUM_PATH;
+
+const chromium = {
+    ...(channel ? { channel } : {}),
+    ...(executablePath ? { launchOptions: { executablePath } } : {}),
+};
 
 module.exports = defineConfig({
     testDir: './test/browser',
@@ -30,6 +38,6 @@ module.exports = defineConfig({
     },
     projects: ['chromium', 'firefox', 'webkit'].map((browserName) => ({
         name: browserName,
-        use: { browserName, ...(browserName === 'chromium' && channel ? { channel } : {}) },
+        use: { browserName, ...(browserName === 'chromium' ? chromium : {}) },
     })),
 });

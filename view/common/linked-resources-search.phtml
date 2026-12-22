@@ -63,6 +63,9 @@ $part = isset($part) ? (string) $part : 'form';
                placeholder="<?php echo $escapeAttr($translate('Search by title…')); ?>"
                autocomplete="off"
                aria-label="<?php echo $escapeAttr($label); ?>">
+        <?php // linked-resources.js unhides it; the stylesheet then shows it
+              // only while the field holds text. ?>
+        <button type="button" class="linked-resources__clear" hidden aria-label="<?php echo $escapeAttr($translate('Clear the search')); ?>"></button>
     </div>
     <?php if (!empty($sortOptions)): ?>
     <div class="linked-resources__sort">

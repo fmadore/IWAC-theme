@@ -33,6 +33,7 @@
     // came back empty, so the cycle restarted from "system" on each click and
     // never got past light.
     let currentMode = null;
+    let storageWorks = true;
 
     /**
      * The user's explicit choice. No stored value = follow the system.
@@ -51,7 +52,25 @@
         if (mode === 'system') {
             IWACUtils.localStore.remove(STORAGE_KEY);
         } else {
-            IWACUtils.localStore.set(STORAGE_KEY, mode);
+            storageWorks = IWACUtils.localStore.set(STORAGE_KEY, mode);
+        }
+    }
+
+    /**
+     * Take up the choice another page of the site stored: a second tab
+     * (`storage` fires there, not here), or a page left through the
+     * back/forward cache before the choice was made. Where nothing can be
+     * stored, this page's own mode stands.
+     */
+    function adoptStoredMode() {
+        if (!storageWorks) return;
+        const shown = currentMode;
+        currentMode = null;
+        const stored = getMode();
+        if (stored === shown) {
+            currentMode = shown;
+        } else {
+            applyMode(stored);
         }
     }
 
@@ -73,7 +92,26 @@
         currentMode = mode;
         document.body.setAttribute(THEME_ATTRIBUTE, resolveTheme(mode));
         document.body.setAttribute(MODE_ATTRIBUTE, mode);
+        syncThemeColor(mode);
         updateToggleButton(mode, announce);
+    }
+
+    /**
+     * The browser's own chrome (a phone's status and address bar) takes its
+     * colour from the two theme-color metas, which answer to the system
+     * preference, not to the site's toggle: a reader who chose dark on a light
+     * phone kept a white bar over a dark page. An explicit choice gives both
+     * metas its colour; "system" gives each its own back.
+     */
+    function syncThemeColor(mode) {
+        const metas = [...document.querySelectorAll('meta[name="theme-color"][media]')];
+        metas.forEach((meta) => {
+            if (!meta.dataset.schemeColor) meta.dataset.schemeColor = meta.content;
+        });
+        const chosen = metas.find((meta) => meta.getAttribute('media').includes(mode));
+        metas.forEach((meta) => {
+            meta.content = (chosen || meta).dataset.schemeColor;
+        });
     }
 
     /**
@@ -137,6 +175,14 @@
                 event.preventDefault();
                 cycleTheme();
             }
+        });
+
+        window.addEventListener('storage', (event) => {
+            // A null key: the whole storage was cleared.
+            if (event.key === STORAGE_KEY || event.key === null) adoptStoredMode();
+        });
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) adoptStoredMode();
         });
 
         // Follow OS changes live while in system mode.

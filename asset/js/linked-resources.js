@@ -57,8 +57,8 @@
     }
 
     // A reader who asked the browser to save data gets no speculative
-    // requests: the idle warm-up of the next page is a whole extra page
-    // render per visit, and on a metered connection it is theirs to pay for.
+    // requests: hovering a pager arrow is not yet asking for its page, and on
+    // a metered connection the response is theirs to pay for.
     function saveData() {
         const connection = navigator.connection;
         return Boolean(connection && connection.saveData);
@@ -169,12 +169,15 @@
             a.addEventListener('click', handleAjaxLink);
         });
 
-        // AJAX: pagination prev/next links. Also warm a prefetch on hover/focus
-        // so clicking the arrow reuses an already-fetched response.
+        // AJAX: the pager's links. Reaching for one (pointer over it, the start
+        // of a touch, keyboard focus) warms its page, so the click reuses a
+        // response already on its way. Nothing is fetched before that: warming
+        // the next page on every visit cost the server one extra page render
+        // per record view, for the few readers who turn the page.
         root.querySelectorAll('.linked-footer a.pagination-nav').forEach((a) => {
             a.addEventListener('click', handleAjaxLink);
             const warm = () => prefetch(composeUrl(root, a.href));
-            a.addEventListener('mouseenter', warm);
+            a.addEventListener('pointerenter', warm);
             a.addEventListener('focus', warm);
         });
 
@@ -182,18 +185,6 @@
         const pagerForm = root.querySelector('.linked-footer form.pager');
         if (pagerForm) {
             pagerForm.addEventListener('submit', handlePagerSubmit);
-        }
-
-        // Idle prefetch of the next page so the most common navigation (Next
-        // / Go-to-next-page) feels instant after the current page settles.
-        const nextLink = root.querySelector('.linked-footer a.pagination-nav.next');
-        if (nextLink) {
-            const schedule = window.requestIdleCallback
-                || ((cb) => window.setTimeout(cb, 500));
-            // A swap may have replaced this root before the browser was idle.
-            schedule(() => {
-                if (root.isConnected) prefetch(composeUrl(root, nextLink.href));
-            });
         }
     }
 
@@ -228,13 +219,27 @@
                 submitQuery(form);
             }, 300);
             input.addEventListener('input', handleInput);
+            const emptySearch = () => {
+                input.value = '';
+                submitQuery(form);
+            };
             input.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && input.value !== '') {
                     e.preventDefault();
-                    input.value = '';
-                    submitQuery(form);
+                    emptySearch();
                 }
             });
+            // The same for a reader without an Escape key. The stylesheet
+            // shows the button only while the field holds text; focus goes to
+            // the field first, because the button disappears with the text.
+            const clear = form.querySelector('.linked-resources__clear');
+            if (clear) {
+                clear.hidden = false;
+                clear.addEventListener('click', () => {
+                    input.focus();
+                    emptySearch();
+                });
+            }
         }
 
         if (sortSelect) {
@@ -320,7 +325,24 @@
         }
         if (active.matches('a.pagination-nav.next')) return ['a.pagination-nav.next', 'a.pagination-nav.previous'];
         if (active.matches('a.pagination-nav.previous')) return ['a.pagination-nav.previous', 'a.pagination-nav.next'];
+        // The ends turn themselves off by being used.
+        if (active.matches('a.pagination-nav.first')) return ['a.pagination-nav.next'];
+        if (active.matches('a.pagination-nav.last')) return ['a.pagination-nav.previous'];
         return null;
+    }
+
+    /**
+     * A full page load of `url`. After Back or Forward the address already IS
+     * `url`, and assigning the same address — with its #fragment — only
+     * scrolls: the page kept the other entry's rows under this one's URL.
+     */
+    function loadPage(url) {
+        const here = window.location.href.split('#')[0];
+        if (new URL(url, window.location.href).href.split('#')[0] === here) {
+            window.location.reload();
+        } else {
+            window.location.assign(url);
+        }
     }
 
     async function swapContent(rootId, url, options) {
@@ -473,7 +495,7 @@
                 return;
             }
             console.warn('[linked-resources] AJAX swap failed, falling back to full reload', err);
-            window.location.href = url;
+            loadPage(url);
         } finally {
             cancelDeadline();
             if (generation === requestGenerations.get(rootId)) {

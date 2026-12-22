@@ -25,7 +25,7 @@ $valueLang = $this->ValueLanguages();
 
 <?php $this->trigger('view.show.before'); ?>
 
-<?php echo $this->partial('common/resource-regions', ['resource' => $media]); ?>
+<?php echo $this->partial('common/resource-regions', ['resource' => $media, 'site' => $this->currentSite()]); ?>
 
 <p class="media-parent-item textcenter">
     <?php echo sprintf($this->escapeHtml($translate('Part of %s')), $item->link($item->displayTitle(null, $valueLang), null, $this->plugin('ResourceLanguage')->attributes($item))); ?>

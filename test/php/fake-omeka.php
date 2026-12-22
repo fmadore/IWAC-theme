@@ -431,6 +431,12 @@ final class Annotation
         return $this->values[$term][0] ?? null;
     }
 
+    /** Core's values(): the property rows, empty when the annotation holds none. */
+    public function values(): array
+    {
+        return valueRows($this->values);
+    }
+
     public function displayValues(): string
     {
         // Core passes the annotation as $resource; it carries no language or

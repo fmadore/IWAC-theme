@@ -39,9 +39,7 @@ final class PwaManifest extends AbstractHelper
         $icon = static fn (string $file): string => $view->assetUrl('img/pwa/' . $file);
         // Core's fulltext search lives at /index/search; a bare /search is
         // not a core route, so the old fallback opened a 404.
-        $searchUrl = $view->getHelperPluginManager()->has('iwacSearchUrl')
-            ? $view->iwacSearchUrl()
-            : $siteBase . 'index/search';
+        $searchUrl = $view->CollectionSearch() ?? $siteBase . 'index/search';
         // "Browse items" opens the browse page the navigation, breadcrumbs
         // and hero all lead to (/page/browse, /page/parcourir on the French
         // site), not the legacy /item grid; /item only when the site has no

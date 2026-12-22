@@ -19,8 +19,7 @@
  *   - AJAX answers. A request carrying X-Requested-With (linked-resources.js)
  *     is answered with the manifest's `xhr` page rendered for that exact URL,
  *     as layout.phtml's chrome-less fast path does, else with the whole page
- *     rendered for it; anything unrendered 404s (the script's idle prefetch
- *     of pages nobody rendered shows up as harmless 404s in the console);
+ *     rendered for it; anything unrendered 404s;
  *   - media files (/files/…), which are a neutral placeholder image.
  *
  * Every request to another origin is aborted and recorded: the theme must

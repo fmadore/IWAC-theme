@@ -5,6 +5,10 @@
  *
  * Expected variables:
  * - $resource: AbstractResourceEntityRepresentation
+ * - $site: the current site. Not used here, but core's blocks and the
+ *   modules' read it off the view (`$view->site`), and a partial's view holds
+ *   only what it was passed: without it core's "Item sets" and "Site pages"
+ *   blocks, both in the theme's default stack, failed the whole page.
  */
 $mainBlockContent = $this->resourcePageBlocks($resource);
 $mainHasBlocks = $mainBlockContent->hasBlocks();

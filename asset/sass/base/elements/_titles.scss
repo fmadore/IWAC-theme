@@ -31,6 +31,18 @@
     width: 100%;
 }
 
+// A listing or a search whose h1 opens the page, with no crumb or dateline
+// above it (/item, /item/search, core's search results): headings carry no top
+// margin of their own, so the title sat against the masthead's rule. The same
+// opening as the dateline's on a record page.
+#content > h1:first-child:not(.title) {
+    margin-block-start: var(--space-8);
+
+    @media (min-width: $md) {
+        margin-block-start: var(--space-10);
+    }
+}
+
 h1.title {
     font-size: var(--text-2xl);
     font-weight: 800;

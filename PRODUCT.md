@@ -91,10 +91,10 @@ the press register grounded in the collection's own material.
   clipboard, check2, book, bookmark, camera, newspaper, file-earmark-text,
   box-arrow-up-right, arrow-up, arrow-down) were converted the same way in 2.27, so
   every UI mask is Lucide; IwacVisualizations and IwacSearch draw the same set inline.
-  The theme toggle, language switcher, PWA install control and generic error page
-  were inline Bootstrap SVGs until 2.24 and are masks now (`contrast`, `sun`, `moon`,
-  `translate`, `download`, `triangle-alert`). The one deliberate exception is the
-  footer's seven brand marks (`footer.phtml`), still inlined: brand marks stay each
+  The theme toggle, language switcher and PWA install control were inline Bootstrap
+  SVGs until 2.24 and are masks now (`contrast`, `sun`, `moon`, `translate`,
+  `download`). The one deliberate exception is the
+  footer's seven brand marks (`helper/SocialLinks.php`), still inlined: brand marks stay each
   platform's own official logo, not a system glyph. The same rule covers the
   identifier marks, `doi.svg`, `wikidata.svg` and `orcid.svg`: each organisation's own full-colour logo
   (Wikimedia Commons, orcid.org), drawn as a background image before a DOI, Wikidata or ORCID value on the item page

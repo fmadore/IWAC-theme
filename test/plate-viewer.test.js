@@ -81,6 +81,63 @@ test('the series steps, bounds its ends, and announces position', () => {
     dom.window.close();
 });
 
+test('zoomed in, the keys pan the plate instead of leaving it; Home and End are its top and bottom', () => {
+    const { dom, doc } = aboutPage();
+    doc.querySelectorAll('.plate-trigger img').forEach((img) => {
+        Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 1200 });
+        Object.defineProperty(img, 'naturalHeight', { configurable: true, value: 800 });
+    });
+    doc.querySelectorAll('.plate-trigger')[0].click();
+    const dialog = doc.querySelector('dialog.plate-viewer');
+    const frame = dialog.querySelector('.plate-viewer__frame');
+    dialog.querySelector('.plate-viewer__plate').getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 200 });
+    Object.defineProperty(frame, 'clientHeight', { configurable: true, value: 200 });
+    Object.defineProperty(frame, 'scrollHeight', { configurable: true, value: 800 });
+    const counter = dialog.querySelector('.plate-viewer__counter-now');
+    const press = (key) => {
+        const event = new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        dialog.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+
+    dialog.querySelector('.plate-viewer__tool--zoom').click();
+    assert.ok(dialog.classList.contains('is-zoomed'));
+    frame.scrollLeft = 100;
+    frame.scrollTop = 100;
+    assert.equal(press('ArrowRight'), true);
+    assert.equal(frame.scrollLeft, 180);
+    press('ArrowUp');
+    assert.equal(frame.scrollTop, 20);
+    press('End');
+    assert.equal(frame.scrollTop, 820, 'the browser clamps it to the bottom');
+    assert.equal(counter.textContent, '1', 'still the same image');
+    assert.equal(press('Enter'), false, 'other keys are left alone');
+
+    dialog.querySelector('.plate-viewer__tool--zoom').click();
+    press('ArrowRight');
+    assert.equal(counter.textContent, '2', 'fitted, the arrows step again');
+    dom.window.close();
+});
+
+test('closing scrolls the page only when the reader stepped to another image', async () => {
+    const { dom, doc } = aboutPage();
+    const scrolled = [];
+    dom.window.Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this); };
+    const triggers = doc.querySelectorAll('.plate-trigger');
+    const close = async () => {
+        doc.querySelector('dialog.plate-viewer .plate-viewer__tool--close').click();
+        await new Promise((resolve) => { dom.window.setTimeout(resolve, 350); });
+    };
+    triggers[0].click();
+    await close();
+    assert.deepEqual(scrolled, []);
+    triggers[0].click();
+    doc.querySelector('.plate-viewer__step--next').click();
+    await close();
+    assert.deepEqual(scrolled, [triggers[1]]);
+    dom.window.close();
+});
+
 // Regression: the close flight fills forwards, so the next open cancels it to
 // clear the transform. An un-guarded oncancel handler ran finish() there and
 // closed the dialog milliseconds after showModal() opened it.

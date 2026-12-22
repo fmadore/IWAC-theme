@@ -33,8 +33,6 @@ test('latest linked-resource request wins and history tracks every root', async 
         debounce: (callback) => callback,
         onReady: (callback) => callback(),
     };
-    // The ledger's idle warm-up of its next page has its own tests below.
-    window.requestIdleCallback = () => {};
 
     const pending = [];
     window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
@@ -164,7 +162,6 @@ test('each root pages on its own, and Back and Forward restore each', async () =
         debounce: (callback) => callback,
         onReady: (callback) => callback(),
     };
-    window.requestIdleCallback = () => {};
 
     const pending = [];
     window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
@@ -237,7 +234,6 @@ function heldFetchRun() {
         debounce: (callback) => callback,
         onReady: (callback) => callback(),
     };
-    window.requestIdleCallback = () => {};
     const pending = [];
     window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
     const respond = async (url, name) => {
@@ -286,11 +282,10 @@ for (const order of ['ledger first', 'block first']) {
     });
 }
 
-function prefetchRun(saveData) {
+function prefetchRun(saveData, reach = () => {}) {
     const dom = fixtureDom('item-set.en');
     const { window } = dom;
     window.IWACUtils = { debounce: (callback) => callback, onReady: (callback) => callback() };
-    window.requestIdleCallback = (callback) => callback();
     if (saveData !== undefined) {
         Object.defineProperty(window.navigator, 'connection', { configurable: true, value: { saveData } });
     }
@@ -299,27 +294,31 @@ function prefetchRun(saveData) {
         fetched.push(String(url));
         return new Promise(() => {});
     };
+    // A browser with idle time to give must not be asked for any.
+    window.requestIdleCallback = (callback) => callback();
     runAsset(dom, 'linked-resources.js');
-    window.document.querySelectorAll('.linked-footer a.next').forEach((next) => {
-        next.dispatchEvent(new window.MouseEvent('mouseenter'));
-    });
+    window.document.querySelectorAll('.linked-footer a.next').forEach((next) => reach(next, window));
     dom.window.close();
     return fetched;
 }
 
-test('the next page is warmed in idle time', () => {
-    // Each root's, once: hovering the links afterwards reuses the warmed
-    // requests. The block's next page is its own (?lr_page=), not the ledger's.
+const hover = (next, window) => next.dispatchEvent(new window.PointerEvent('pointerenter'));
+
+test('a page is warmed when the reader reaches for its link, not before (regression: one extra render per visit)', () => {
+    assert.deepEqual(prefetchRun(undefined), [], 'a visit alone fetches nothing');
+    // Each root's own next page, once: the block's is ?lr_page=, not the ledger's.
     const warmed = [
         `${fixtureUrl('item-set.en')}?lr_page=2#resources-linked`,
         fixtureUrl('item-set.xhr-page-2.en'),
     ];
-    assert.deepEqual(prefetchRun(false), warmed);
-    assert.deepEqual(prefetchRun(undefined), warmed);
+    assert.deepEqual(prefetchRun(false, hover), warmed);
+    assert.deepEqual(prefetchRun(undefined, hover), warmed);
+    assert.deepEqual(prefetchRun(undefined, (next) => next.focus()), warmed);
+    assert.deepEqual(prefetchRun(undefined, (next, window) => { hover(next, window); next.focus(); }), warmed);
 });
 
 test('Save-Data turns off speculative page fetches', () => {
-    assert.deepEqual(prefetchRun(true), []);
+    assert.deepEqual(prefetchRun(true, hover), []);
 });
 
 // ---- The search and the sort ------------------------------------------------
@@ -329,7 +328,6 @@ function searchRun() {
     const dom = fixtureDom('item-set.en');
     const { window } = dom;
     window.IWACUtils = { debounce: (callback) => callback, onReady: (callback) => callback() };
-    window.requestIdleCallback = () => {};
     const pending = [];
     window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
     const respond = async (name) => {
@@ -446,12 +444,26 @@ test('a search that finds nothing says so', async () => {
     dom.window.close();
 });
 
+test('the clear button empties the search and leaves the reader in the field', async () => {
+    const { dom, doc, pending, respond, type } = searchRun();
+    const clear = () => doc.querySelector('#linked-resources .linked-resources__clear');
+    assert.equal(clear().hidden, false, 'the script turns the button on');
+    type('linked-resources', 'ramadan');
+    await respond('item-set.xhr-search.en');
+    clear().click();
+    const input = doc.querySelector('#linked-resources .linked-resources__search-input');
+    assert.equal(doc.activeElement, input);
+    assert.equal(input.value, '');
+    assert.equal(pending.length, 1);
+    assert.equal(new URL(pending[0].url).searchParams.has('lr_q'), false);
+    dom.window.close();
+});
+
 test("where IwacSearch covers the set, its surface replaces the ledger and the block still works", async () => {
     const dom = fixtureDom('item-set.search.en');
     const { window } = dom;
     const doc = window.document;
     window.IWACUtils = { debounce: (callback) => callback, onReady: (callback) => callback() };
-    window.requestIdleCallback = () => {};
     const pending = [];
     window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
     runAsset(dom, 'linked-resources.js');
@@ -474,7 +486,6 @@ function heldPage() {
     const dom = fixtureDom('item-set.en');
     const { window } = dom;
     window.IWACUtils = { debounce: (callback) => callback, onReady: (callback) => callback() };
-    window.requestIdleCallback = () => {};
     const pending = [];
     window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
     const respond = async (request, name) => {
@@ -525,7 +536,7 @@ test('a swap that answers after focus left the block does not pull focus back', 
 // ---- Stalled responses -------------------------------------------------------
 
 /**
- * item-set.en with the idle warm-up running, every fetch held (aborting
+ * item-set.en with both next pages warmed by hover, every fetch held (aborting
  * when its signal does), and the 15-second request deadlines captured so a
  * test can let them expire.
  */
@@ -533,7 +544,6 @@ function stalledRun() {
     const dom = fixtureDom('item-set.en');
     const { window } = dom;
     window.IWACUtils = { debounce: (callback) => callback, onReady: (callback) => callback() };
-    window.requestIdleCallback = (callback) => callback();
     const deadlines = new Map();
     let nextTimer = 1;
     window.setTimeout = (callback, delay) => {
@@ -558,6 +568,7 @@ function stalledRun() {
     const warnings = [];
     window.console.warn = (...args) => warnings.push(args.join(' '));
     runAsset(dom, 'linked-resources.js');
+    window.document.querySelectorAll('.linked-footer a.next').forEach((next) => hover(next, window));
     return { dom, window, doc: window.document, pending, expire, deadlines, warnings };
 }
 
@@ -572,7 +583,7 @@ test('a stalled prefetch gives way to a fresh request', async () => {
     await flush();
     assert.equal(ledger().getAttribute('aria-busy'), 'true');
 
-    // Both roots warmed their next page at load; their two deadlines run
+    // Both roots' next pages were warmed first; their two deadlines run
     // out, the swap's (set at the click) has time left.
     await expire(2);
     const fresh = pending.filter((request) => request.url === url);
@@ -609,7 +620,6 @@ test('a search still pausing when a facet swap lands does not undo that swap (re
         debounce: (callback) => (...args) => held.push(() => callback(...args)),
         onReady: (callback) => callback(),
     };
-    window.requestIdleCallback = () => {};
     const pending = [];
     window.fetch = (url) => new Promise((resolve) => pending.push({ url: String(url), resolve }));
     runAsset(dom, 'linked-resources.js');

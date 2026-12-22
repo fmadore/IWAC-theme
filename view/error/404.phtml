@@ -3,49 +3,31 @@
  * 404 Page Not Found error template
  */
 $translate = $this->plugin('translate');
-$escHtml = $this->plugin('escapeHtml');
-$escAttr = $this->plugin('escapeHtmlAttr');
 
 $this->htmlElement('body')->appendAttribute('class', 'error error-404');
 $this->headTitle($translate('Page not found'));
+
+// Omeka renders an error page from its exception listener, which gives the
+// content template no $site — only the layout gets one. The helper has it.
+$site = $this->currentSite();
 
 // "Browse items" leads where the navigation and breadcrumbs do — the site's
 // browse page (/page/browse, /page/parcourir) — not the legacy /item grid,
 // which stays the fallback for a site without that page.
 $browseUrl = null;
-if (isset($site)) {
+if ($site) {
     // Fetch the helper before naming its constant: Omeka loads the class on
     // that first fetch.
     $pageBySlug = $this->plugin('SitePageBySlug');
     $browsePage = $pageBySlug(\OmekaTheme\Helper\SitePageBySlug::BROWSE, $site);
     $browseUrl = $browsePage ? $browsePage->siteUrl() : $site->siteUrl() . '/item';
 }
-?>
 
-<div class="error-page">
-    <div class="error-page__content">
-        <?php // Decoration (a 15%-opacity watermark, 1.22:1): hidden from assistive
-              // tech, which otherwise read it as low-contrast content. The h1 says
-              // what it means. ?>
-        <span class="error-page__code" aria-hidden="true">404</span>
-        <h1 class="error-page__title"><?php echo $escHtml($translate('Page not found')); ?></h1>
-        <p class="error-page__message">
-            <?php echo $escHtml($translate('The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.')); ?>
-        </p>
-
-        <div class="error-page__actions">
-            <?php if (isset($site)): ?>
-                <a href="<?php echo $escAttr($site->siteUrl()); ?>" class="error-page__button error-page__button--primary">
-                    <?php echo $escHtml($translate('Go to homepage')); ?>
-                </a>
-                <a href="<?php echo $escAttr($browseUrl); ?>" class="error-page__button error-page__button--secondary">
-                    <?php echo $escHtml($translate('Browse items')); ?>
-                </a>
-            <?php else: ?>
-                <a href="/" class="error-page__button error-page__button--primary">
-                    <?php echo $escHtml($translate('Go to homepage')); ?>
-                </a>
-            <?php endif; ?>
-        </div>
-    </div>
-</div>
+echo $this->partial('common/error-page', [
+    'site' => $site,
+    'code' => '404',
+    'title' => $translate('Page not found'),
+    'message' => $translate('The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.'),
+    'search' => true,
+    'browseUrl' => $browseUrl,
+]);

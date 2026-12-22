@@ -100,6 +100,8 @@
         height: var(--size-control-lg);
         padding: var(--space-2) var(--space-3);
         padding-inline-start: calc(var(--space-3) + 18px + var(--space-2));
+        // Room for the clear button.
+        padding-inline-end: var(--size-control-lg);
         font-size: var(--text-sm);
         color: var(--ink);
         background-color: var(--surface);
@@ -124,6 +126,46 @@
             -webkit-appearance: none;
             appearance: none;
         }
+    }
+
+    // The browser's own clear mark is off (above): it differs by engine and
+    // Firefox has none. This one is on whenever the field holds text, and it
+    // is linked-resources.js that takes `hidden` off it.
+    .linked-resources__clear {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        width: var(--size-control-lg);
+        height: var(--size-control-lg);
+        padding: 0;
+        color: var(--muted);
+        border-color: transparent;
+
+        &[hidden] {
+            display: none;
+        }
+
+        &::before {
+            @include icon-mask("../img/x-close.svg", ButtonText);
+            content: "";
+            width: var(--text-base);
+            height: var(--text-base);
+        }
+
+        &:hover {
+            background: transparent;
+            border-color: transparent;
+            color: var(--ink-strong);
+        }
+
+        &:focus-visible {
+            outline: var(--focus-outline);
+            outline-offset: -4px;
+        }
+    }
+
+    .linked-resources__search-input:placeholder-shown ~ .linked-resources__clear {
+        display: none;
     }
 
     .linked-resources__sort {

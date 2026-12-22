@@ -39,7 +39,7 @@ use Omeka\Api\Representation\AbstractResourceEntityRepresentation;
  * block to its first page) cannot inherit a stale page number. On an item
  * set's page `page` is the ledger's, and the block neither reads nor drops it.
  */
-class LinkedResourcesPaging extends AbstractHelper
+final class LinkedResourcesPaging extends AbstractHelper
 {
     /** The block's page number. */
     public const PAGE = 'lr_page';
@@ -233,6 +233,34 @@ class LinkedResourcesPaging extends AbstractHelper
     public static function pageCount(int $total, int $perPage): int
     {
         return max(1, (int) ceil($total / max(1, $perPage)));
+    }
+
+    /**
+     * The Relation column of one row: the label of every property through which
+     * $item points at $objectId, as its template labels it.
+     *
+     * Only the properties core lists as relations of this resource are read
+     * ($relations: displaySubjectValues()' list for items, each with its
+     * `term`); a record's other values cannot hold the link, and resolving the
+     * target of each of them, for 25 records a page, was work for nothing.
+     *
+     * @param AbstractResourceEntityRepresentation $item
+     * @param list<array<string, mixed>> $relations
+     * @param callable(string): string $translate
+     */
+    public static function relationLabel(object $item, int $objectId, array $relations, callable $translate): string
+    {
+        $labels = [];
+        foreach (array_intersect_key($item->values(), array_flip(array_column($relations, 'term'))) as $property) {
+            foreach ($property['values'] as $value) {
+                $linked = $value->valueResource();
+                if ($linked && $linked->id() === $objectId) {
+                    $labels[] = $property['alternate_label'] ?: $translate($property['property']->label());
+                    break;
+                }
+            }
+        }
+        return implode(', ', array_unique($labels));
     }
 
     /**

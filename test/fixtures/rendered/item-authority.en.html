@@ -41,6 +41,17 @@
 				: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 			document.body.setAttribute('data-theme', theme);
 			document.body.setAttribute('data-theme-mode', manual ? stored : 'system');
+			// An explicit choice also colours the browser's own bar: see
+			// syncThemeColor() in js/theme-toggle.js.
+			if (manual) {
+				var metas = document.querySelectorAll('meta[name="theme-color"][media]');
+				var i, chosen = null;
+				for (i = 0; i < metas.length; i++) {
+					metas[i].setAttribute('data-scheme-color', metas[i].content);
+					if (metas[i].getAttribute('media').indexOf(stored) !== -1) { chosen = metas[i].content; }
+				}
+				for (i = 0; chosen && i < metas.length; i++) { metas[i].content = chosen; }
+			}
 		})();
 		</script>
 		<a id="skipnav" href="#content">Skip to main content</a>
@@ -231,7 +242,7 @@
         Type                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/67568"><span class="resource-name">Notice d’autorité</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property property--ai" data-property-term="dcterms:description">
         <dt>
@@ -240,7 +251,7 @@
                                             <dd class="value" lang="fr">
                                                     <span class="language">fr</span>
                                                                         <span class="value-content" dir="auto">Comité d’État burkinabè chargé d’organiser le pèlerinage à la Mecque, installé en décembre 2025 par le ministère de l’Administration territoriale pour les éditions 2026 et 2027. Il remplace le Comité national de suivi du pèlerinage, l’État reprenant l’organisation du hadj, et est présidé par Amadou Sidibé.</span>
-                                                                                        <div class="annotation-btn">
+                                                                                                        <div class="annotation-btn">
                         <button type="button" class="annotation-trigger" aria-expanded="false" aria-controls="value-annotation-110401" aria-label="Show annotation">
                             <span class="o-icon-annotation" aria-hidden="true"></span>
                         </button>
@@ -254,7 +265,7 @@
         AI Model - Description                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/125262"><span class="resource-name">Claude Opus 5.5</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
 </dl>
                             </div>
@@ -264,7 +275,7 @@
                                             <dd class="value" lang="en">
                                                     <span class="language">en</span>
                                                                         <span class="value-content" dir="auto">Burkinabè state committee organising the pilgrimage to Mecca, installed in December 2025 by the Ministry of Territorial Administration for the 2026 and 2027 seasons. It replaces the national pilgrimage follow-up committee as the State takes back the organisation of the hajj, and is chaired by Amadou Sidibé.</span>
-                                                                                        <div class="annotation-btn">
+                                                                                                        <div class="annotation-btn">
                         <button type="button" class="annotation-trigger" aria-expanded="false" aria-controls="value-annotation-110402" aria-label="Show annotation">
                             <span class="o-icon-annotation" aria-hidden="true"></span>
                         </button>
@@ -278,7 +289,7 @@
         AI Model - Description                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/125262"><span class="resource-name">Claude Opus 5.5</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
 </dl>
                             </div>
@@ -291,21 +302,21 @@
         Is Part Of                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/15834"><span class="resource-name">Organisation islamique</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:spatial">
         <dt>
         Spatial Coverage                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/1287"><span class="resource-name">Burkina Faso</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:identifier">
         <dt>
         Identifier                        </dt>
                                             <dd class="value uri">
                                                                                         <span class="value-content"><a class="uri-value-link ext-id ext-id--wikidata" href="https://www.wikidata.org/wiki/Q131234567" target="_blank" rel="noopener" dir="ltr"><span class="ext-id__mark" role="img" aria-label="Wikidata" title="Wikidata"></span><span class="ext-id__id" translate="no">Q131234567</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
 </dl>
             </div>
@@ -436,10 +447,11 @@
 </footer>
 		<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top"></button>
 
-		<script src="/themes/IWAC-theme/asset/js/dist/utils.min.js"></script>
-<script src="/themes/IWAC-theme/asset/js/dist/script.min.js"></script>
+				<script src="/themes/IWAC-theme/asset/js/dist/utils.min.js"></script>
+		<script src="/themes/IWAC-theme/asset/js/dist/header.min.js"></script>
+<script src="/themes/IWAC-theme/asset/js/dist/back-to-top.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/navigation.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/theme-toggle.min.js"></script>
-<script src="/themes/IWAC-theme/asset/js/dist/pagination-scroll.min.js"></script>
+<script src="/themes/IWAC-theme/asset/js/dist/annotations.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/pwa-install.min.js"></script>	</body>
 </html>

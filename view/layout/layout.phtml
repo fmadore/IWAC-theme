@@ -123,39 +123,17 @@ $this->headScript()->prependFile($this->assetUrl('vendor/jquery/jquery.min.js', 
 $this->jsTranslate();
 $this->trigger('view.layout');
 
-// The theme fully owns the language switcher: a custom template (inline SVG +
-// text codes, no country flags) styled entirely from this theme's style.css.
-// So the Internationalisation module's render-blocking flag-icon sprite AND its
-// language-switcher.css (which styles the module's default markup we replaced)
-// are dead weight on every page. Drop both from the <head>.
-try {
-    $headLinkContainer = $this->headLink()->getContainer();
-    $deadCssKeys = [];
-    foreach ($headLinkContainer as $key => $item) {
-        if (!isset($item->href)) {
-            continue;
-        }
-        $href = (string) $item->href;
-        if (strpos($href, 'flag-icon') !== false
-            || strpos($href, 'Internationalisation/asset/css/language-switcher') !== false
-        ) {
-            $deadCssKeys[] = $key;
-        }
-    }
-    foreach ($deadCssKeys as $key) {
-        unset($headLinkContainer[$key]);
-    }
-} catch (\Throwable $e) {
-    // Non-fatal: if the placeholder shape changes upstream, keep the stylesheets.
-}
+// The Internationalisation module's flag and switcher stylesheets, which the
+// theme's own language switcher replaces (helper/PruneHeadStyles.php).
+$this->PruneHeadStyles($this->headLink()->getContainer());
 
 // Take every parser-blocking script — jQuery, global.js, each module's classic
 // scripts and the inline blocks between them — out of the <head>, in order, to
 // print at the end of <body> (see the note beside the jQuery prependFile()
 // above, and helper/MoveBlockingHeadScripts.php for what stays and why). Done
 // here, after view.layout has let every module enqueue, rather than at each
-// enqueue site, because the modules own those; this is the same "the theme
-// knows what its own <head> needs" pass as the dead-CSS filter above.
+// enqueue site, because the modules own those; the same reason as
+// the stylesheet pass above.
 //
 // The pass also serves the theme's minified citation.js (asset/js/dist/, see
 // scripts/build-js.js) in place of the source file IWAC-SEO enqueues.
@@ -245,32 +223,7 @@ if ($layoutIsHomepage) {
 		<?php endif; ?>
 
 		<?php if ($pwaEnabled): ?>
-		<?php // PWA: icons, status-bar theming, and the manifest data island.
-		      // js/pwa-install.js (loaded at body end) turns the island into a
-		      // same-origin blob: manifest and wires the footer install button.
-		      //
-		      // The two theme-color values are --surface, one per scheme. A
-		      // <meta> can't read a custom property, so these are copies — but
-		      // they are ASSERTED copies: scripts/check-token-usage.js (the
-		      // `npm run check:tokens` gate) parses them out of this file and
-		      // fails on any disagreement with tokens.json. Change --surface and
-		      // the gate tells you to change these too. ?>
-		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfcfb">
-		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#110c08">
-		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-status-bar-style" content="default">
-		<meta name="apple-mobile-web-app-title" content="<?php echo $this->escapeHtmlAttr($pwaManifest['short_name']); ?>">
-		<?php // The scalable favicon, listed FIRST so engines that support SVG
-		      // icons take it; Safari and older engines ignore an image/svg+xml
-		      // icon and fall through to the PNGs below, which look the same.
-		      // The whole set stays light in both colour schemes — see
-		      // faviconSvg() in scripts/gen-pwa-icons.js for why. ?>
-		<link rel="icon" type="image/svg+xml" sizes="any" href="<?php echo $this->escapeHtmlAttr($this->assetUrl('img/pwa/favicon.svg')); ?>">
-		<link rel="icon" type="image/png" sizes="32x32" href="<?php echo $this->escapeHtmlAttr($this->assetUrl('img/pwa/favicon-32.png')); ?>">
-		<link rel="icon" type="image/png" sizes="16x16" href="<?php echo $this->escapeHtmlAttr($this->assetUrl('img/pwa/favicon-16.png')); ?>">
-		<link rel="apple-touch-icon" sizes="180x180" href="<?php echo $this->escapeHtmlAttr($this->assetUrl('img/pwa/apple-touch-icon.png')); ?>">
-		<script type="application/json" id="iwac-pwa-manifest"><?php echo json_encode($pwaManifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>
+		<?php echo $this->partial('common/head-pwa', ['manifest' => $pwaManifest]); ?>
 		<?php endif; ?>
 	</head>
 
@@ -289,6 +242,17 @@ if ($layoutIsHomepage) {
 				: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 			document.body.setAttribute('data-theme', theme);
 			document.body.setAttribute('data-theme-mode', manual ? stored : 'system');
+			// An explicit choice also colours the browser's own bar: see
+			// syncThemeColor() in js/theme-toggle.js.
+			if (manual) {
+				var metas = document.querySelectorAll('meta[name="theme-color"][media]');
+				var i, chosen = null;
+				for (i = 0; i < metas.length; i++) {
+					metas[i].setAttribute('data-scheme-color', metas[i].content);
+					if (metas[i].getAttribute('media').indexOf(stored) !== -1) { chosen = metas[i].content; }
+				}
+				for (i = 0; chosen && i < metas.length; i++) { metas[i].content = chosen; }
+			}
 		})();
 		</script>
 		<a id="skipnav" href="#content"><?php echo $this->escapeHtml($this->translate('Skip to main content')); ?></a>
@@ -317,54 +281,29 @@ if ($layoutIsHomepage) {
 		<button type="button" id="back-to-top" class="back-to-top" aria-label="<?php echo $this->escapeHtmlAttr($this->translate('Back to top')); ?>"></button>
 
 		<?php
-		if ($pwaEnabled) {
-			// Loaded at body end like the theme's other vanilla scripts (order:
-			// utils.js first — see the prepend chain below). Self-guards if the
-			// manifest island or install button is absent.
-			$this->inlineScript()->prependFile($this->assetUrl('js/dist/pwa-install.min.js'));
-		}
-		// Page-specific scripts load only where their subject is on the page.
-		// Both already no-op without a target, but they were downloaded and
-		// parsed on every page — together ~36 KB of the ~74 KB of theme script
-		// each visitor paid for, on pages with no Asset block and no viewer.
-		// The content is rendered before the layout, so the check is exact:
-		// the plate viewer only ever binds `.block-asset .asset > img`, and
-		// every Mirador mount carries "mirador" in its class or id.
-		$pageContent = (string) $this->content;
-		if (strpos($pageContent, 'block-asset') !== false) {
-			$this->inlineScript()->prependFile($this->assetUrl('js/dist/plate-viewer.min.js'));
-		}
-		if (stripos($pageContent, 'mirador') !== false) {
-			$this->inlineScript()->prependFile($this->assetUrl('js/dist/mirador-theme-sync.min.js'));
-			// The words of the tools the script prints under the viewer. The
-			// viewer's block is the Mirador module's markup, so there is no
-			// theme template of its own for them to ride on; the script falls
-			// back to English without this island.
-			$miradorStrings = [
-				'tools'        => $this->translate('Reuse these images'),
-				'manifest'     => $this->translate('IIIF manifest'),
-				'manifestHint' => $this->translate('Open the IIIF manifest, or drag this link into another IIIF viewer'),
-				'copy'         => $this->translate('Copy manifest link'),
-				'copied'       => $this->translate('Copied'),
-				'copyFailed'   => $this->translate('Copy failed'),
-				'pdf'          => $this->translate('Download PDF'),
-			];
-			?>
-		<script type="application/json" id="iwac-mirador-strings"><?php echo json_encode($miradorStrings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>
-			<?php
-		}
+		// utils.js runs first of all: the theme's own scripts below, and
+		// citation.js, which IWAC-SEO enqueues in the <head> and which
+		// therefore comes with the head's scripts, are written against it.
+		?>
+		<script src="<?php echo $this->escapeHtmlAttr($this->assetUrl('js/dist/utils.min.js')); ?>"></script>
+		<?php
 		// The head's parser-blocking scripts, taken out of the <head> by the
-		// MoveBlockingHeadScripts pass, run first: ahead of the body's own, as
+		// MoveBlockingHeadScripts pass, run next: ahead of the body's own, as
 		// they did from the <head>. headScript() renders them so they are
 		// printed exactly as it printed them there.
 		$this->headScript()->getContainer()->exchangeArray($bodyEndScripts);
 		echo $this->headScript();
-		echo $this->inlineScript()
-			->prependFile($this->assetUrl('js/dist/pagination-scroll.min.js'))
-			->prependFile($this->assetUrl('js/dist/theme-toggle.min.js'))
-			->prependFile($this->assetUrl('js/dist/navigation.min.js'))
-			->prependFile($this->assetUrl('js/dist/script.min.js'))
-			->prependFile($this->assetUrl('js/dist/utils.min.js'));
+
+		// Then the theme's, ahead of those the page's own templates appended.
+		// Which ones this page needs: helper/PageScripts.php.
+		$pageScripts = $this->PageScripts((string) $this->content, $pwaEnabled);
+		if (in_array('mirador-theme-sync', $pageScripts, true)) {
+			echo $this->partial('common/mirador-strings');
+		}
+		foreach (array_reverse($pageScripts) as $script) {
+			$this->inlineScript()->prependFile($this->assetUrl('js/dist/' . $script . '.min.js'));
+		}
+		echo $this->inlineScript();
 		?>
 	</body>
 </html>

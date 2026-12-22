@@ -6,12 +6,7 @@ $this->htmlElement('body')->appendAttribute('class', 'index search');
 
 $valueLang = $this->ValueLanguages();
 
-$decoration = $this->themeSetting('image_decoration');
-$decorationClass = '';
-
-if (is_array($decoration) && in_array('media', $decoration)) {
-    $decorationClass = 'decoration decoration--thumbnail';
-}
+$decorationClass = $this->ImageDecoration(true);
 ?>
 
 <?php echo $this->pageTitle(sprintf($translate('Search results for “%s”'), $query)); ?>

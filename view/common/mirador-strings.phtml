@@ -1,0 +1,19 @@
+<?php
+/**
+ * The words of the tools mirador-theme-sync.js prints under the viewer. The
+ * viewer's block is the Mirador module's markup, so there is no theme template
+ * of its own for them to ride on; the script falls back to English without
+ * this island.
+ */
+$translate = $this->plugin('translate');
+$strings = [
+    'tools' => $translate('Reuse these images'),
+    'manifest' => $translate('IIIF manifest'),
+    'manifestHint' => $translate('Open the IIIF manifest, or drag this link into another IIIF viewer'),
+    'copy' => $translate('Copy manifest link'),
+    'copied' => $translate('Copied'),
+    'copyFailed' => $translate('Copy failed'),
+    'pdf' => $translate('Download PDF'),
+];
+?>
+<script type="application/json" id="iwac-mirador-strings"><?php echo json_encode($strings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>

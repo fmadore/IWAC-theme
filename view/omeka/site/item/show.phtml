@@ -38,7 +38,7 @@ $valueLang = $this->ValueLanguages();
 
 <?php $this->trigger('view.show.before'); ?>
 
-<?php echo $this->partial('common/resource-regions', ['resource' => $item]); ?>
+<?php echo $this->partial('common/resource-regions', ['resource' => $item, 'site' => $this->currentSite()]); ?>
 
 <?php
 // The "How to cite" panel is a resource page block ("How to cite", provided by

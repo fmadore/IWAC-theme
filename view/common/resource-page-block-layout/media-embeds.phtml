@@ -1,5 +1,4 @@
 <?php
-$decoration = $this->themeSetting('image_decoration');
 
 // Two media kinds are rendered by dedicated blocks and skipped here, so an item
 // with both blocks enabled never gets two players over the same source: web
@@ -15,7 +14,7 @@ foreach ($resource->media() as $media) {
 }
 ?>
 <?php if ($resourceMedia): ?>
-<div class="media-embeds <?php echo is_array($decoration) && in_array('media', $decoration) ? 'decoration' : ''; ?>">
+<div class="media-embeds <?php echo $this->ImageDecoration(); ?>">
     <?php foreach ($resourceMedia as $media): ?>
     <?php echo $media->render(); ?>
     <?php endforeach; ?>

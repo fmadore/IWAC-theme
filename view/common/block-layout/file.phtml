@@ -1,6 +1,5 @@
 <?php
 $hyperlink  = $this->plugin('hyperlink');
-$decoration = $this->themeSetting('image_decoration');
 $classes    = $classes ?? [];
 $valueLang  = $this->ValueLanguages();
 if (isset($alignmentClass)) {
@@ -13,7 +12,7 @@ if (isset($alignmentClass)) {
     <?php foreach($attachments as $attachment): ?>
         <?php $item = $attachment->item(); ?>
         <?php if (empty($item)) continue; ?>
-        <div class="item resource <?php echo is_array($decoration) && in_array('media', $decoration) ? 'decoration' : ''; ?>">
+        <div class="item resource <?php echo $this->ImageDecoration(); ?>">
             <?php
             $media = $attachment->media() ?: $item->primaryMedia();
             if ($media):
@@ -52,9 +51,10 @@ if (isset($alignmentClass)) {
             endif;
             ?>
             <?php if ($showTitleOption === 'item_title'): ?>
-                <h3><?php echo $item->link($item->displayTitle(null, $valueLang)); ?></h3>
+                <?php // Titles in the record's language, as on its own page (helper/ResourceLanguage.php). ?>
+                <h3><?php echo $item->link($item->displayTitle(null, $valueLang), null, $this->plugin('ResourceLanguage')->attributes($item)); ?></h3>
             <?php elseif ($showTitleOption === 'file_name' && $media): ?>
-                <h3><?php echo $this->escapeHtml($media->displayTitle(null, $valueLang)); ?></h3>
+                <h3<?php echo $this->ResourceLanguage($media, true); ?>><?php echo $this->escapeHtml($media->displayTitle(null, $valueLang)); ?></h3>
             <?php endif; ?>
             <?php $caption = $attachment->caption(); ?>
             <?php if ($caption): ?>

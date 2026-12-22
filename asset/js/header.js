@@ -1,7 +1,13 @@
+/**
+ * The masthead: it slides away on scroll-down and comes back on scroll-up,
+ * anchor jumps land below it, the open menu drawer hangs from its bottom edge,
+ * and its language switcher is a disclosure. (The menus themselves are
+ * navigation.js's.)
+ */
 (function () {
 'use strict';
 
-const freedomScripts = () => {
+function initHeader() {
 
     const mainHeader = document.querySelector('.main-header');
     const mainHeaderMainBar = document.querySelector('.main-header__main-bar');
@@ -41,7 +47,7 @@ const freedomScripts = () => {
 
     function onScroll(scrollPos) {
         // Header chrome can be absent on minimal pages; bail safely so the
-        // rest of freedomScripts (annotations, language switcher) still binds.
+        // rest of this file still binds.
         if (!mainHeader || !mainHeaderMainBar || !menuDrawer) {
             return;
         }
@@ -98,40 +104,12 @@ const freedomScripts = () => {
         if (!ticking) {
             window.requestAnimationFrame(() => {
                 onScroll(lastKnownScrollPosition);
-                syncBackToTop(lastKnownScrollPosition);
                 ticking = false;
             });
 
             ticking = true;
         }
     }, { passive: true });
-
-    // Back to top — appears once the page has scrolled past ~a viewport.
-    // Toggled outside onScroll, which early-returns while an input is
-    // focused or header chrome is absent.
-
-    const backToTop = document.getElementById('back-to-top');
-
-    function syncBackToTop(scrollPos) {
-        if (!backToTop) {
-            return;
-        }
-        backToTop.classList.toggle('is-visible', scrollPos > Math.max(600, window.innerHeight * 0.75));
-    }
-
-    if (backToTop) {
-        backToTop.addEventListener('click', () => {
-            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-            // Park focus on the page-top landmark so keyboard users don't
-            // tab onward from a control that just hid itself.
-            const content = document.getElementById('content');
-            if (content) {
-                content.focus({ preventScroll: true });
-            }
-        });
-        syncBackToTop(window.scrollY);
-    }
 
     // Resize Events
 
@@ -194,9 +172,10 @@ const freedomScripts = () => {
             return;
         }
         lastMenuTop = menuTop;
+        // The stylesheet places and sizes the drawer from this one figure
+        // (_menu-drawer.scss), in dvh: an inline height in vh reached under a
+        // phone's address bar and hid the last entries.
         menuDrawer.style.setProperty('--menu-drawer-top', menuTop + 'px');
-        menuDrawer.style.top = menuTop + 'px';
-        menuDrawer.style.height = 'calc(100vh - ' + menuTop + 'px)';
     }
 
     // The drawer is opened by navigation.js (it adds .toggled). Watch for that
@@ -215,140 +194,18 @@ const freedomScripts = () => {
         }
     }
 
-    // Annotations tooltip - click toggle and positioning
+    // Initial header sync. Must stay LAST: onResize() reaches through onScroll
+    // into syncMenuDrawer, so every `let` above has to be past its temporal
+    // dead zone before it runs. Only the `function` declarations hoist.
+    onResize();
+}
 
-    const annotationBtns = document.querySelectorAll('.annotation-btn');
-
-    function closeAllAnnotations(except = null) {
-        annotationBtns.forEach((btn) => {
-            if (btn !== except) {
-                btn.classList.remove('is-active');
-                const trigger = btn.querySelector('.annotation-trigger');
-                if (trigger) {
-                    trigger.setAttribute('aria-expanded', 'false');
-                }
-                const tooltip = btn.querySelector('.annotation-tooltip');
-                if (tooltip) tooltip.setAttribute('aria-hidden', 'true');
-            }
-        });
-    }
-
-    const annotationPositioners = [];
-
-    annotationBtns.forEach((annotationBtn) => {
-        const annotationTooltip = annotationBtn.querySelector('.annotation-tooltip');
-        const annotationTooltipWrapper = annotationTooltip?.querySelector('.annotation-tooltip__wrapper');
-        const trigger = annotationBtn.querySelector('.annotation-trigger');
-
-        if (!annotationTooltip || !annotationTooltipWrapper) return;
-
-        // Click to toggle (for mobile and accessibility)
-        if (trigger) {
-            trigger.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const isActive = annotationBtn.classList.contains('is-active');
-
-                closeAllAnnotations(annotationBtn);
-
-                if (!isActive) {
-                    annotationBtn.classList.add('is-active');
-                    trigger.setAttribute('aria-expanded', 'true');
-                    annotationTooltip.setAttribute('aria-hidden', 'false');
-                    setAnnotationTooltipPos();
-                } else {
-                    annotationBtn.classList.remove('is-active');
-                    trigger.setAttribute('aria-expanded', 'false');
-                    annotationTooltip.setAttribute('aria-hidden', 'true');
-                }
-            });
-        }
-
-        // Position tooltip on hover (mouseenter: fires once, doesn't bubble
-        // from children, so no repeated layout reads / thrash on hover).
-        annotationBtn.addEventListener('mouseenter', setAnnotationTooltipPos);
-
-        function setAnnotationTooltipPos() {
-            const annotationBtnOffset = annotationBtn.getBoundingClientRect();
-            const { top, left } = annotationBtnOffset;
-            const visualViewport = window.visualViewport;
-            const viewportLeft = visualViewport ? visualViewport.offsetLeft : 0;
-            const viewportWidth = (visualViewport && visualViewport.width)
-                || document.documentElement.clientWidth
-                || window.innerWidth;
-            // The wrapper uses --space-4 as both padding and the intended
-            // viewport gutter. Reading its computed padding resolves rem to px.
-            const gutter = parseFloat(window.getComputedStyle(annotationTooltipWrapper).paddingInlineStart) || 16;
-            const panelWidth = annotationTooltipWrapper.offsetWidth;
-            const minimumLeft = viewportLeft + gutter;
-            const maximumLeft = Math.max(
-                minimumLeft,
-                viewportLeft + viewportWidth - panelWidth - gutter
-            );
-            const panelLeft = Math.min(Math.max(left, minimumLeft), maximumLeft);
-
-            // Every read before the first write, so positioning costs one
-            // layout. Header chrome can be absent on minimal pages. Its
-            // viewport bottom, like `top`: the sticky masthead's offsetTop is
-            // document-relative and grows with the scroll, which once forced
-            // every panel below its trigger and off the bottom of the screen.
-            const headerClearance = mainHeader ? Math.max(0, mainHeader.getBoundingClientRect().bottom) : 0;
-            const panelHeight = annotationTooltipWrapper.offsetHeight;
-
-            // Convert the viewport-clamped coordinate back into the absolute
-            // offset expected inside .annotation-btn.
-            annotationTooltip.style.left = (panelLeft - left) + 'px';
-
-            if ((top - headerClearance) < (panelHeight + 15)) {
-                annotationTooltip.style.bottom = (- panelHeight - 20) + 'px';
-            } else {
-                // Above: the stylesheet's `bottom: calc(100% + --space-2)`
-                // clears the trigger. An inline 10px measured from the
-                // button's own bottom edge laid the panel over it.
-                annotationTooltip.style.bottom = '';
-            }
-        }
-
-        annotationPositioners.push({ annotationBtn, setAnnotationTooltipPos });
-    });
-
-    // Re-clamp an open panel after rotation, browser-chrome resizing, or zoom.
-    // Closed panels remain display:none and cause no layout reads.
-    function repositionOpenAnnotations() {
-        annotationPositioners.forEach(({ annotationBtn, setAnnotationTooltipPos }) => {
-            if (annotationBtn.classList.contains('is-active') || annotationBtn.matches(':hover')) {
-                setAnnotationTooltipPos();
-            }
-        });
-    }
-
-    window.addEventListener('resize', repositionOpenAnnotations, { passive: true });
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', repositionOpenAnnotations, { passive: true });
-    }
-
-    // Close annotations when clicking outside
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.annotation-btn')) {
-            closeAllAnnotations();
-        }
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        const activeAnnotation = document.querySelector('.annotation-btn.is-active');
-        if (!activeAnnotation) return;
-        const trigger = activeAnnotation.querySelector('.annotation-trigger');
-        closeAllAnnotations();
-        if (trigger) trigger.focus();
-    });
-
-    // Language Switcher dropdown functionality
-
+function initLanguageSwitcher() {
     const languageSwitcher = document.querySelector('[data-language-switcher]');
-    
+
     if (languageSwitcher) {
         const toggleBtn = languageSwitcher.querySelector('.language-switcher__toggle');
-        
+
         if (toggleBtn) {
             // Claim the component: the CSS reveals the panel on :focus-within
             // only while this class is absent. That fallback exists for the
@@ -364,7 +221,7 @@ const freedomScripts = () => {
             toggleBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const isOpen = languageSwitcher.classList.contains('is-open');
-                
+
                 if (isOpen) {
                     closeLanguageSwitcher();
                 } else {
@@ -394,12 +251,10 @@ const freedomScripts = () => {
             }
         }
     }
-
-    // Initial header sync. Must stay LAST: onResize() reaches through onScroll
-    // into syncMenuDrawer, so every `let` above has to be past its temporal
-    // dead zone before it runs. Only the `function` declarations hoist.
-    onResize();
 }
 
-IWACUtils.onReady(freedomScripts);
+IWACUtils.onReady(() => {
+    initHeader();
+    initLanguageSwitcher();
+});
 })();

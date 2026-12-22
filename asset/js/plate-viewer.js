@@ -57,6 +57,8 @@
     const ZOOM_THRESHOLD = 1.25;
     const SWIPE_MIN_PX = 48;
     const DRAG_SLOP_PX = 6;
+    // One arrow press over a zoomed plate.
+    const PAN_PX = 80;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -72,6 +74,7 @@
 
         let viewer = null;
         let current = -1;
+        let openedAt = -1;
         let zoomed = false;
         let plateAnimation = null;
         // A close in flight: a second close (Escape, then a click on the
@@ -310,6 +313,13 @@
                 if (closing || event.altKey || event.ctrlKey || event.metaKey) {
                     return;
                 }
+                // Zoomed in, the keys move over the plate, as dragging it does:
+                // they stepped to the next image, so a keyboard reader could
+                // enlarge a page but only ever read its middle.
+                if (zoomed) {
+                    if (pan(event.key)) { event.preventDefault(); }
+                    return;
+                }
                 if (event.key === 'ArrowLeft') {
                     if (step(-1)) { event.preventDefault(); }
                 } else if (event.key === 'ArrowRight') {
@@ -335,6 +345,26 @@
             window.addEventListener('resize', utils.debounce
                 ? utils.debounce(onResize, 150)
                 : onResize);
+        }
+
+        function pan(key) {
+            const frame = viewer.frame;
+            const move = {
+                ArrowLeft: [-PAN_PX, 0],
+                ArrowRight: [PAN_PX, 0],
+                ArrowUp: [0, -PAN_PX],
+                ArrowDown: [0, PAN_PX],
+                PageUp: [0, -frame.clientHeight],
+                PageDown: [0, frame.clientHeight],
+                Home: [0, -frame.scrollHeight],
+                End: [0, frame.scrollHeight]
+            }[key];
+            if (!move) {
+                return false;
+            }
+            frame.scrollLeft += move[0];
+            frame.scrollTop += move[1];
+            return true;
         }
 
         function onResize() {
@@ -579,6 +609,7 @@
 
             const from = plate.img.getBoundingClientRect();
             show(index);
+            openedAt = index;
             viewer.dialog.showModal();
             lockScroll();
             // showModal() lands focus on the first tabbable control, which is
@@ -605,9 +636,10 @@
             // Unlock before measuring: the series may have walked several
             // plates down the page, and the thumbnail this one flies home to
             // has to be on screen and at its final position first. The scrim is
-            // still opaque, so the scroll is never seen.
+            // still opaque, so the scroll is never seen. A reader who stepped
+            // nowhere is already where they opened it: the page stays put.
             unlockScroll();
-            if (trigger) {
+            if (trigger && current !== openedAt) {
                 trigger.scrollIntoView({ block: 'center', behavior: 'instant' });
             }
 

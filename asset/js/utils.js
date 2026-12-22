@@ -54,13 +54,22 @@
     /**
      * Copy text to the clipboard, resolving on success. The async Clipboard
      * API needs a secure context and permission; a hidden textarea and
-     * execCommand cover the rest.
+     * execCommand cover the rest — where the API is missing, and where it is
+     * there but refuses (a permissions policy, an embedding frame, a browser
+     * that wants the document focused).
      */
     function copyText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            return navigator.clipboard.writeText(text);
+            return navigator.clipboard.writeText(text).catch(function () {
+                return copyWithCommand(text);
+            });
         }
+        return copyWithCommand(text);
+    }
+
+    function copyWithCommand(text) {
         return new Promise(function (resolve, reject) {
+            const focused = document.activeElement;
             let field = null;
             try {
                 field = document.createElement('textarea');
@@ -69,6 +78,8 @@
                 field.style.position = 'absolute';
                 field.style.left = '-9999px';
                 document.body.appendChild(field);
+                // select() alone does not take focus everywhere.
+                field.focus({ preventScroll: true });
                 field.select();
                 if (document.execCommand('copy')) {
                     resolve();
@@ -79,6 +90,8 @@
                 reject(error);
             } finally {
                 if (field && field.parentNode) field.parentNode.removeChild(field);
+                // Selecting the field took focus from the button pressed.
+                if (focused && focused.focus) focused.focus({ preventScroll: true });
             }
         });
     }

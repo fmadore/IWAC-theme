@@ -22,9 +22,10 @@
     }
 
     select {
-        min-width: 100px;
-        padding-inline-end: 45px;
+        // The arrow is 12px wide, 15px from the edge (_fields.scss).
+        padding-inline-end: var(--space-8);
         width: auto;
+        min-width: 0;
     }
 
     // Grid / list: an in-panel view switch, so the chip grammar — the current
@@ -72,8 +73,26 @@
         margin-inline-start: auto;
         max-width: 100%;
 
+        // One row, one height: the button stood 6px taller than its selects.
         button {
-            padding: var(--space-3) var(--space-4);
+            height: var(--size-control-lg);
+            padding: 0 var(--space-4);
+        }
+
+        // On a phone the property takes a line of its own; squeezed three to
+        // a line, the order read "Descen…".
+        @media (max-width: #{$sm - 1px}) {
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            width: 100%;
+
+            select {
+                flex: 1 1 auto;
+            }
+
+            select[name="sort_by"] {
+                flex-basis: 100%;
+            }
         }
     }
 

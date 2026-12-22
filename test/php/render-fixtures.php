@@ -822,6 +822,17 @@ function overviewPage(): array
     );
 }
 
+/**
+ * A 404, as Omeka renders it: the content template gets no $site, only the
+ * layout does.
+ */
+function notFoundPage(string $locale): array
+{
+    return page($locale, ['en' => '/s/westafrica/page/no-such-page', 'fr' => '/s/afrique_ouest/page/no-such-page'], [], [],
+        static fn (FakeView $view): string => $view->render('error/404.phtml'),
+    );
+}
+
 /** name => renderer. A test names the fixture; manifest.json says where it lives. */
 function fixtures(): array
 {
@@ -840,6 +851,8 @@ function fixtures(): array
         // (its search, then its order — the select always has a value), and
         // the ledger's title row.
         'item-set.xhr-search.en' => static fn () => itemSetPage(['lr_q' => 'ramadan', 'lr_sort' => 'date-desc'], true),
+        // The search emptied again: the order stays in the form.
+        'item-set.xhr-search-cleared.en' => static fn () => itemSetPage(['lr_sort' => 'date-desc'], true),
         'item-set.xhr-search-none.en' => static fn () => itemSetPage(['lr_q' => 'zzz', 'lr_sort' => 'date-desc'], true),
         'item-set.xhr-sort-title.en' => static fn () => itemSetPage(['lr_sort' => 'title-asc'], true),
         'item-set.xhr-ledger-search.en' => static fn () => itemSetPage(['property' => ['title' => [
@@ -864,6 +877,8 @@ function fixtures(): array
         'page-about.fr' => static fn () => aboutPage('fr'),
         'page-exhibit.en' => static fn () => exhibitPage(),
         'page-overview.fr' => static fn () => overviewPage(),
+        'error-404.en' => static fn () => notFoundPage('en'),
+        'error-404.fr' => static fn () => notFoundPage('fr'),
     ];
 }
 
