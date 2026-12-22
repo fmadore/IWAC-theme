@@ -71,7 +71,7 @@ press's own conventions, executed quietly:
 **Color**: light mode kept (near-white, cool inks) with orange redeployed to
 structure and state; **dark mode rebuilt warm** — "lamplit reading room"
 (hue ~70–80, chroma ~0.012) — see the fallback table in
-[DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
+[DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md).
 
 ## 3. What changed (by repo)
 
