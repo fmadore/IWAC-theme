@@ -1263,7 +1263,7 @@ function resourcePageBlocks(FakeView $view, object $resource, array $blocks): ob
  * catalogue, and core's and the modules' helpers faked as above.
  *
  * @param array $page what the page definition supplies: themeSettings,
- *   siteSettings, lang, catalog, searchUrl, alternates, browse, blocks,
+ *   siteSettings, lang, catalog, searchUrl, alternates (none: a missing page), browse, blocks,
  *   itemSetSearch (the IwacSearch surface's markup, when the module covers the set)
  */
 function siteView(Request $request, array $page): FakeView
@@ -1320,9 +1320,11 @@ function siteView(Request $request, array $page): FakeView
         'currentSite' => static fn (): Site => $request->site,
         // Laminas' url(): the current route (a bool third argument is
         // $reuseMatchedParams), with the query and fragment asked for.
-        'url' => static fn ($route = null, array $params = [], $options = [], $reuse = false): string => is_array($options)
-            ? $request->url($options['query'] ?? [], (string) ($options['fragment'] ?? ''))
-            : $request->url(),
+        'url' => static fn ($route = null, array $params = [], $options = [], $reuse = false): string => match (true) {
+            $route === 'site' => '/s/' . $params['site-slug'],
+            is_array($options) => $request->url($options['query'] ?? [], (string) ($options['fragment'] ?? '')),
+            default => $request->url(),
+        },
         // Core's Hyperlink: invoked it escapes the text; raw() takes HTML (a
         // thumbnail, in the Media embed block's thumbnail display).
         'hyperlink' => new class {
@@ -1403,20 +1405,28 @@ function siteView(Request $request, array $page): FakeView
 
             public function has(string $name): bool
             {
-                return in_array($name, ['languageSwitcher', 'iwacSearchUrl'], true)
+                return in_array($name, ['languageSwitcher', 'languageList', 'iwacSearchUrl'], true)
                     || ($name === 'iwacItemSetSearch' && $this->itemSetSearch);
             }
         },
         'iwacSearchUrl' => static fn (): string => $page['searchUrl'],
         'iwacItemSetSearch' => static fn (object $itemSet): string => (string) ($page['itemSetSearch'] ?? ''),
         // Internationalisation: the module hands the theme's template its locale list.
-        'languageSwitcher' => static fn (): string => $view->partial('common/language-switcher', [
-            'site' => $request->site,
-            'locales' => $page['alternates'],
-            'localeLabels' => array_column($page['alternates'], 'locale_label', 'locale'),
-            'defaultLocale' => 'en_US',
-            'displayLocale' => 'code',
-        ]),
+        // It reads the page in the address first, so a missing one throws (3.4.20).
+        'languageSwitcher' => static fn (): string => $page['alternates'] === []
+            ? throw new \RuntimeException('Omeka\Entity\SitePage entity not found')
+            : $view->partial('common/language-switcher', [
+                'site' => $request->site,
+                'locales' => $page['alternates'],
+                'localeLabels' => array_column($page['alternates'], 'locale_label', 'locale'),
+                'defaultLocale' => 'en_US',
+                'displayLocale' => 'code',
+            ]),
+        'languageList' => static fn (string $type): array => [
+            'locale_sites' => ['westafrica' => 'en_US', 'afrique_ouest' => 'fr'],
+            'locale_labels' => ['en_US' => 'English (United States)', 'fr' => 'français'],
+            'site_groups' => array_fill_keys(['westafrica', 'afrique_ouest'], ['westafrica', 'afrique_ouest']),
+        ][$type],
         'userBar' => $none,
         'jsTranslate' => $none,
         'doctype' => static fn (): string => '<!DOCTYPE html>',

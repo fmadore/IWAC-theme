@@ -74,6 +74,16 @@
             color: var(--muted);
         }
 
+        // The type label, then the title, then the text: three things, not one
+        // block of type.
+        &__content > .resource-tags {
+            margin-block-end: var(--space-2);
+        }
+
+        &__meta > a + .description {
+            margin-block-start: var(--space-1);
+        }
+
         // The heading is the record link printed straight into the meta block
         // (resource-card.phtml); there is no .title wrapper.
         &__meta > a {

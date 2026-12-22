@@ -266,6 +266,9 @@ $page("{$en}/index/search?fulltext_search=Gala", 200, [...$chrome, 'Gala']);
 foreach (["{$en}/page/no-such-page", "{$en}/item/999999"] as $missing) {
     $page($missing, 404, [...$chrome, 'error-page__title', 'href="/s/westafrica"', "href=\"{$en}/page/browse\" class=\"error-page__button", '!<a href="/" class="error-page__button']);
 }
+// Named for what they do, by the theme's catalogue over core's "Soumettre" and
+// "Traiter".
+$page("{$fr}/item", 200, [...$chrome, 'aria-label="Rechercher" title="Rechercher"></button>', 'aria-label="Aller à la page"', '!aria-label="Soumettre"']);
 $page("{$fr}/page/absente", 404, [...$chrome, 'Page non trouvée', "href=\"{$fr}/page/parcourir\" class=\"error-page__button"]);
 
 // Anything PHP raised from a theme file. Core's and Laminas' own deprecations

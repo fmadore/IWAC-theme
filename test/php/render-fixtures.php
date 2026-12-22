@@ -470,7 +470,7 @@ function page(string $locale, array $paths, array $query, array $route, callable
     $l = locales()[$locale];
     $request = new Request($l['site'], $paths[$locale], $query, $route);
     $view = siteView($request, $l + [
-        'alternates' => alternates($paths),
+        'alternates' => ($options['missing'] ?? false) ? [] : alternates($paths),
         'blocks' => $options['blocks'] ?? [],
         'browse' => $options['browse'] ?? null,
     ] + (isset($options['itemSetSearch']) ? ['itemSetSearch' => $options['itemSetSearch']] : []));
@@ -830,6 +830,7 @@ function notFoundPage(string $locale): array
 {
     return page($locale, ['en' => '/s/westafrica/page/no-such-page', 'fr' => '/s/afrique_ouest/page/no-such-page'], [], [],
         static fn (FakeView $view): string => $view->render('error/404.phtml'),
+        ['missing' => true],
     );
 }
 

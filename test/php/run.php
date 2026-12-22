@@ -2089,6 +2089,49 @@ namespace IwacThemeTest {
         same('/s/westafrica/search', $fake->helpers['CollectionSearch']());
     });
 
+    test('SiteLanguages lists the homepages of the group, for the page the module lists nothing for', function () {
+        $languages = static function (array $groups, ?string $slug = 'westafrica', bool $module = true): array {
+            $fake = new FakeView();
+            $fake->helpers['currentSite'] = static fn () => $slug === null ? null : new class($slug) {
+                public function __construct(private string $slug)
+                {
+                }
+
+                public function slug(): string
+                {
+                    return $this->slug;
+                }
+            };
+            $fake->helpers['getHelperPluginManager'] = static fn () => new class($module) {
+                public function __construct(private bool $module)
+                {
+                }
+
+                public function has(string $name): bool
+                {
+                    return $this->module && $name === 'languageList';
+                }
+            };
+            $fake->helpers['languageList'] = static fn (string $type): array => [
+                'locale_sites' => ['westafrica' => 'en_US', 'afrique_ouest' => 'fr', 'elsewhere' => 'de'],
+                'locale_labels' => ['en_US' => 'English (United States)'],
+                'site_groups' => $groups,
+            ][$type];
+            $fake->helpers['url'] = static fn (string $route, array $params): string => "/s/{$params['site-slug']}";
+            return $fake->helpers['SiteLanguages']();
+        };
+        $pair = [
+            ['site' => 'westafrica', 'locale' => 'en_US', 'locale_label' => 'English (United States)', 'url' => '/s/westafrica'],
+            // No label: the code.
+            ['site' => 'afrique_ouest', 'locale' => 'fr', 'locale_label' => 'fr', 'url' => '/s/afrique_ouest'],
+        ];
+        same($pair, $languages(['westafrica' => ['westafrica', 'afrique_ouest']]));
+        same($pair, $languages(['westafrica' => ['westafrica' => ['x'], 'afrique_ouest' => ['y']]]));
+        same([], $languages([]), 'a site on its own has nothing to switch to');
+        same([], $languages(['westafrica' => ['westafrica', 'afrique_ouest']], 'westafrica', false), 'no module');
+        same([], $languages(['westafrica' => ['westafrica', 'afrique_ouest']], null), 'no site');
+    });
+
     test('PruneHeadStyles drops the replaced switcher styles and nothing else', function () {
         $link = static fn (string $href): object => (object) ['rel' => 'stylesheet', 'href' => $href];
         $container = new \ArrayObject([

@@ -94,6 +94,16 @@ test('browse card titles are the cards\' heading: larger than the description, a
     }
 });
 
+test('a browse card sets its label, title and text apart', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'items-browse.en');
+    const card = page.locator('.resource-grid .resource', { has: page.locator('.description') }).first();
+    const box = (selector) => card.locator(selector).boundingBox();
+    const [tags, title, text] = [await box('.resource-tags'), await box('.resource__meta > a'), await box('.description')];
+    expect(title.y - (tags.y + tags.height)).toBeGreaterThanOrEqual(8);
+    expect(text.y - (title.y + title.height)).toBeGreaterThanOrEqual(4);
+});
+
 test('browse grid cards do not overlap when the masonry script is blocked', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const served = await serveFixture(page, 'items-browse.en');
@@ -254,6 +264,10 @@ for (const width of [320, 1280]) test(`the 404 page offers a search, the browse 
     const targets = await error.locator('a').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
     expect(targets).toEqual(['/s/westafrica/page/browse', '/s/westafrica']);
     expect(await hasNoHorizontalScroll(page)).toBe(true);
+    // The language can be changed here too, to the other site's homepage.
+    await page.locator('.language-switcher__toggle').click();
+    await expect(page.locator('.language-switcher__link[hreflang="fr"]')).toHaveAttribute('href', '/s/afrique_ouest');
+    await page.keyboard.press('Escape');
     const [heading, search] = [await error.locator('h1').boundingBox(), await error.getByRole('search').boundingBox()];
     expect(Math.abs(heading.x - search.x), 'one left edge').toBeLessThanOrEqual(1);
 });

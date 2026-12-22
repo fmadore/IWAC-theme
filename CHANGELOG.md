@@ -20,6 +20,8 @@ create.
 - The 404 page offers a search, and the pager has links to the first and last
   pages (from 600px up; on a phone, type the page number).
 - A clear button in the Linked resources search.
+- The language switcher stays when a site page does not exist, and opens the
+  other language's homepage. It used to disappear.
 - Zoomed in the image viewer, the arrow, Page Up/Down, Home and End keys move
   around the image.
 
@@ -27,6 +29,10 @@ create.
 
 - The 404 and error pages are set flush left like the rest of the site, and the
   browse page's sort controls share one height and fit a phone.
+- The search and page-number buttons are named for what they do, notably in
+  French: "Rechercher" and "Aller à la page" instead of "Soumettre" and
+  "Traiter".
+- Browse cards leave space between the type label, the title and the text.
 - The pager's "Go" button shows a return arrow instead of a second "next" mark.
 - A record page no longer fetches its next page of Linked resources on every
   visit, only when the reader points at or tabs to the link. This spares the
