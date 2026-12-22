@@ -42,7 +42,7 @@ This is a customized Omeka S theme for the [Islam West Africa Collection](https:
 
 ## Requirements
 
-- **Omeka S**: 4.2.1 or higher
+- **Omeka S**: 4.2.1 or higher (tested on 4.2.1 and 4.3.0)
 - **PHP**: 8.4 or higher
 - **Node.js**: 24.15 or higher on an even-numbered release line (for builds and tests; CI uses Node 24.18.1)
 
@@ -140,7 +140,7 @@ Run these commands within the theme's root directory.
 * **npm run verify**: Everything the Quality workflow's frontend job runs, in the same order — `check:js`, `lint`, `check:versions`, `npm test`, `test:minified`, `check:js-dist`, `build`, `check:generated` (names any generated file the build changed), `check:php` and `check:audit`. Run it before pushing; the workflow calls this same script.
 * **npm run check:php**: `php -l` over every template and helper, the `theme.ini` parse, `test:php` and `check:fixtures`. Without a `php` on PATH it skips with a message saying so; CI runs it with `--require`, where a missing PHP is fatal.
 
-GitHub's quality workflow runs `npm run verify`, then `check:php --require` on PHP 8.5, matching production, and PHP 8.4, the theme's declared minimum, plus Composer validation. A third job installs the theme into the official Omeka S 4.2.1 release (SHA-256 verified) on PHP 8.5, has Omeka's own theme manager discover it and load its helpers with every deprecation an error, and runs PHPStan (level 7) on the helpers against the real Omeka and Laminas classes; the release workflow repeats the discovery test on the unpacked release ZIP.
+GitHub's quality workflow runs `npm run verify`, then `check:php --require` on PHP 8.5, matching production, and PHP 8.4, the theme's declared minimum, plus Composer validation. A third job installs the theme into the official Omeka S 4.2.1 and 4.3.0 releases (SHA-256 verified) on PHP 8.5. On each, Omeka's own theme manager discovers it and loads its helpers with every deprecation an error, PHPStan (level 7) checks the helpers against the real Omeka and Laminas classes, and a freshly installed site serves the theme's pages; the release workflow repeats the discovery test on the unpacked release ZIP.
 
 ### Sass Module System
 

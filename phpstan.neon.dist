@@ -3,7 +3,8 @@
 #
 # OMEKA_PATH must point at an unpacked official Omeka S release, whose Composer
 # autoloader resolves Omeka\ and Laminas\ the way production does. CI's
-# omeka-compatibility job downloads 4.2.1 (SHA-256 verified). Locally:
+# omeka-compatibility job runs it on each release the theme is tested on
+# (test/php/fetch-omeka.sh). Locally:
 #
 #   OMEKA_PATH=/path/to/omeka-s php phpstan.phar analyse
 #

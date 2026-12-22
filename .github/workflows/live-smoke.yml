@@ -23,26 +23,22 @@ jobs:
           persist-credentials: false
 
       # Advisory only: CI and the release archive are tested against the Omeka
-      # S release pinned as OMEKA_S_VERSION in build.yml/release.yml. This says
-      # when upstream has moved on, so the pin (and its SHA-256) get updated
-      # deliberately rather than discovered from a failing install.
+      # S releases listed in test/php/omeka-releases.json. This says when
+      # upstream has moved on, so that the list gets its next entry
+      # deliberately rather than from a failing install.
       - name: Omeka S release check
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pinned="$(sed -n 's/^  OMEKA_S_VERSION: *//p' .github/workflows/build.yml)"
-          packaged="$(sed -n 's/^  OMEKA_S_VERSION: *//p' .github/workflows/release.yml)"
-          if [ "$pinned" != "$packaged" ]; then
-            echo "::warning::OMEKA_S_VERSION differs: build.yml tests $pinned, release.yml packages against $packaged."
-          fi
+          tested="$(jq -r 'keys_unsorted[]' test/php/omeka-releases.json | sort -V | tail -1)"
           latest="$(gh api repos/omeka/omeka-s/releases/latest --jq .tag_name)"
           latest="${latest#v}"
-          newest="$(printf '%s\n%s\n' "$pinned" "$latest" | sort -V | tail -1)"
-          if [ "$latest" != "$pinned" ] && [ "$newest" = "$latest" ]; then
-            echo "::warning::Omeka S $latest is available; CI and the release archive still test $pinned. Update OMEKA_S_VERSION and OMEKA_S_SHA256 in build.yml and release.yml (and omeka_version_constraint if the range changes)."
+          newest="$(printf '%s\n%s\n' "$tested" "$latest" | sort -V | tail -1)"
+          if [ "$latest" != "$tested" ] && [ "$newest" = "$latest" ]; then
+            echo "::warning::Omeka S $latest is available; the newest release tested is $tested. AGENTS.md, \"Against real Omeka\", says how to add it."
           else
-            echo "Omeka S $pinned is the latest release."
+            echo "Omeka S $tested is the latest release."
           fi
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

@@ -4,9 +4,9 @@
  *
  *     OMEKA_PATH=/path/to/omeka-s php test/php/omeka-compatibility.php
  *
- * CI's omeka-compatibility job unpacks the official Omeka S 4.2.1 release
- * (SHA-256 verified), installs the working tree as themes/IWAC-theme and runs
- * this; release.yml runs it again on the unpacked release ZIP, so a file that
+ * CI's omeka-compatibility job unpacks each official Omeka S release listed in
+ * omeka-releases.json (fetch-omeka.sh), installs the working tree as
+ * themes/IWAC-theme and runs this; release.yml runs it again on the unpacked release ZIP, so a file that
  * .gitattributes export-ignores by mistake fails the release rather than the
  * live site. Ported from DRE-theme's tests/OmekaCompatibilityTest.php, plus
  * the helper registration Omeka performs at render time.
@@ -19,16 +19,17 @@
  *
  * Core template overrides: a theme template whose path under view/ also exists
  * under core's application/view/ shadows that core template. core-overrides.json
- * (beside this script) records the SHA-256 of each shadowed core file at the
- * Omeka release the theme copies were last compared against. When
- * OMEKA_S_VERSION is bumped, every core template that changed upstream fails
- * here by name, and that list is the re-diff worklist. Once the theme copies
- * are ported, refresh the manifest from the new release:
+ * (beside this script) records, for each release the theme is tested on, the
+ * SHA-256 of every shadowed core file as the theme copies were last compared
+ * against it. A release that is not recorded yet is compared with the newest
+ * one that is: every core template that changed upstream fails here by name,
+ * and that list is the re-diff worklist. Once the theme copies are ported, add
+ * the new release to the manifest:
  *
  *     OMEKA_PATH=/path/to/omeka-s php test/php/omeka-compatibility.php --write-overrides
  *
- * which rewrites it from the current core and theme, prints what changed, and
- * then runs the checks as usual. The manifest is read via __DIR__ and the
+ * which writes this release's entry from the current core and theme, prints how
+ * it differs from the one it was compared with, and then runs the checks as usual. The manifest is read via __DIR__ and the
  * templates from OMEKA_PATH/themes/<theme>/view, so release.yml (whose theme
  * is the unpacked ZIP, without test/) checks the same thing.
  */
@@ -81,7 +82,7 @@ try {
     $check('Omeka accepts theme.ini and its version constraint',
         $theme && $theme->getState() === ThemeManager::STATE_ACTIVE,
         $theme ? 'state: ' . $theme->getState() : 'theme not registered');
-    $check('the declared Omeka floor is 4.2.1, the release this is tested on',
+    $check('the declared Omeka floor is 4.2.1, the oldest release this is tested on',
         $theme && $theme->getIni('omeka_version_constraint') === '^4.2.1',
         $theme ? 'omeka_version_constraint = ' . var_export($theme->getIni('omeka_version_constraint'), true) : '');
 
@@ -128,19 +129,23 @@ try {
     }
     ksort($shadowed, SORT_STRING);
 
+    $manifest = is_file($manifestFile) ? json_decode((string) file_get_contents($manifestFile), true) : null;
+    $manifest = is_array($manifest) ? array_filter($manifest, 'is_array') : [];
+    uksort($manifest, 'version_compare');
+    // This release's own record, or the newest there is.
+    $recordedAt = isset($manifest[CoreModule::VERSION]) ? CoreModule::VERSION : (string) array_key_last($manifest);
+
     if ($writeOverrides) {
-        $previous = is_file($manifestFile) ? json_decode((string) file_get_contents($manifestFile), true) : null;
-        $before = is_array($previous) && is_array($previous['overrides'] ?? null) ? $previous['overrides'] : [];
-        $json = json_encode(['omeka' => CoreModule::VERSION, 'overrides' => $shadowed],
-            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $before = $manifest[$recordedAt] ?? [];
+        $manifest[CoreModule::VERSION] = $shadowed;
+        uksort($manifest, 'version_compare');
+        $json = json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         // PHP pretty-prints with four spaces; the repo's JSON files use two.
         $json = (string) preg_replace_callback('/^ +/m',
             static fn (array $m): string => substr($m[0], 0, intdiv(strlen($m[0]), 2)), $json);
         file_put_contents($manifestFile, $json . "\n");
         echo 'Wrote ' . count($shadowed) . ' core override(s) at Omeka ' . CoreModule::VERSION
-            . ' to test/php/core-overrides.json'
-            . (is_array($previous) && is_string($previous['omeka'] ?? null) ? ' (was ' . $previous['omeka'] . ')' : '')
-            . ".\n";
+            . ' to test/php/core-overrides.json' . ($before ? " (compared with {$recordedAt})" : '') . ".\n";
         foreach ($shadowed as $path => $hash) {
             if (!isset($before[$path])) {
                 echo "  + {$path}\n";
@@ -151,21 +156,20 @@ try {
         foreach (array_keys(array_diff_key($before, $shadowed)) as $path) {
             echo "  - {$path}\n";
         }
+        $recordedAt = CoreModule::VERSION;
     }
 
-    $manifest = is_file($manifestFile) ? json_decode((string) file_get_contents($manifestFile), true) : null;
-    $manifestOk = is_array($manifest) && is_string($manifest['omeka'] ?? null) && is_array($manifest['overrides'] ?? null);
-    $check('test/php/core-overrides.json parses as {"omeka": "<version>", "overrides": {...}}', $manifestOk,
+    $recorded = $manifest[$recordedAt] ?? [];
+    $check('test/php/core-overrides.json parses as {"<version>": {"<template>": "<sha256>"}}', $recorded !== [],
         is_file($manifestFile) ? 'json_decode: ' . json_last_error_msg() : 'file missing (run --write-overrides)');
-    if ($manifestOk) {
-        $recordedAt = $manifest['omeka'];
+    if ($recorded) {
         if ($recordedAt !== CoreModule::VERSION) {
             // Not a failure: the hashes are the gate. A clean run on a newer
             // release only means none of the overridden templates moved.
-            $notes[] = "core-overrides.json was recorded at Omeka {$recordedAt}, this is " . CoreModule::VERSION
+            $notes[] = 'core-overrides.json has no record of Omeka ' . CoreModule::VERSION . ", so this compares with {$recordedAt}"
                 . '; once nothing below is listed (or the listed templates are ported), record this release with --write-overrides.';
         }
-        foreach ($manifest['overrides'] as $path => $hash) {
+        foreach ($recorded as $path => $hash) {
             $path = (string) $path;
             if (!is_file($themeView . '/' . $path)) {
                 $check("stale entry: core-overrides.json lists {$path}, but the theme has no view/{$path}", false,
@@ -183,7 +187,7 @@ try {
         }
         foreach (array_keys($shadowed) as $path) {
             $check("unrecorded override: view/{$path} shadows core's application/view/{$path}",
-                array_key_exists($path, $manifest['overrides']),
+                array_key_exists($path, $recorded),
                 'record it (--write-overrides)');
         }
     }
