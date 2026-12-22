@@ -20,9 +20,10 @@
  * page) to render a second instance with unique element IDs, so it doesn't
  * collide with the masthead's. Default (no variant) keeps the original masthead ids.
  *
- * Placeholder uses 'Search' (reliably translated to "Rechercher" by Omeka
- * core on /s/afrique_ouest/) rather than core's 'Enter a search term', whose
- * msgid the French catalog doesn't supply.
+ * Placeholder uses 'Search' ("Rechercher": language/fr.po, since core says
+ * "Recherche") rather than core's 'Enter a search term', whose msgid the French
+ * catalog doesn't supply. The button is named the same: what it does, where
+ * core's 'Submit' only said that it sends a form.
  *
  * The submit button is empty: its glyph is the theme's Lucide search mask,
  * drawn as the button's ::before (components/header/_header.scss for the
@@ -68,5 +69,5 @@ $formLabel = $variant !== ''
           // reader sees on the field (it was "Query", which voice control
           // could not match; WCAG 2.5.3). ?>
     <input type="text" id="<?php echo $escapeAttr($inputId); ?>" name="<?php echo $escapeAttr($queryName); ?>" value="<?php echo $escapeAttr($query); ?>" placeholder="<?php echo $escapeAttr($translate('Search')); ?>" aria-label="<?php echo $escapeAttr($translate('Search')); ?>">
-    <button id="<?php echo $escapeAttr($submitId); ?>" type="submit" aria-label="<?php echo $escapeAttr($translate('Submit')); ?>" title="<?php echo $escapeAttr($translate('Submit')); ?>"></button>
+    <button id="<?php echo $escapeAttr($submitId); ?>" type="submit" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" title="<?php echo $escapeAttr($translate('Search')); ?>"></button>
 </form>

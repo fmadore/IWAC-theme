@@ -55,7 +55,7 @@ $dropParams = isset($dropParams) ? array_values((array) $dropParams) : [];
                         <input type="text" inputmode="numeric" name="<?php echo $escapeAttr($pageParam); ?>" class="page-input-top" value="<?php echo $escapeAttr($currentPage); ?>" size="4" aria-label="<?php echo $escapeAttr($translate('Page')); ?>">
                     </label>
                     <span class="page-count"><?php echo sprintf($escape($translate('of %s')), $figure($pageCount)); ?></span>
-                    <button type="submit" class="pagination-nav gotopage-btn" aria-label="<?php echo $escapeAttr($translate('Go')); ?>"><span class="sr-only"><?php echo $escape($translate('Go')); ?></span></button>
+                    <button type="submit" class="pagination-nav gotopage-btn" aria-label="<?php echo $escapeAttr($translate('Go to page')); ?>"><span class="sr-only"><?php echo $escape($translate('Go to page')); ?></span></button>
                 </form>
 
                 <!-- Next Button -->

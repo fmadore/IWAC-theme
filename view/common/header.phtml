@@ -27,17 +27,18 @@ $navDepth = $navDepthSetting ? $navDepthSetting - 1 : -1;
 				<?php echo $this->partial('common/search-form'); ?>
 			</div>
 			<div class="main-header__utilities">
-				<?php // Language Switcher — requires the Internationalisation module.
-				      // Guard the call: the module's languageSwitcher() helper resolves the
-				      // current page's translations via $api->read('site_pages', …), which
-				      // throws NotFoundException when the page is missing. On the 404 error
-				      // page that throw fires *during* error rendering and escalates a clean
-				      // 404 into a 500 (so crawlers never drop the dead URL). The switcher is
-				      // non-essential chrome — swallow it and render nothing on routes that
-				      // can't resolve a page; real pages are unaffected. ?>
-				<?php if ($this->getHelperPluginManager()->has('languageSwitcher')): ?>
-					<?php try { echo $this->languageSwitcher(); } catch (\Throwable $e) {} ?>
-				<?php endif; ?>
+				<?php // Language switcher, from the Internationalisation module. It lists the
+				      // translations of the page in the address, so for a page that does not
+				      // exist it throws (which would turn the 404 into a 500, and crawlers
+				      // never drop the dead URL) or prints nothing. The other language's
+				      // homepage is then the link worth having (helper/SiteLanguages.php). ?>
+				<?php
+				$switcher = '';
+				if ($this->getHelperPluginManager()->has('languageSwitcher')) {
+					try { $switcher = (string) $this->languageSwitcher(); } catch (\Throwable $e) {}
+				}
+				echo trim($switcher) !== '' ? $switcher : $this->partial('common/language-switcher', ['locales' => $this->SiteLanguages()]);
+				?>
 				<?php // All three icons (system / light / dark) render; CSS selects one based on
 				      // body[data-theme-mode]. The head-script in layout.phtml sets data-theme-mode
 				      // before first paint, so the correct icon is shown synchronously
