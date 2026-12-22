@@ -94,6 +94,8 @@ foreach ($attachments as $attachment) {
         'name' => (string) $item->displayTitle(null, $valueLang),
         'caption' => $showCaption ? (string) $attachment->caption() : '',
         'src' => $src,
+        // The title in the record's language (helper/ResourceLanguage.php).
+        'lang' => $this->ResourceLanguage($item, true),
     ];
 }
 
@@ -195,7 +197,7 @@ $styles = sprintf(
                           // labelled with the item's title instead. ?>
                     <a class="carousel__plate"
                        href="<?php echo $escapeAttr($slide['url']); ?>"
-                       <?php if ($slide['title'] !== ''): ?>tabindex="-1" aria-hidden="true"<?php else: ?>aria-label="<?php echo $escapeAttr($slide['name']); ?>"<?php endif; ?>>
+                       <?php if ($slide['title'] !== ''): ?>tabindex="-1" aria-hidden="true"<?php else: ?>aria-label="<?php echo $escapeAttr($slide['name']); ?>"<?php echo $slide['lang']; ?><?php endif; ?>>
                         <img src="<?php echo $escapeAttr($slide['src']); ?>"
                              alt=""
                              loading="<?php echo $i < $perLg ? 'eager' : 'lazy'; ?>"
@@ -214,7 +216,7 @@ $styles = sprintf(
                         <?php endif; ?>
                         <?php if ($slide['title'] !== ''): ?>
                             <div class="carousel__title">
-                                <a href="<?php echo $escapeAttr($slide['url']); ?>"><?php echo $escape($slide['title']); ?></a>
+                                <a href="<?php echo $escapeAttr($slide['url']); ?>"<?php echo $slide['lang']; ?>><?php echo $escape($slide['title']); ?></a>
                             </div>
                         <?php endif; ?>
                     </div>

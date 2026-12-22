@@ -62,7 +62,7 @@
  *    (b) is how the 2.13 focus fix stayed half-done for a release.
  *
  * 6. PWA THEME-COLOR. The two <meta name="theme-color"> values in
- *    view/layout/layout.phtml are hand-written copies of --surface, one per
+ *    view/common/head-pwa.phtml are hand-written copies of --surface, one per
  *    colour scheme. A <meta> cannot read a custom property, so the copy is
  *    unavoidable — but an unasserted copy is exactly the shape of drift this
  *    repo has been bitten by before. Compare against tokens.json.
@@ -126,7 +126,7 @@ const ROOT = path.join(__dirname, '..');
 const SASS_DIR = path.join(ROOT, 'asset/sass');
 const VARS_DIR = path.join(SASS_DIR, 'abstracts/variables');
 const TOKENS_JSON = path.join(ROOT, 'tokens.json');
-const LAYOUT_PHTML = path.join('view', 'layout', 'layout.phtml');
+const PWA_PHTML = path.join('view', 'common', 'head-pwa.phtml');
 const DESIGN_MD = path.join(ROOT, 'DESIGN.md');
 
 const defined = collectDefinedTokenNames(ROOT);
@@ -629,15 +629,15 @@ const SCHEME_RE = /prefers-color-scheme:\s*(light|dark)\s*\)/i;
 const CONTENT_RE = /content="\s*(#[0-9a-f]{3,8})\s*"/i;
 
 if (tokens) {
-    const layoutSrc = fs.readFileSync(path.join(ROOT, LAYOUT_PHTML), 'utf8');
+    const pwaSrc = fs.readFileSync(path.join(ROOT, PWA_PHTML), 'utf8');
     const found = new Map();
-    for (const match of layoutSrc.matchAll(THEME_COLOR_RE)) {
+    for (const match of pwaSrc.matchAll(THEME_COLOR_RE)) {
         const tag = match[0];
         const scheme = SCHEME_RE.exec(tag);
         const content = CONTENT_RE.exec(tag);
         if (!scheme || !content) {
             artifactFailures.push(
-                `${LAYOUT_PHTML}  theme-color meta with no readable colour scheme or content: ${tag.trim()}`,
+                `${PWA_PHTML}  theme-color meta with no readable colour scheme or content: ${tag.trim()}`,
             );
             continue;
         }
@@ -651,11 +651,11 @@ if (tokens) {
             artifactFailures.push(`tokens.json has no ${scheme}['--surface'] — run \`npm run build:tokens\``);
         } else if (!actual) {
             artifactFailures.push(
-                `${LAYOUT_PHTML}  missing <meta name="theme-color" media="(prefers-color-scheme: ${scheme})"> — the PWA status bar must state --surface (${expected})`,
+                `${PWA_PHTML}  missing <meta name="theme-color" media="(prefers-color-scheme: ${scheme})"> — the PWA status bar must state --surface (${expected})`,
             );
         } else if (actual !== normalizeHex(expected)) {
             artifactFailures.push(
-                `${LAYOUT_PHTML}  theme-color (${scheme}) is ${actual} but tokens.json ${scheme}['--surface'] is ${normalizeHex(expected)} — update the meta, or run \`npm run build:tokens\` first if you just changed --surface`,
+                `${PWA_PHTML}  theme-color (${scheme}) is ${actual} but tokens.json ${scheme}['--surface'] is ${normalizeHex(expected)} — update the meta, or run \`npm run build:tokens\` first if you just changed --surface`,
             );
         }
     }

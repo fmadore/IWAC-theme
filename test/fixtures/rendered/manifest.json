@@ -11,11 +11,13 @@
             "common/resource-values.phtml",
             "common/citation.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
             "common/menu-drawer.phtml",
-            "common/footer.phtml"
+            "common/footer.phtml",
+            "common/mirador-strings.phtml"
         ]
     },
     "item.fr": {
@@ -30,11 +32,13 @@
             "common/resource-values.phtml",
             "common/citation.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
             "common/menu-drawer.phtml",
-            "common/footer.phtml"
+            "common/footer.phtml",
+            "common/mirador-strings.phtml"
         ]
     },
     "item-set.en": {
@@ -52,6 +56,7 @@
             "common/pagination.phtml",
             "common/browse-controls.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
@@ -73,6 +78,7 @@
             "common/linked-resources-table.phtml",
             "common/pagination.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
@@ -128,6 +134,23 @@
             "common/linked-resources-table.phtml",
             "common/browse-controls.phtml",
             "common/pagination.phtml",
+            "layout/layout.phtml"
+        ]
+    },
+    "item-set.xhr-search-cleared.en": {
+        "url": "/s/westafrica/item-set/2200?lr_sort=date-desc",
+        "lang": "en-US",
+        "xhr": true,
+        "templates": [
+            "omeka/site/item/browse.phtml",
+            "common/resource-regions.phtml",
+            "common/resource-values.phtml",
+            "common/resource-page-block-layout/linked-resources.phtml",
+            "common/linked-resources.phtml",
+            "common/linked-resources-search.phtml",
+            "common/linked-resources-table.phtml",
+            "common/pagination.phtml",
+            "common/browse-controls.phtml",
             "layout/layout.phtml"
         ]
     },
@@ -261,6 +284,7 @@
             "common/resource-regions.phtml",
             "common/resource-values.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
@@ -280,6 +304,7 @@
             "common/resource-card.phtml",
             "common/pagination.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
@@ -295,6 +320,7 @@
             "common/block-layout/html.phtml",
             "omeka/site/page/show.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
@@ -314,6 +340,7 @@
             "common/block-layout/page-title.phtml",
             "omeka/site/page/show.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
@@ -332,6 +359,7 @@
             "common/block-layout/page-title.phtml",
             "omeka/site/page/show.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
@@ -351,6 +379,7 @@
             "common/page-breadcrumbs.phtml",
             "omeka/site/page/show.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
             "common/language-switcher.phtml",
@@ -367,8 +396,41 @@
             "common/block-layout/page-title.phtml",
             "omeka/site/page/show.phtml",
             "layout/layout.phtml",
+            "common/head-pwa.phtml",
             "common/header.phtml",
             "common/search-form.phtml",
+            "common/language-switcher.phtml",
+            "common/menu-drawer.phtml",
+            "common/footer.phtml"
+        ]
+    },
+    "error-404.en": {
+        "url": "/s/westafrica/page/no-such-page",
+        "lang": "en-US",
+        "xhr": false,
+        "templates": [
+            "error/404.phtml",
+            "common/error-page.phtml",
+            "common/search-form.phtml",
+            "layout/layout.phtml",
+            "common/head-pwa.phtml",
+            "common/header.phtml",
+            "common/language-switcher.phtml",
+            "common/menu-drawer.phtml",
+            "common/footer.phtml"
+        ]
+    },
+    "error-404.fr": {
+        "url": "/s/afrique_ouest/page/no-such-page",
+        "lang": "fr",
+        "xhr": false,
+        "templates": [
+            "error/404.phtml",
+            "common/error-page.phtml",
+            "common/search-form.phtml",
+            "layout/layout.phtml",
+            "common/head-pwa.phtml",
+            "common/header.phtml",
             "common/language-switcher.phtml",
             "common/menu-drawer.phtml",
             "common/footer.phtml"

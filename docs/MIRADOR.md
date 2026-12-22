@@ -145,7 +145,7 @@ loaded (`state.manifests[manifestId].json`, the same state the module's own
   that copies the manifest's address, and the PDF when the manifest's
   `rendering` names exactly one. It is printed only for a viewer with a single
   window. Its words come from the `iwac-mirador-strings` JSON island that
-  `layout.phtml` prints beside the script; without it they are English.
+  `common/mirador-strings.phtml` prints beside the script; without it they are English.
 
 Both read `window.miradors[id].store` and nothing else of the module's. No
 module template is overridden, so a module upgrade can only affect them by

@@ -2,7 +2,7 @@
 $translate = $this->plugin('translate');
 $escape = $this->plugin('escapeHtml');
 $escapeAttr = $this->plugin('escapeHtmlAttr');
-$decoration = $this->themeSetting('image_decoration');
+$mediaDecoration = $this->ImageDecoration(true);
 
 // Which values show, in which language, under which label, and how a long
 // transcript folds: helper/ResourceValues.php, where each rule is documented
@@ -84,8 +84,8 @@ foreach ($values as $term => $propertyData):
                 if ($valueResource) {
                     $class[] = $escape($valueResource->resourceName());
 
-                    if ('media' == $valueResource->resourceName() && is_array($decoration) && in_array('media', $decoration)) {
-                        $class[] = 'decoration decoration--thumbnail';
+                    if ('media' == $valueResource->resourceName() && $mediaDecoration !== '') {
+                        $class[] = $mediaDecoration;
                     }
                 }
             } elseif ('uri' == $valueType) {
@@ -166,7 +166,9 @@ foreach ($values as $term => $propertyData):
                 <?php if(!$value->isPublic()) : ?>
                     <span class="o-icon-private" role="img" title="<?php echo $this->escapeHtmlAttr($translate('Private')); ?>" aria-label="<?php echo $this->escapeHtmlAttr($translate('Private')); ?>"></span>
                 <?php endif; ?>
-                <?php if ($valueAnnotation && $showValueAnnotations) : ?>
+                <?php // An annotation whose values were all deleted, or are hidden from
+                      // this reader, is no annotation: the mark opened an empty panel. ?>
+                <?php if ($valueAnnotation && $showValueAnnotations && $valueAnnotation->values()) : ?>
                     <?php
                     // The annotation's own id, not spl_object_id(): each
                     // valueAnnotation() call builds a fresh representation, and

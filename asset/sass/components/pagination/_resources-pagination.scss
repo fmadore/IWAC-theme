@@ -2,7 +2,7 @@
 
 // ==========================================================================
 // Resources Pagination
-// Unified pagination control bar: [ count | ‹ | Page X of Y | › ]
+// Unified pagination control bar: [ count | « | ‹ | Page X of Y | › | » ]
 // ==========================================================================
 
 .pagination {
@@ -68,13 +68,15 @@
             pointer-events: none;
         }
 
-        // Divider between prev and pager
+        // The dividers: one after each control before the pager, one before
+        // each control after it.
+        &.first,
         &.previous {
             border-inline-end: 1px solid var(--border-light);
         }
 
-        // Divider between pager and next
-        &.next {
+        &.next,
+        &.last {
             border-inline-start: 1px solid var(--border-light);
         }
     }
@@ -104,13 +106,14 @@
             white-space: nowrap;
         }
 
-        // Go button — matches nav buttons but uses CSS icon
+        // Go: the return key's arrow. A chevron here was the same mark as Next,
+        // one step to its right.
         .gotopage-btn {
             box-shadow: none;
             margin-inline-start: var(--space-1);
 
             &::after {
-                @include icon-mask("../img/chevron-right.svg", ButtonText);
+                @include icon-mask("../img/corner-down-left.svg", ButtonText);
                 content: "";
                 width: 0.875rem;
                 height: 0.875rem;
@@ -151,6 +154,13 @@
             display: grid;
             grid-template-columns: var(--size-control-md) minmax(0, 1fr) var(--size-control-md);
             width: 100%;
+        }
+
+        // No room for the ends beside the field at 40px a control; the field
+        // reaches any page.
+        .pagination-nav.first,
+        .pagination-nav.last {
+            display: none;
         }
 
         .row-count {

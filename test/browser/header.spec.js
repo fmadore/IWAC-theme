@@ -253,3 +253,64 @@ test('the language switcher is a disclosure: click, Escape, focus back', async (
     await expect(list).toBeHidden();
     await expect(toggle).toBeFocused();
 });
+
+test('a finger opens a submenu on the desktop strip, and closes it (regression: the emulated hover opened it, the click closed it)', async ({ browser, browserName }) => {
+    test.skip(browserName === 'firefox', 'Playwright has no touch context for Firefox on a desktop viewport');
+    // A tablet on its side: a wide viewport with no mouse.
+    const context = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true });
+    const page = await context.newPage();
+    await openFixture(page, 'item.en');
+    const button = page.locator('.main-navigation .submenu-btn').first();
+    const submenu = button.locator('xpath=../ul');
+    await expect(submenu).toBeHidden();
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(submenu).toBeVisible();
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(submenu).toBeHidden();
+    await button.tap();
+    await page.locator('#content h1').first().tap();
+    await expect(submenu).toBeHidden();
+    await context.close();
+});
+
+test('the open drawer reaches the bottom of the screen after the masthead moves (regression: a fixed inline height)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openFixture(page, 'item.en');
+    await page.locator('.main-navigation__toggle').click();
+    const drawer = page.locator('#menu-drawer');
+    await expect(drawer).toHaveClass(/toggled/);
+    const bottom = () => drawer.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
+    await expect.poll(bottom).toBe(844);
+    // The browser's address bar slides away.
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect.poll(bottom).toBe(900);
+});
+
+test("the browser's own bar takes the chosen theme's colour, before the page's scripts run", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await openFixture(page, 'item.en');
+    // What the browser uses: the first theme-color whose media matches.
+    const bar = () => page.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')]
+        .find((meta) => matchMedia(meta.getAttribute('media')).matches).content);
+    const light = await bar();
+    await page.locator('[data-theme-toggle]').click();
+    await page.locator('[data-theme-toggle]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'dark');
+    const dark = await bar();
+    expect(dark).not.toBe(light);
+    await page.route('**/theme-toggle.min.js', (route) => route.abort());
+    await page.reload();
+    expect(await bar()).toBe(dark);
+});
+
+test('a theme chosen in one tab reaches the other', async ({ context }) => {
+    const tabs = [await context.newPage(), await context.newPage()];
+    for (const tab of tabs) {
+        await tab.emulateMedia({ colorScheme: 'light' });
+        await openFixture(tab, 'item.en');
+    }
+    await tabs[0].evaluate(() => window.IWACTheme.set('dark'));
+    await expect(tabs[1].locator('body')).toHaveAttribute('data-theme', 'dark');
+});

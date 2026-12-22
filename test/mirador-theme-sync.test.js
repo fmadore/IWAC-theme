@@ -81,6 +81,41 @@ test('the site theme reaches Mirador on load and on every toggle', async () => {
     assert.deepEqual(plain(last), { type: 'mirador/UPDATE_CONFIG', config: { selectedTheme: 'light' } });
 });
 
+test('a second viewer that starts later gets the theme and the full-page lift too (regression: the wait ended at the first)', () => {
+    const dom = itemPage('dark');
+    const doc = dom.window.document;
+    const second = doc.createElement('div');
+    second.id = 'mirador-2';
+    second.className = 'mirador viewer';
+    doc.querySelector('.block-mirador').after(second);
+    dom.window.matchMedia = () => ({ matches: false, addEventListener() {} });
+    dom.window.IWACUtils = { onReady: (callback) => callback() };
+    let check = null;
+    dom.window.setInterval = (callback) => { check = callback; return 1; };
+    let stopped = false;
+    dom.window.clearInterval = () => { stopped = true; };
+    const first = fakeStore({ w1: { maximized: false } });
+    dom.window.miradors = { 'mirador-1': { store: first } };
+    runAsset(dom, 'mirador-theme-sync.js');
+    assert.equal(first.dispatched.length, 1);
+    assert.equal(stopped, false, 'one viewer on the page is still to come');
+
+    // Registered, then initialized.
+    const windows = { w1: { maximized: false } };
+    dom.window.miradors['mirador-2'] = { id: 'mirador-2' };
+    check();
+    assert.equal(stopped, false);
+    const late = fakeStore(windows);
+    dom.window.miradors['mirador-2'] = { store: late };
+    check();
+    assert.deepEqual(plain(late.dispatched[0]), { type: 'mirador/UPDATE_CONFIG', config: { selectedTheme: 'dark' } });
+    windows.w1.maximized = true;
+    late.notify();
+    assert.ok(second.classList.contains('is-maximized'));
+    assert.equal(stopped, true, 'every viewer has started: nothing left to poll for');
+    dom.window.close();
+});
+
 test('maximizing a window lifts the container and holds the page open behind it', () => {
     const windows = { w1: { maximized: false } };
     const { store, doc } = mount({ windows });

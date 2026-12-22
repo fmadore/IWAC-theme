@@ -12,14 +12,14 @@
                                             <dd class="value" lang="fr">
                                                     <span class="language">fr</span>
                                                                         <span class="value-content" dir="auto">Hebdomadaire d’information publié à Ouagadougou de 1959 à 1983.</span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:spatial">
         <dt>
         Spatial Coverage                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/1287"><span class="resource-name">Burkina Faso</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
 </dl>
 
@@ -48,6 +48,7 @@
                placeholder="Search by title…"
                autocomplete="off"
                aria-label="Search the linked resources by title">
+                <button type="button" class="linked-resources__clear" hidden aria-label="Clear the search"></button>
     </div>
         <div class="linked-resources__sort">
         <label for="linked-resources-sort" class="linked-resources__sort-label">
@@ -154,12 +155,13 @@
             <div class="pager-wrapper">
                 <span class="row-count">26–26 of 26</span>
 
+                                
                 <!-- Prev Button -->
                                     <a href="/s/westafrica/item-set/2200?lr_page=1#resources-linked" class="pagination-nav previous o-icon-prev" title="Previous" aria-label="Previous"></a>                
                 <!-- Pager -->
                                 <form class="pager" method="GET" action="">
                                         <label>
-                        Page                        <input type="text" name="lr_page" class="page-input-top" value="2" size="4" aria-label="Page">
+                        Page                        <input type="text" inputmode="numeric" name="lr_page" class="page-input-top" value="2" size="4" aria-label="Page">
                     </label>
                     <span class="page-count">of 2</span>
                     <button type="submit" class="pagination-nav gotopage-btn" aria-label="Go"><span class="sr-only">Go</span></button>
@@ -167,6 +169,7 @@
 
                 <!-- Next Button -->
                                     <span class="pagination-nav next o-icon-next disabled" aria-hidden="true"></span>
+                
                             </div>
 
         
@@ -225,6 +228,7 @@
                placeholder="Search by title…"
                autocomplete="off"
                aria-label="Search the items in this set by title">
+                <button type="button" class="linked-resources__clear" hidden aria-label="Clear the search"></button>
     </div>
             <button type="submit" class="linked-resources__apply">Apply</button>
 </form>
@@ -381,20 +385,23 @@
             <div class="pager-wrapper">
                 <span class="row-count">1–5 of 25</span>
 
+                                                                            <span class="pagination-nav first o-icon-first disabled" aria-hidden="true"></span>
+                                    
                 <!-- Prev Button -->
                                     <span class="pagination-nav previous o-icon-prev disabled" aria-hidden="true"></span>
                 
                 <!-- Pager -->
                                 <form class="pager" method="GET" action="">
                     <input type="hidden" name="lr_page" value="2">                    <label>
-                        Page                        <input type="text" name="page" class="page-input-top" value="1" size="4" aria-label="Page">
+                        Page                        <input type="text" inputmode="numeric" name="page" class="page-input-top" value="1" size="4" aria-label="Page">
                     </label>
                     <span class="page-count">of 5</span>
                     <button type="submit" class="pagination-nav gotopage-btn" aria-label="Go"><span class="sr-only">Go</span></button>
                 </form>
 
                 <!-- Next Button -->
-                                    <a href="/s/westafrica/item-set/2200?lr_page=2&amp;page=2" class="pagination-nav next o-icon-next" title="Next" aria-label="Next"></a>                            </div>
+                                    <a href="/s/westafrica/item-set/2200?lr_page=2&amp;page=2" class="pagination-nav next o-icon-next" title="Next" aria-label="Next"></a>                
+                                                            <a href="/s/westafrica/item-set/2200?lr_page=2&amp;page=5" class="pagination-nav last o-icon-last" title="Last page" aria-label="Last page"></a>                                                </div>
 
         
     </nav>

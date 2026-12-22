@@ -35,7 +35,7 @@ $setSearch = $this->getHelperPluginManager()->has('iwacItemSetSearch')
 <?php echo $this->ResourceTags($itemSet); ?>
 <?php echo $this->pageTitle($this->FrenchSpacing($itemSet->displayTitle(null, $valueLang)), 1); ?>
 
-<?php echo $this->partial('common/resource-regions', ['resource' => $itemSet]); ?>
+<?php echo $this->partial('common/resource-regions', ['resource' => $itemSet, 'site' => $this->currentSite()]); ?>
 
 <div class="item-set-items">
     <h2><?php echo $escape($translate('Items')); ?></h2>
@@ -55,9 +55,8 @@ $setSearch = $this->getHelperPluginManager()->has('iwacItemSetSearch')
     // Only the ledger links to a search; the IwacSearch surface carries its own.
     $query = $this->params()->fromQuery();
     $query['item_set_id'] = $itemSet->id();
-    $collectionSearchUrl = $this->getHelperPluginManager()->has('iwacSearchUrl')
-        ? $this->iwacSearchUrl()
-        : $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], ['query' => $query], true);
+    $collectionSearchUrl = $this->CollectionSearch()
+        ?? $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], ['query' => $query], true);
     ?>
     <?php echo $this->searchFilters(); ?>
 

@@ -34,6 +34,7 @@ function navigated(name, prepare = () => {}) {
     const dom = fixtureDom(name);
     const media = installMatchMedia(dom.window);
     prepare(dom);
+    runAsset(dom, 'utils.js');
     runAsset(dom, 'navigation.js');
     dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
     return { dom, media, document: dom.window.document };
@@ -71,6 +72,47 @@ test('mobile drawer owns focus and resets cleanly at the desktop breakpoint', ()
     assert.equal(document.querySelector('.main-header__search-form').hasAttribute('inert'), false);
     // Inert state that predated the drawer remains untouched.
     assert.equal(document.querySelector('.main-footer').hasAttribute('inert'), true);
+
+    dom.window.close();
+});
+
+test('a tap opens a submenu, and a click keeps the one hovering opened (regression: the emulated hover opened it, the click closed it)', () => {
+    const { dom, document } = navigated('item.en');
+    const { PointerEvent, MouseEvent } = dom.window;
+    const button = document.querySelector('.main-navigation .submenu-btn');
+    const item = button.parentElement;
+    const pointer = (type, pointerType) => item.dispatchEvent(new PointerEvent(type, { pointerType }));
+    // A pointer's click counts its presses; the keyboard's counts none.
+    const click = () => button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    const tap = () => {
+        pointer('pointerenter', 'touch');
+        pointer('pointerleave', 'touch');
+        // What a browser emulates for a tap, before its click.
+        item.dispatchEvent(new MouseEvent('mouseenter'));
+        click();
+    };
+    const open = () => item.classList.contains('open') && button.getAttribute('aria-expanded') === 'true';
+
+    tap();
+    assert.equal(open(), true, 'the first tap opens');
+    tap();
+    assert.equal(open(), false, 'the second closes');
+    tap();
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    assert.equal(open(), false, 'a tap elsewhere closes');
+
+    pointer('pointerenter', 'mouse');
+    assert.equal(open(), true);
+    click();
+    assert.equal(open(), true, 'the click after a hover means open');
+    click();
+    assert.equal(open(), false);
+    pointer('pointerleave', 'mouse');
+    pointer('pointerenter', 'mouse');
+    // The keyboard toggles what aria-expanded says, wherever the mouse lies.
+    button.click();
+    assert.equal(open(), false);
+    pointer('pointerleave', 'mouse');
 
     dom.window.close();
 });

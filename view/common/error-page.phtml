@@ -1,0 +1,43 @@
+<?php
+/**
+ * An error page's body: what happened, and the ways on.
+ *
+ * Expected variables:
+ * - $title, $message: plain text
+ * - $site: the current site, or null when the request matched none
+ * - $code: optional status code, printed large above the title
+ * - $search: optional bool — offer the collection's search
+ * - $browseUrl: optional — where "Browse items" leads
+ */
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$code = $code ?? '';
+$browseUrl = $browseUrl ?? null;
+$site = $site ?? null;
+?>
+<div class="error-page">
+    <?php if ($code !== ''): ?>
+        <?php // Hidden from assistive tech: the h1 says what it means. ?>
+        <p class="error-page__code" aria-hidden="true"><?php echo $escape($code); ?></p>
+    <?php endif; ?>
+    <h1 class="error-page__title"><?php echo $escape($title); ?></h1>
+    <p class="error-page__message"><?php echo $escape($message); ?></p>
+
+    <?php if (!empty($search) && $site): ?>
+        <div class="error-page__search">
+            <?php echo $this->partial('common/search-form', ['variant' => 'error']); ?>
+        </div>
+    <?php endif; ?>
+
+    <div class="error-page__actions">
+        <?php if ($browseUrl): ?>
+            <a href="<?php echo $escapeAttr($browseUrl); ?>" class="error-page__button">
+                <?php echo $escape($translate('Browse items')); ?>
+            </a>
+        <?php endif; ?>
+        <a href="<?php echo $escapeAttr($site ? $site->siteUrl() : '/'); ?>" class="error-page__button">
+            <?php echo $escape($translate('Go to homepage')); ?>
+        </a>
+    </div>
+</div>

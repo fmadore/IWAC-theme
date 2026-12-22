@@ -166,6 +166,98 @@ test('Linked resources: an AJAX page turn keeps keyboard focus in the listing an
     expect(await sameDocument()).toBe(true);
 });
 
+test('Back reloads the page when the listing cannot be fetched (regression: the address moved, the rows did not)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const { url } = await openFixture(page, 'item-set.en');
+    const ledger = page.locator('#item-set-resources');
+    const rows = () => ledger.locator('.linked-resources-table tbody tr').evaluateAll((trs) => trs.map((tr) => tr.dataset.title));
+    const first = await rows();
+    await ledger.locator('.linked-footer a.pagination-nav.next').click();
+    await expect.poll(rows).not.toEqual(first);
+    await page.evaluate(() => { window.__sameDocument = true; });
+    // From here every AJAX answer is an error; whole pages still load.
+    await page.route('**/*', async (route) => {
+        const headers = await route.request().allHeaders();
+        return headers['x-requested-with'] ? route.fulfill({ status: 500, body: '' }) : route.fallback();
+    });
+    await page.goBack();
+    await expect.poll(() => page.evaluate(() => window.__sameDocument === undefined).catch(() => false)).toBe(true);
+    await expect.poll(rows).toEqual(first);
+    expect(page.url()).toBe(url);
+});
+
+test('Linked resources: visiting fetches nothing more; reaching for Next does', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const asked = [];
+    page.on('request', (request) => { if (request.headers()['x-requested-with']) asked.push(new URL(request.url()).search); });
+    await openFixture(page, 'item-set.en');
+    await page.waitForTimeout(700);
+    expect(asked).toEqual([]);
+    await page.locator('#item-set-resources .linked-footer a.pagination-nav.next').hover();
+    await expect.poll(() => asked).toEqual(['?page=2']);
+});
+
+test('Linked resources: the clear button empties the search without leaving the field', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openFixture(page, 'item-set.en');
+    const block = page.locator('#linked-resources');
+    const input = block.locator('.linked-resources__search-input');
+    const clear = block.locator('.linked-resources__clear');
+    await expect(clear).toBeHidden();
+    await input.fill('ramadan');
+    await expect(clear).toBeVisible();
+    const target = await clear.boundingBox();
+    expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(24);
+    await clear.click();
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+    await expect(clear).toBeHidden();
+});
+
+for (const width of [390, 1280]) test(`browse: the heading stands clear of the breadcrumb and the controls share one height (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openFixture(page, 'items-browse.en');
+    const gap = await page.evaluate(() => {
+        const heading = document.querySelector('#content > h1').getBoundingClientRect();
+        const above = [...document.querySelectorAll('.breadcrumbs, .main-navigation, .main-header')]
+            .map((element) => element.getBoundingClientRect()).filter((box) => box.height && box.bottom <= heading.top + 1);
+        return heading.top - Math.max(...above.map((box) => box.bottom));
+    });
+    expect(gap).toBeGreaterThanOrEqual(16);
+    const heights = await boxes(page, '.browse-controls select, .browse-controls button[type=submit]');
+    expect(heights.length).toBeGreaterThan(1);
+    const all = heights.map((box) => box.height);
+    expect(Math.max(...all) - Math.min(...all), all.join(', ')).toBeLessThanOrEqual(1);
+    expect(await hasNoHorizontalScroll(page)).toBe(true);
+});
+
+test('the pager reaches the first and last pages from $sm up', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'items-browse.en');
+    const last = page.locator('.pagination a.last').first();
+    await expect(last).toBeVisible();
+    await expect(last).toHaveAccessibleName('Last page');
+    expect(new URL(await last.evaluate((link) => link.href)).searchParams.get('page')).toBe('3');
+    const arrows = await boxes(page, '.pagination:first-of-type .pagination-nav');
+    expect(overlaps(arrows)).toBe(null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(last).toBeHidden();
+    await expect(page.locator('.pagination a.next').first()).toBeVisible();
+});
+
+for (const width of [320, 1280]) test(`the 404 page offers a search, the browse page and the homepage (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openFixture(page, 'error-404.en');
+    const error = page.locator('.error-page');
+    await expect(error.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(error.getByRole('search').getByRole('textbox')).toBeVisible();
+    const targets = await error.locator('a').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
+    expect(targets).toEqual(['/s/westafrica/page/browse', '/s/westafrica']);
+    expect(await hasNoHorizontalScroll(page)).toBe(true);
+    const [heading, search] = [await error.locator('h1').boundingBox(), await error.getByRole('search').boundingBox()];
+    expect(Math.abs(heading.x - search.x), 'one left edge').toBeLessThanOrEqual(1);
+});
+
 test('Linked resources: the search glyph takes the text colour in dark mode (regression: a black <img>)', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -833,6 +925,19 @@ test('print: screen-only controls stay off the sheet', async ({ page }) => {
         .map((element) => [element.className, getComputedStyle(element).display]));
     expect(controls.length).toBeGreaterThan(0);
     expect(controls.filter(([, display]) => display !== 'none')).toEqual([]);
+});
+
+test('Escape hides an annotation the pointer is on (WCAG 1.4.13)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'item.en');
+    const trigger = page.locator('.annotation-trigger').first();
+    const panel = page.locator('.annotation-btn').first().locator('.annotation-tooltip__wrapper');
+    await trigger.hover();
+    await expect(panel).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('an annotation panel opening upward does not cover its own trigger', async ({ page }) => {

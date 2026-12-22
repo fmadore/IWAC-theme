@@ -9,38 +9,9 @@
 (function () {
     'use strict';
 
-    var onReady = (window.IWACUtils && window.IWACUtils.onReady) || function (cb) {
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', cb, { once: true });
-        } else {
-            cb();
-        }
-    };
-
-    /** Copy text to the clipboard, resolving on success. Falls back to execCommand. */
-    function copyText(text) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            return navigator.clipboard.writeText(text);
-        }
-        return new Promise(function (resolve, reject) {
-            var ta = null;
-            try {
-                ta = document.createElement('textarea');
-                ta.value = text;
-                ta.setAttribute('readonly', '');
-                ta.style.position = 'absolute';
-                ta.style.left = '-9999px';
-                document.body.appendChild(ta);
-                ta.select();
-                var ok = document.execCommand('copy');
-                ok ? resolve() : reject(new Error('execCommand failed'));
-            } catch (err) {
-                reject(err);
-            } finally {
-                if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
-            }
-        });
-    }
+    // utils.js runs before this file: layout.phtml prints it ahead of the
+    // scripts modules enqueue, IWAC-SEO's citation.js among them.
+    var copyText = window.IWACUtils.copyText;
 
     /**
      * Copy a citation with its formatting. The styles italicise titles
@@ -182,7 +153,7 @@
         }
     }
 
-    onReady(function () {
+    window.IWACUtils.onReady(function () {
         var panels = document.querySelectorAll('.citation');
         Array.prototype.forEach.call(panels, initPanel);
 

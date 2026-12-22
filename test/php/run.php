@@ -968,6 +968,12 @@ namespace IwacThemeTest {
                         return $this->id;
                     }
 
+                    /** Annotation 0 stands for one whose values were all deleted. */
+                    public function values(): array
+                    {
+                        return $this->id === 0 ? [] : ['dcterms:source' => ['values' => ['note']]];
+                    }
+
                     public function displayValues(): string
                     {
                         return '<dl><dd>note ' . $this->id . '</dd></dl>';
@@ -1012,6 +1018,18 @@ namespace IwacThemeTest {
         foreach ([101, 102, 103, 104] as $i => $id) {
             same("value-annotation-$id", $controls[1][$i]);
         }
+    });
+
+    test('an annotation with nothing left in it shows no mark', function () {
+        $fake = new FakeView([], ['show_value_annotations' => true]);
+        $render = static fn (int $annotation): string => $fake->render('common/resource-values.phtml', [
+            'values' => ['dcterms:subject' => [
+                'property' => fakeProperty('dcterms:subject'), 'alternate_label' => null, 'values' => [fakeValue('Hajj', $annotation)],
+            ]],
+            'resource' => null,
+        ]);
+        check(str_contains($render(101), 'annotation-btn'), 'an annotated value has its mark');
+        check(!str_contains($render(0), 'annotation-btn'), 'an empty annotation opens an empty panel');
     });
 
     test('ledger dates print the rendered value once-escaped (regression: double escape)', function () {
@@ -1821,6 +1839,8 @@ namespace IwacThemeTest {
             'perPage' => 25,
             'currentPage' => 41,
             'pageCount' => 494,
+            'firstPageUrl' => '?page=1',
+            'lastPageUrl' => '?page=494',
             'previousPageUrl' => '?page=40',
             'nextPageUrl' => '?page=42',
         ]);
@@ -1829,6 +1849,10 @@ namespace IwacThemeTest {
         check(str_contains($html, 'of 494'), 'page count missing');
         // The page field stays a plain number a reader can type over.
         check(str_contains($html, 'value="41"'), 'page input value altered');
+        check(str_contains($html, 'inputmode="numeric"'), 'a phone gets its letter keyboard for a page number');
+        // Hyperlink's fake prints no class, so read the four targets in order.
+        preg_match_all('/<a href="([^"]+)"/', $html, $links);
+        same(['?page=1', '?page=40', '?page=42', '?page=494'], $links[1]);
     });
 
     test('the Linked resources block pages through lr_page, never the ledger\'s page (regression: shared ?page=)', function () {
@@ -1913,7 +1937,7 @@ namespace IwacThemeTest {
             };
             return $fake->render('common/pagination.phtml', $extra + [
                 'totalCount' => 60, 'offset' => 25, 'perPage' => 25, 'currentPage' => 2, 'pageCount' => 3,
-                'previousPageUrl' => '?p=1', 'nextPageUrl' => '?p=3',
+                'previousPageUrl' => '?p=1', 'nextPageUrl' => '?p=3', 'firstPageUrl' => '?p=1', 'lastPageUrl' => '?p=3',
             ]);
         };
         // Core's pagination() helper passes no $pageParam: the page's own listing.
@@ -1962,27 +1986,39 @@ namespace IwacThemeTest {
                 return $this;
             }
         };
-        $fake = new FakeView();
-        $fake->helpers['htmlElement'] = static fn () => $sink;
-        $fake->helpers['headTitle'] = static fn () => $sink;
-        $html = $fake->render('error/404.phtml', ['site' => $site]);
-        check(str_contains($html, 'href="/s/westafrica/page/parcourir" class="error-page__button error-page__button--secondary"'), 'browse button not on the browse page');
-        // T-19: the 1.22:1 watermark numeral is decoration.
-        check(str_contains($html, '<span class="error-page__code" aria-hidden="true">404</span>'), '404 numeral exposed to AT');
-
-        // A fresh view: SitePageBySlug memoises pages per site id, and both fakes are site 1.
-        $other = new FakeView();
-        $other->helpers['htmlElement'] = static fn () => $sink;
-        $other->helpers['headTitle'] = static fn () => $sink;
-        $bare = $other->render('error/404.phtml', ['site' => fakePagedSite(['index'], $loads)]);
-        check(str_contains($bare, 'href="/s/westafrica/item" class="error-page__button'), 'no browse page: /item fallback');
-
-        $fake->helpers['getHelperPluginManager'] = static fn () => new class {
-            public function has(string $name): bool
-            {
-                return false;
-            }
+        // As Omeka renders it: from the exception listener, which gives the
+        // template no $site. The test used to pass one, so it never saw that
+        // the live 404 linked to the server's root and offered nothing else.
+        $errorPage = static function (string $template, ?object $current) use ($sink): string {
+            $fake = new FakeView();
+            $fake->helpers['htmlElement'] = static fn () => $sink;
+            $fake->helpers['headTitle'] = static fn () => $sink;
+            $fake->helpers['currentSite'] = static fn () => $current;
+            $fake->helpers['partial'] = static fn (string $name, array $vars = []): string => $fake->render($name . '.phtml', $vars);
+            return (string) preg_replace('/\s+/', ' ', $fake->render($template));
         };
+        $html = $errorPage('error/404.phtml', $site);
+        check(str_contains($html, '<a href="/s/westafrica/page/parcourir" class="error-page__button">'), 'browse link not on the browse page');
+        check(str_contains($html, '<a href="/s/westafrica" class="error-page__button">'), 'the homepage link leaves the site');
+        check(str_contains($html, 'id="search-form-error"'), 'no search on the 404 page');
+        // T-19: the numeral is decoration.
+        check(str_contains($html, '<p class="error-page__code" aria-hidden="true">404</p>'), '404 numeral exposed to AT');
+
+        $bare = $errorPage('error/404.phtml', fakePagedSite(['index'], $loads));
+        check(str_contains($bare, '<a href="/s/westafrica/item" class="error-page__button">'), 'no browse page: /item fallback');
+
+        // A request that matched no site has only the installation's root.
+        $orphan = $errorPage('error/404.phtml', null);
+        check(str_contains($orphan, '<a href="/" class="error-page__button">'), 'no way on from a siteless 404');
+        check(!str_contains($orphan, '<form'), 'a siteless 404 has nothing to search');
+
+        // The other errors: the homepage of the site, and nothing that may be
+        // what failed.
+        $failed = $errorPage('error/index.phtml', $site);
+        check(str_contains($failed, '<a href="/s/westafrica" class="error-page__button">'), 'the error page leaves the site');
+        check(!str_contains($failed, '<form') && !str_contains($failed, 'error-page__code'), 'the general error page stays bare');
+
+        $fake = new FakeView();
         $manifest = (new \OmekaTheme\Helper\PwaManifest())->setView($fake);
         $siteWithTitle = new class($site) {
             public function __construct(private object $site)
@@ -2003,6 +2039,186 @@ namespace IwacThemeTest {
         same('/s/westafrica/page/parcourir', $shortcuts[0]['url']);
         // Without IwacSearch, core's fulltext search — /search is no core route.
         same('/s/westafrica/index/search', $shortcuts[1]['url']);
+    });
+
+    // ---- Logic taken out of the templates and the layout ---------------------
+
+    test('the resource pages hand the site to their blocks (regression: core blocks read $view->site and failed the page)', function () {
+        $site = new \stdClass();
+        foreach (['item/show' => 'item', 'media/show' => 'media'] as $template => $name) {
+            $fake = new FakeView();
+            $sink = new class {
+                public function __call(string $method, array $args)
+                {
+                    return $this;
+                }
+            };
+            $fake->helpers['headLink'] = static fn () => $sink;
+            $fake->helpers['htmlElement'] = static fn () => $sink;
+            $fake->helpers['pageTitle'] = static fn ($title, $level = 1): string => (string) $title;
+            $fake->helpers['currentSite'] = static fn () => $site;
+            $record = $name === 'media' ? fakeRecord([], 'media', fakeRecord([])) : fakeRecord([]);
+            $fake->render("omeka/site/$template.phtml", [$name => $record]);
+            $regions = array_values(array_filter($fake->partials, static fn (array $call): bool => $call[0] === 'common/resource-regions'));
+            same(1, count($regions), $template);
+            check(($regions[0][1]['site'] ?? null) === $site, "$template renders its blocks without the site");
+        }
+        // The item set's page needs a pagination and a browse to render; its call is the same.
+        check(str_contains((string) file_get_contents(ROOT . '/view/omeka/site/item/browse.phtml'),
+            "partial('common/resource-regions', ['resource' => \$itemSet, 'site' => \$this->currentSite()])"), 'item-set page');
+    });
+
+    test('ImageDecoration answers for media only, and only from a well-formed setting', function () {
+        foreach ([[['media'], 'decoration'], [['asset', 'media'], 'decoration'], [['asset'], ''], ['media', ''], [null, '']] as [$setting, $class]) {
+            $helper = (new FakeView(['image_decoration' => $setting]))->helpers['ImageDecoration'];
+            same($class, $helper());
+            same($class === '' ? '' : 'decoration decoration--thumbnail', $helper(true));
+        }
+    });
+
+    test('CollectionSearch is the module\'s page, or null without the module', function () {
+        $fake = new FakeView();
+        same(null, $fake->helpers['CollectionSearch']());
+        $fake->helpers['getHelperPluginManager'] = static fn () => new class {
+            public function has(string $name): bool
+            {
+                return $name === 'iwacSearchUrl';
+            }
+        };
+        $fake->helpers['iwacSearchUrl'] = static fn (): string => '/s/westafrica/search';
+        same('/s/westafrica/search', $fake->helpers['CollectionSearch']());
+    });
+
+    test('PruneHeadStyles drops the replaced switcher styles and nothing else', function () {
+        $link = static fn (string $href): object => (object) ['rel' => 'stylesheet', 'href' => $href];
+        $container = new \ArrayObject([
+            $link('/themes/IWAC-theme/asset/css/style.css?v=2'),
+            $link('/modules/Internationalisation/asset/vendor/flag-icon-css/css/flag-icon.min.css'),
+            $link('/modules/Internationalisation/asset/css/language-switcher.css?v=3'),
+            $link('/modules/Mapping/asset/css/mapping.css'),
+            (object) ['rel' => 'canonical'],
+        ]);
+        (new FakeView())->helpers['PruneHeadStyles']($container);
+        same(
+            ['/themes/IWAC-theme/asset/css/style.css?v=2', '/modules/Mapping/asset/css/mapping.css', null],
+            array_values(array_map(static fn (object $item) => $item->href ?? null, $container->getArrayCopy()))
+        );
+    });
+
+    test('PageScripts loads a page-specific script only where its subject is', function () {
+        $scripts = (new FakeView())->helpers['PageScripts'];
+        $always = ['header', 'back-to-top', 'navigation', 'theme-toggle'];
+        same($always, $scripts('<p>Text</p>', false));
+        same([...$always, 'pwa-install'], $scripts('<p>Text</p>', true));
+        same([...$always, 'mirador-theme-sync', 'annotations'], $scripts('<div class="Mirador viewer"></div><div class="annotation-btn">', false));
+        same([...$always, 'pagination-scroll', 'plate-viewer'], $scripts('<nav class="pagination" aria-label="Page"></nav><div class="block block-asset">', false));
+        foreach ($scripts('mirador block-asset annotation-btn class="pagination"', true) as $script) {
+            check(is_file(ROOT . "/asset/js/dist/$script.min.js"), "$script has no minified file to load");
+        }
+    });
+
+    test('the footer partners link their site in the page language, and say so where they cannot', function () {
+        $links = static function (string $lang): array {
+            $fake = new FakeView();
+            $fake->helpers['lang'] = static fn (): string => $lang;
+            return array_column($fake->helpers['FooterPartners'](), 'hreflang', 'href');
+        };
+        same('', $links('en-US')['https://www.zmo.de/en']);
+        same('en', $links('fr')['https://www.zmo.de/en']);
+        same('de', $links('fr')['https://www.berlin.de/sen/wgp/']);
+        same(['', '', '', ''], array_values($links('de')));
+        foreach ((new FakeView())->helpers['FooterPartners']() as $partner) {
+            check(is_file(ROOT . '/asset/img/' . $partner['logo']), $partner['logo'] . ' is missing');
+        }
+    });
+
+    test('relationLabel names every relation of a row, and reads only the properties that can hold one', function () {
+        $target = static fn (int $id): object => new class($id) {
+            public function __construct(private int $id)
+            {
+            }
+
+            public function id(): int
+            {
+                return $this->id;
+            }
+        };
+        $unread = new class {
+            public function valueResource()
+            {
+                throw new \RuntimeException('a property that is no relation was read');
+            }
+        };
+        $row = static fn (string $term, ?string $label, array $values): array => [
+            'property' => fakeProperty($term), 'alternate_label' => $label, 'values' => $values,
+        ];
+        $item = new class([
+            'dcterms:creator' => $row('dcterms:creator', 'Author', [fakeValue('a', null, '', $target(9)), fakeValue('b', null, '', $target(7))]),
+            'dcterms:subject' => $row('dcterms:subject', null, [fakeValue('c', null, '', $target(7)), fakeValue('d', null, '', $target(7))]),
+            'dcterms:spatial' => $row('dcterms:spatial', null, [fakeValue('e', null, '', $target(8)), fakeValue('plain')]),
+            'bibo:content' => $row('bibo:content', null, [$unread]),
+        ]) {
+            public function __construct(private array $values)
+            {
+            }
+
+            public function values(): array
+            {
+                return $this->values;
+            }
+        };
+        $relations = array_map(static fn (string $term): array => ['term' => $term], ['dcterms:subject', 'dcterms:creator', 'dcterms:spatial']);
+        $label = \OmekaTheme\Helper\LinkedResourcesPaging::relationLabel($item, 7, $relations, static fn (string $s): string => strtoupper($s));
+        same('Author, ' . strtoupper(fakeProperty('dcterms:subject')->label()), $label);
+        same('', \OmekaTheme\Helper\LinkedResourcesPaging::relationLabel($item, 7, [], 'strtoupper'));
+    });
+
+    test('block titles, the dateline publisher and carousel slides carry the record language', function () {
+        $record = fakeRecord(['dcterms:language' => [french()]]);
+        $attachment = new class($record) {
+            public function __construct(private object $record)
+            {
+            }
+
+            public function item(): object
+            {
+                return $this->record;
+            }
+
+            public function media(): ?object
+            {
+                return null;
+            }
+
+            public function caption(): string
+            {
+                return '';
+            }
+        };
+        $lang = 'lang="fr" dir="auto"';
+        $fake = new FakeView();
+        $fake->helpers['hyperlink'] = static fn (...$args): string => '';
+        $file = $fake->render('common/block-layout/file.phtml', [
+            'attachments' => [$attachment], 'mediaDisplay' => 'embed', 'thumbnailType' => 'medium', 'link' => 'item', 'showTitleOption' => 'item_title',
+        ]);
+        check((bool) preg_match('~<h3><a [^>]*' . $lang . '~', $file), 'file block title: ' . $file);
+
+        $withMetadata = (new FakeView([], ['show_locale_label' => false]))
+            ->render('common/block-layout/item-with-metadata.phtml', ['attachments' => [$attachment]]);
+        check(str_contains($withMetadata, '<h3 class="item-with-metadata__heading" ' . $lang . '>'), 'item with metadata title');
+
+        $fake->helpers['inlineScript'] = static fn () => new class {
+            public function appendFile(string $file): void
+            {
+            }
+        };
+        $carousel = $fake->render('common/block-layout/item-carousel.phtml', ['attachments' => [$attachment], 'blockID' => 1]);
+        check((bool) preg_match('~<div class="carousel__title">\s*<a [^>]*' . $lang . '~', $carousel), 'carousel title');
+
+        $dateline = $fake->render('common/item-dateline.phtml', [
+            'resource' => fakeRecord(['dcterms:publisher' => [fakeValue('x', null, '', $record)]]), 'valueLang' => null,
+        ]);
+        check((bool) preg_match('~<a [^>]*' . $lang . '>~', $dateline), 'dateline publisher: ' . $dateline);
     });
 
     // ---- AI table of contents and the value list (T-17) ---------------------
@@ -2397,6 +2613,26 @@ namespace IwacThemeTest {
             }
 
             public function primaryMedia()
+            {
+                return null;
+            }
+
+            public function media(): array
+            {
+                return [];
+            }
+
+            public function itemSets(): array
+            {
+                return [];
+            }
+
+            public function displayValues(array $options = []): string
+            {
+                return '';
+            }
+
+            public function displayResourceClassLabel(): ?string
             {
                 return null;
             }

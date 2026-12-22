@@ -5,83 +5,102 @@
 
 @use "../../abstracts/abstracts" as *;
 
+// A page like the others: it starts at the page's edge, its title sits over a
+// hairline, and the ways on are quiet links. (It was a centred column under a
+// ghosted numeral, with two filled buttons — a template's error page.)
 .error-page {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 50vh;
-    padding: var(--space-10) var(--space-4);
-    text-align: center;
-}
-
-.error-page__content {
-    max-width: 32rem;
+    padding-block: var(--space-10) var(--space-16);
 }
 
 .error-page__code {
-    display: block;
-    // The display tier's top step. It was clamp(4rem, 15vw, 8rem) — 64-128px,
-    // a private scale invented for one decorative watermark and invisible to
-    // the type guard because the literals sat inside a clamp(). --text-5xl is
-    // itself fluid (52-76px), which is what the 15vw term was reaching for.
+    font-family: $font__headings;
     font-size: var(--text-5xl);
-    font-weight: 700;
+    font-weight: 800;
+    font-variant-numeric: lining-nums;
     line-height: 1;
+    letter-spacing: var(--tracking-display);
     color: var(--primary);
-    opacity: 0.15;
-    margin-block-end: var(--space-4);
-
-    // The generic error page shows Lucide's triangle-alert in place of a code.
-    // The code's 0.15 is for a numeral; the icon sets its own (0.6 of 0.15
-    // drew it at 9%).
-    &--icon {
-        opacity: 1;
-    }
-
-    &--icon::before {
-        @include icon-mask("../img/triangle-alert.svg");
-        content: "";
-        width: 4rem;
-        height: 4rem;
-        opacity: 0.6;
-    }
+    margin-block-end: var(--space-3);
 }
 
 .error-page__title {
-    font-size: var(--text-2xl);
-    font-weight: 600;
-    color: var(--ink);
-    margin-block-end: var(--space-4);
+    font-weight: 800;
+    padding-block-end: var(--space-4);
+    margin-block-end: var(--space-5);
+    border-block-end: 1px solid var(--border-light);
 }
 
 .error-page__message {
-    font-size: var(--text-base);
-    color: var(--muted);
-    line-height: 1.6;
-    margin-block-end: var(--space-8);
+    max-width: var(--measure-base);
+    font-size: var(--text-lg);
+    color: var(--ink);
+    margin-block-end: var(--space-6);
+}
+
+// The search form's own markup (common/search-form.phtml), set as a field and
+// its button on one hairline box. IwacSearch hangs its typeahead panel here,
+// hence the positioning context.
+.error-page__search {
+    position: relative;
+    max-width: 36rem;
+    margin-block-end: var(--space-6);
+
+    form {
+        display: flex;
+        align-items: stretch;
+        background: var(--surface);
+        border: 1px solid var(--border);
+
+        &:focus-within {
+            border-color: var(--primary);
+            box-shadow: var(--ring-focus);
+        }
+    }
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: var(--size-control-xl);
+        margin: 0;
+        border: none;
+        background: transparent;
+
+        // The form draws the ring. transparent, not none: forced-colors mode
+        // (see base/elements/_fields.scss).
+        &:focus {
+            outline: 2px solid transparent;
+            box-shadow: none;
+        }
+    }
+
+    // type="submit" only: the typeahead's rows are buttons too.
+    button[type="submit"] {
+        flex: none;
+        padding-inline: var(--space-5);
+
+        &::before {
+            @include icon-mask("../img/search.svg", ButtonText);
+            content: "";
+            width: var(--text-lg);
+            height: var(--text-lg);
+        }
+    }
+
+    .iwac-header-suggest {
+        inset-inline: 0;
+        min-width: 0;
+        max-width: none;
+        width: auto;
+    }
 }
 
 .error-page__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    justify-content: center;
 }
 
-// The CTAs use the shared button mixins so error pages match every other
-// button in the theme (they previously drifted to --shadow-* hovers while
-// the base buttons use --glow-*).
 .error-page__button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--text-sm);
-}
-
-.error-page__button--primary {
-    @include primary-button;
-}
-
-.error-page__button--secondary {
     @include secondary-button;
+    font-size: var(--text-sm);
 }

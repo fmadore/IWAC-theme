@@ -27,6 +27,17 @@ $dropParams = isset($dropParams) ? array_values((array) $dropParams) : [];
             <div class="pager-wrapper">
                 <span class="row-count"><?php echo sprintf($escape($translate('%1$s–%2$s of %3$s')), $figure($from), $figure($to), $figure($totalCount)); ?></span>
 
+                <?php // The ends, for a listing of more than two pages: the first and
+                      // last pages were only reachable by typing their number. Below
+                      // 600px the stylesheet leaves them out; the field still does it. ?>
+                <?php if ($pageCount > 2): ?>
+                    <?php if ($currentPage != 1): ?>
+                        <?php echo $this->hyperlink('', $firstPageUrl, ['class' => 'pagination-nav first o-icon-first', 'title' => $translate('First page'), 'aria-label' => $translate('First page')]); ?>
+                    <?php else: ?>
+                        <span class="pagination-nav first o-icon-first disabled" aria-hidden="true"></span>
+                    <?php endif; ?>
+                <?php endif; ?>
+
                 <!-- Prev Button -->
                 <?php if ($currentPage != 1): ?>
                     <?php echo $this->hyperlink('', $previousPageUrl, ['class' => 'pagination-nav previous o-icon-prev', 'title' => $translate('Previous'), 'aria-label' => $translate('Previous')]); ?>
@@ -41,7 +52,7 @@ $dropParams = isset($dropParams) ? array_values((array) $dropParams) : [];
                     <?php echo $this->queryToHiddenInputs(array_merge([$pageParam], $dropParams)); ?>
                     <label>
                         <?php echo $escape($translate('Page')); ?>
-                        <input type="text" name="<?php echo $escapeAttr($pageParam); ?>" class="page-input-top" value="<?php echo $escapeAttr($currentPage); ?>" size="4" aria-label="<?php echo $escapeAttr($translate('Page')); ?>">
+                        <input type="text" inputmode="numeric" name="<?php echo $escapeAttr($pageParam); ?>" class="page-input-top" value="<?php echo $escapeAttr($currentPage); ?>" size="4" aria-label="<?php echo $escapeAttr($translate('Page')); ?>">
                     </label>
                     <span class="page-count"><?php echo sprintf($escape($translate('of %s')), $figure($pageCount)); ?></span>
                     <button type="submit" class="pagination-nav gotopage-btn" aria-label="<?php echo $escapeAttr($translate('Go')); ?>"><span class="sr-only"><?php echo $escape($translate('Go')); ?></span></button>
@@ -52,6 +63,14 @@ $dropParams = isset($dropParams) ? array_values((array) $dropParams) : [];
                     <?php echo $this->hyperlink('', $nextPageUrl, ['class' => 'pagination-nav next o-icon-next', 'title' => $translate('Next'), 'aria-label' => $translate('Next')]); ?>
                 <?php else: ?>
                     <span class="pagination-nav next o-icon-next disabled" aria-hidden="true"></span>
+                <?php endif; ?>
+
+                <?php if ($pageCount > 2): ?>
+                    <?php if ($currentPage < $pageCount): ?>
+                        <?php echo $this->hyperlink('', $lastPageUrl, ['class' => 'pagination-nav last o-icon-last', 'title' => $translate('Last page'), 'aria-label' => $translate('Last page')]); ?>
+                    <?php else: ?>
+                        <span class="pagination-nav last o-icon-last disabled" aria-hidden="true"></span>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
 

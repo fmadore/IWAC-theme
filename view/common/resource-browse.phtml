@@ -28,9 +28,8 @@ $bodyTruncate = $this->themeSetting('truncate_body_property');
 // Without the IwacSearch module, fall back to core's advanced search form —
 // carrying the current query, as core's own link does, so the form opens with
 // the filters the reader is already browsing by.
-$collectionSearchUrl = $this->getHelperPluginManager()->has('iwacSearchUrl')
-    ? $this->iwacSearchUrl()
-    : $this->url(null, ['action' => 'search'], ['query' => $this->params()->fromQuery()], true);
+$collectionSearchUrl = $this->CollectionSearch()
+    ?? $this->url(null, ['action' => 'search'], ['query' => $this->params()->fromQuery()], true);
 ?>
 
 <?php echo $this->pageTitle($title, 1); ?>

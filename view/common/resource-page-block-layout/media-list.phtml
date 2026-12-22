@@ -1,6 +1,5 @@
 <?php
 $resourceMedia = $resource->media();
-$decoration = $this->themeSetting('image_decoration');
 $valueLang = $this->ValueLanguages();
 ?>
 <?php if ($resourceMedia): ?>
@@ -17,7 +16,7 @@ $valueLang = $this->ValueLanguages();
             $altText = $media->displayTitle(null, $valueLang);
         }
         ?>
-        <dd class="value <?php echo is_array($decoration) && in_array('media', $decoration) ? 'decoration decoration--thumbnail' : ''; ?>">
+        <dd class="value <?php echo $this->ImageDecoration(true); ?>">
             <?php // Lazy: this list sits below the viewer and the metadata, and a
                   // periodical issue carries one media per page — a dozen or more
                   // eager thumbnail fetches competing with the page's own LCP. ?>

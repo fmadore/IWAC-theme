@@ -62,6 +62,14 @@ final class FakeView
             'assetUrl' => static fn (string $file, $module = null): string => '/themes/IWAC-theme/asset/' . $file,
             'lang' => static fn (): string => 'en',
             'trigger' => static fn (...$args) => null,
+            // Null outside a site; a test on one sets its own.
+            'currentSite' => static fn () => null,
+            'getHelperPluginManager' => static fn () => new class {
+                public function has(string $name): bool
+                {
+                    return false;
+                }
+            },
             'status' => static fn () => new class {
                 public function isSiteRequest(): bool
                 {

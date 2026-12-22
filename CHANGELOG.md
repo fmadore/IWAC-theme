@@ -11,8 +11,31 @@ create.
 
 ## [Unreleased]
 
+### Added
+
+- **Tested on Omeka S 4.3.0** as well as 4.2.1. Omeka S 4.2.1 remains the
+  minimum. Every change is now also checked on a freshly installed site of each
+  version, which the theme's own test data could not replace: it found the 404
+  and "Internal Server Error" problems listed below.
+- The 404 page offers a search, and the pager has links to the first and last
+  pages (from 600px up; on a phone, type the page number).
+- A clear button in the Linked resources search.
+- Zoomed in the image viewer, the arrow, Page Up/Down, Home and End keys move
+  around the image.
+
 ### Changed
 
+- The 404 and error pages are set flush left like the rest of the site, and the
+  browse page's sort controls share one height and fit a phone.
+- The pager's "Go" button shows a return arrow instead of a second "next" mark.
+- A record page no longer fetches its next page of Linked resources on every
+  visit, only when the reader points at or tabs to the link. This spares the
+  server one page render per visit.
+- Text in another language is now marked as such in carousels, file blocks, item
+  blocks and the publisher line, so screen readers pronounce it correctly.
+- The script `script.js` is now three (`header.js`, `back-to-top.js`,
+  `annotations.js`), and a page loads only those it uses.
+- Finished roadmaps moved to `docs/archive/`.
 - Development tooling updated: Playwright 1.66, cssnano 10.1, ESLint 10.17,
   jsdom 31.3, Lighthouse 13.8 and PostCSS 8.5.35. cssnano 10.1 merges
   duplicate media-query blocks, so `style.css` is about 210 bytes smaller.
@@ -21,6 +44,33 @@ create.
 - Contributor notes moved from `CLAUDE.md` to the cross-tool `AGENTS.md`, which
   now leads with commands, a "which check fits the change" table and explicit
   boundaries. `CLAUDE.md` imports it, and neither file ships in the release ZIP.
+
+### Fixed
+
+- The 404 page's links left the reader's site for the server's default one, and
+  its link to the browse page was missing. On the English site, "Go to homepage"
+  opened the French site.
+- An item, media or item-set page failed with an "Internal Server Error" when one
+  of Omeka's own page blocks that need the site was placed on it.
+- On a touch screen wide enough for the full menu, tapping a submenu arrow opened
+  the submenu and closed it at once.
+- Back or Forward in Linked resources left the wrong rows on screen when the
+  server could not be reached. The page now reloads.
+- Copy buttons gave up when the browser refused clipboard access. They now try
+  the older copy command first.
+- The phone browser's own bar keeps the theme chosen with the toggle, and a
+  theme chosen in one tab reaches the others.
+- Escape hides a value annotation shown by the pointer, a second tap closes one,
+  and screen readers are told which one is showing.
+- With several Mirador viewers on a page, those that started late missed the dark
+  theme and the full-page view.
+- The open menu on a phone reaches the bottom of the screen when the address bar
+  slides away.
+- Closing the image viewer no longer scrolls the page unless another image was
+  chosen.
+- The item browse heading no longer touches the breadcrumb or menu above it.
+- A value whose annotation is empty no longer shows an annotation mark (as in
+  Omeka S 4.3).
 
 ## [2.46.0] - 2026-12-18
 

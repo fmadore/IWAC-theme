@@ -6,8 +6,8 @@
  * helpers are analysed against the real classes they extend and receive.
  *
  * OMEKA_PATH must point at an unpacked official Omeka S release (CI's
- * omeka-compatibility job downloads 4.2.1; locally, see the Build section of
- * AGENTS.md).
+ * omeka-compatibility job downloads each one it tests; locally, see "Against
+ * real Omeka" in AGENTS.md).
  */
 $omekaPath = (string) getenv('OMEKA_PATH');
 if ($omekaPath === '' || !is_file($omekaPath . '/vendor/autoload.php')) {

@@ -35,19 +35,7 @@
 		'[tabindex]:not([tabindex="-1"])',
 	].join(', ');
 
-	// The shared ready helper, like the theme's other scripts — a bare
-	// DOMContentLoaded listener never fires for a script that arrives after
-	// parsing (deferred, async, or injected), and this one would silently do
-	// nothing. The fallback covers a page without utils.js.
-	const onReady = (window.IWACUtils && window.IWACUtils.onReady) || function (callback) {
-		if (document.readyState === 'loading') {
-			document.addEventListener('DOMContentLoaded', callback, { once: true });
-		} else {
-			callback();
-		}
-	};
-
-	onReady(function() {
+	IWACUtils.onReady(function() {
 		let collection, menu;
 
 		// Runs before the early returns below (so it still lands on pages with
@@ -153,52 +141,69 @@
 			// putting it on the sibling link too confuses assistive tech.
 			itemButton.setAttribute('aria-expanded', 'false');
 
-			// Hover opens the submenu (the list is the desktop strip's own).
-			item.addEventListener('mouseenter', () => {
-				item.classList.add('open');
-				itemButton.setAttribute('aria-expanded', 'true');
+			// Open by hover, and not yet claimed by a click.
+			let openedByHover = false;
 
+			function setOpen(open) {
+				item.classList.toggle('open', open);
+				itemButton.setAttribute('aria-expanded', String(open));
+				if (!open) {
+					openedByHover = false;
+					itemSubmenu.style.opacity = '0';
+					return;
+				}
+				// A frame after display:flex, so the fade has a start.
 				requestAnimationFrame(() => {
-					itemSubmenu.style.opacity = '1';
+					if (item.classList.contains('open')) itemSubmenu.style.opacity = '1';
 				});
+			}
+
+			// Hover opens the submenu (the list is the desktop strip's own) — for
+			// a pointer that can hover. A tap makes the browser emulate
+			// mouseenter and then click, so a mouse listener opened the panel and
+			// the click closed it again: on a tablet wide enough for the strip, no
+			// submenu could be opened at all. Pointer events name the device.
+			item.addEventListener('pointerenter', (event) => {
+				if (event.pointerType === 'touch' || item.classList.contains('open')) return;
+				setOpen(true);
+				openedByHover = true;
 			});
 
-			item.addEventListener('mouseleave', () => {
-				item.classList.remove('open');
-				itemButton.setAttribute('aria-expanded', 'false');
-				itemSubmenu.style.opacity = '0';
+			item.addEventListener('pointerleave', (event) => {
+				if (event.pointerType !== 'touch') setOpen(false);
 			});
 
 			item.addEventListener('focusout', () => {
 				// Wait a tick to let focus settle
 				requestAnimationFrame(() => {
-					if (!item.contains(document.activeElement)) {
-						item.classList.remove('open');
-						itemButton.setAttribute('aria-expanded', 'false');
-						itemSubmenu.style.opacity = '0';
-					}
+					if (!item.contains(document.activeElement)) setOpen(false);
 				});
+			});
+
+			// A tap elsewhere closes what a tap opened: iOS Safari does not focus
+			// a tapped button, so there is no focusout to do it.
+			document.addEventListener('pointerdown', (event) => {
+				if (item.classList.contains('open') && !item.contains(event.target)) setOpen(false);
 			});
 
 			item.addEventListener('keydown', function (e) {
 				if (e.key === 'Escape' || e.key === 'Esc') {
-					item.classList.remove('open');
-					itemButton.setAttribute('aria-expanded', 'false');
-					itemSubmenu.style.opacity = '0';
+					setOpen(false);
 					itemButton.focus(); // Return focus to button
 				}
 			});
 
 			itemButton.addEventListener('click', function (event) {
-				const isOpen = this.parentNode.classList.toggle('open');
-
-				this.setAttribute('aria-expanded', isOpen.toString());
-
-				requestAnimationFrame(() => {
-					itemSubmenu.style.opacity = isOpen ? '1' : '0';
-				});
-
 				event.preventDefault();
+				// Clicking the chevron of a panel that hovering has just opened
+				// means "open", not "close": keep it, and let the next click close
+				// it. A keyboard press (detail 0) always toggles what
+				// aria-expanded says.
+				if (openedByHover && event.detail > 0) {
+					openedByHover = false;
+					return;
+				}
+				setOpen(!item.classList.contains('open'));
 			});
 		});
 

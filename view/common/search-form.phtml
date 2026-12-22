@@ -16,9 +16,9 @@
  * standalone. Markup mirrors core either way, so the existing #search-form /
  * .main-header__search-form CSS keeps applying.
  *
- * Variant — pass ['variant' => 'hero'] to render a second instance (the
- * homepage hero) with unique element IDs, so masthead + hero don't collide
- * on duplicate ids. Default (no variant) keeps the original masthead ids.
+ * Variant — pass ['variant' => 'hero'] (the homepage) or 'error' (the 404
+ * page) to render a second instance with unique element IDs, so it doesn't
+ * collide with the masthead's. Default (no variant) keeps the original masthead ids.
  *
  * Placeholder uses 'Search' (reliably translated to "Rechercher" by Omeka
  * core on /s/afrique_ouest/) rather than core's 'Enter a search term', whose
@@ -40,9 +40,10 @@ $formId   = 'search-form' . $suffix;
 $inputId  = 'fulltext-search' . $suffix;
 $submitId = 'search-submit' . $suffix;
 
-$useModule = $this->getHelperPluginManager()->has('iwacSearchUrl');
+$moduleUrl = $this->CollectionSearch();
+$useModule = $moduleUrl !== null;
 if ($useModule) {
-    $action    = $this->iwacSearchUrl();
+    $action    = $moduleUrl;
     $queryName = 'q';
     $query     = $this->params()->fromQuery('q');
 } else {
@@ -55,8 +56,8 @@ if ($useModule) {
 $query = is_scalar($query) ? (string) $query : '';
 ?>
 <?php
-// Distinguish the two search landmarks on the homepage (masthead + hero).
-$formLabel = $variant === 'hero'
+// Distinguish the second search landmark from the masthead's.
+$formLabel = $variant !== ''
     ? $translate('Search the collection')
     : $translate('Search');
 ?>

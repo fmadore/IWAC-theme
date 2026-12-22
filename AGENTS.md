@@ -18,7 +18,7 @@ Live sites: [EN](https://islam.zmo.de/s/westafrica/) · [FR](https://islam.zmo.d
 | `asset/js/` | vanilla JS → `asset/js/dist/*.min.js` (generated) |
 | `scripts/` | the plain Node build and guards (no gulp) |
 | `test/` | node:test + jsdom, plain-PHP tests, Playwright browser suite |
-| `docs/` | design philosophy, design system, testing, Mirador, PWA |
+| `docs/` | design philosophy, design system, testing, Mirador, PWA (`archive/`: finished plans) |
 
 **Before any visual change, read [docs/DESIGN-PHILOSOPHY.md](docs/DESIGN-PHILOSOPHY.md).**
 The register is specific ("press archive": not a museum, not a dashboard) and easy to
@@ -64,25 +64,32 @@ runs it with `--require`). **A new CI check goes into `verify`, not into the wor
 
 ### Against real Omeka (PHPStan, discovery test)
 
-These need an unpacked **official Omeka S 4.2.1** release. CI's `omeka-compatibility`
-job downloads it and checks its SHA-256. To run them locally, use a scratch directory
-outside the repo:
+The theme is tested on every Omeka S release in
+[test/php/omeka-releases.json](test/php/omeka-releases.json): the one the live sites run
+and the newest. CI's `omeka-compatibility` job does all of this on each. To run it
+locally, use a scratch directory outside the repo:
 
 ```bash
-curl -fsSLO https://github.com/omeka/omeka-s/releases/download/v4.2.1/omeka-s-4.2.1.zip
-echo "cc27d1c7aca0209523d19aa285f4a08e29e34950dcc446951a7c1311de348e82  omeka-s-4.2.1.zip" | sha256sum -c
-unzip -q omeka-s-4.2.1.zip                  # → omeka-s/
+test/php/fetch-omeka.sh 4.3.0 /scratch/omeka-4.3.0   # SHA-256 verified; prints OMEKA_PATH
 curl -fsSLO https://github.com/phpstan/phpstan/releases/download/2.3.3/phpstan.phar
 # from the theme root:
-OMEKA_PATH=/scratch/omeka-s php /scratch/phpstan.phar analyse     # helpers at level 7
+OMEKA_PATH=… php /scratch/phpstan.phar analyse     # helpers at level 7
 # copy the theme to OMEKA_PATH/themes/IWAC-theme first:
-OMEKA_PATH=/scratch/omeka-s php test/php/omeka-compatibility.php
+OMEKA_PATH=… php test/php/omeka-compatibility.php
+# installs that Omeka into an EMPTY MySQL/MariaDB database, seeds both sites and checks
+# the pages it serves; --serve keeps them up to look at:
+OMEKA_PATH=… OMEKA_DB_NAME=… OMEKA_DB_USER=… OMEKA_DB_PASSWORD=… php test/php/omeka-render.php
 ```
 
+- **`omeka-render.php` is the only test where Omeka calls the templates.** The fakes
+  hand a template whatever the test author believed core passes. The live 404 page and
+  core's own page blocks failed that way: neither gets a `$site` unless the theme
+  supplies `$this->currentSite()`.
 - The discovery test also guards the **overrides of core templates**. Every
   `view/**/*.phtml` that also exists under core's `application/view/` is listed in
   [test/php/core-overrides.json](test/php/core-overrides.json) with the SHA-256 of
-  core's copy. After an Omeka bump the test fails once for each core template that
+  core's copy, per release. To add a release: put it in `omeka-releases.json` and
+  `build.yml`'s matrix, and run the test. It fails once for each core template that
   changed upstream: that is the worklist of copies to re-diff. Port what applies, then
   run `… omeka-compatibility.php --write-overrides`. Hash only an unzipped release:
   a git checkout with autocrlf hashes differently.
@@ -90,8 +97,7 @@ OMEKA_PATH=/scratch/omeka-s php test/php/omeka-compatibility.php
   `object`, because `test/php/run.php` passes small fakes. So the `method_exists()`
   guards stay and `treatPhpDocTypesAsCertain` is off.
 - `release.yml` reruns the discovery test on the **unpacked release ZIP**. A newer
-  Omeka S shows up as a warning in the weekly live-smoke run. Bump `OMEKA_S_VERSION` and
-  `OMEKA_S_SHA256` in `build.yml` and `release.yml` together.
+  Omeka S shows up as a warning in the weekly live-smoke run.
 
 ## Boundaries
 
@@ -124,7 +130,7 @@ which a case-insensitive dev filesystem never shows.
 
 Rules a template applies (which values show, how a tree resolves, what a setting may
 contain) go in a `helper/` class as pure static methods, tested in `test/php/run.php`.
-The template keeps the markup. `ResourceValues`, `HierarchyTree`,
+The template keeps the markup. Which scripts a page loads is `PageScripts`. `ResourceValues`, `HierarchyTree`,
 `LinkedResourcesPaging::facetChips()` and `CssLength` follow this pattern.
 
 Omeka requires a helper's file **on demand**, the first time `$this->Name()` fetches it.

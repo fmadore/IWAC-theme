@@ -47,11 +47,17 @@
 
 // Pagination arrows (common/pagination.phtml): links, or inert spans at the
 // first and last page.
+.o-icon-first::before,
 .o-icon-prev::before,
-.o-icon-next::before {
+.o-icon-next::before,
+.o-icon-last::before {
     content: "";
     width: var(--text-base);
     height: var(--text-base);
+}
+
+.o-icon-first::before {
+    @include icon-mask("../img/chevrons-left.svg", LinkText);
 }
 
 .o-icon-prev::before {
@@ -60,6 +66,10 @@
 
 .o-icon-next::before {
     @include icon-mask("../img/chevron-right.svg", LinkText);
+}
+
+.o-icon-last::before {
+    @include icon-mask("../img/chevrons-right.svg", LinkText);
 }
 
 // A private value, shown only to signed-in editors (common/resource-values).

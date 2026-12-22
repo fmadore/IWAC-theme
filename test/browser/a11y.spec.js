@@ -1,6 +1,6 @@
 'use strict';
 
-// Scoped axe checks (WCAG 2 A and AA) on each surface, in both themes, plus
+// Scoped axe checks (WCAG 2.0, 2.1 and 2.2, A and AA) on each surface, in both themes, plus
 // the two user settings a stylesheet most often breaks: forced colours and
 // enlarged text. Scoped, not whole-page: a finding names the component that
 // owns it, and a surface without markup in the fixture cannot pass vacuously.
@@ -8,6 +8,9 @@
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { openFixture, hasNoHorizontalScroll } = require('./fixtures');
+
+// 2.2's one rule axe can check, target-size, is among them.
+const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 const SURFACES = [
     // [fixture, width, scope selectors]
@@ -22,6 +25,8 @@ const SURFACES = [
     // The plate page head with its crumb on a phone, and the longest title.
     ['page-exhibit.en', 390, ['#content']],
     ['page-overview.fr', 390, ['#content']],
+    ['error-404.en', 1280, ['#content']],
+    ['error-404.fr', 390, ['#content']],
     ['page-home.en', 1280, ['.banner', '#content']],
     ['page-home.en', 390, ['.banner', '#content']],
 ];
@@ -38,11 +43,20 @@ function summarize(violations) {
 // run measures them (the other engines report oklab colours as "incomplete").
 const DECORATION = ['.item-dateline__sep'];
 
+// About-page prose copied from the live site, whose links were pasted from
+// Obsidian: each kept an aria-label holding its address, so its name is not its
+// text (WCAG 2.5.3). An editor removes that in the page editor; the theme
+// prints an HTML block as it is stored.
+const isPastedLink = (violation, node) => violation.id === 'label-content-name-mismatch'
+    && `${node.html} ${node.target}`.includes('data-tooltip-position=');
+
 async function axe(page, include) {
-    let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']);
+    let builder = new AxeBuilder({ page }).withTags(WCAG_A_AA);
     for (const selector of DECORATION) builder = builder.exclude(selector);
     for (const selector of include) builder = builder.include(selector);
-    return (await builder.analyze()).violations;
+    return (await builder.analyze()).violations
+        .map((violation) => ({ ...violation, nodes: violation.nodes.filter((node) => !isPastedLink(violation, node)) }))
+        .filter((violation) => violation.nodes.length > 0);
 }
 
 for (const [name, width, include] of SURFACES) {
@@ -60,6 +74,13 @@ for (const [name, width, include] of SURFACES) {
         });
     }
 }
+
+test('axe: the pager on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openFixture(page, 'items-browse.en');
+    expect(await page.locator('.pagination').count()).toBeGreaterThan(0);
+    expect(summarize(await axe(page, ['.pagination']))).toBe('');
+});
 
 test('axe: the open menu drawer', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

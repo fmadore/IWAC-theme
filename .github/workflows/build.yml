@@ -14,15 +14,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # The Omeka S release the omeka-compatibility job installs the theme into.
-  # Keep it equal to OMEKA_S_VERSION in release.yml; live-smoke.yml warns when
-  # a newer one exists.
-  OMEKA_S_VERSION: 4.2.1
-  # The release asset's published digest:
-  #   gh api repos/omeka/omeka-s/releases/tags/v<version> --jq '.assets[].digest'
-  OMEKA_S_SHA256: cc27d1c7aca0209523d19aa285f4a08e29e34950dcc446951a7c1311de348e82
-
 # The event is part of the group: when release.yml calls this workflow, the
 # github context is the caller's — without the event name, a release run and
 # a Quality run on the same ref would cancel each other's gates mid-run (and
@@ -167,15 +158,36 @@ jobs:
       - name: PHP syntax, theme.ini, helper tests and rendered fixtures
         run: node scripts/check-php.js --require
 
-  # The theme inside the real Omeka S release, not beside a fake: Omeka's own
-  # theme manager discovers and parses it, the helpers load the way Omeka
-  # registers them, and PHPStan checks them against the real Omeka and Laminas
-  # classes. PHP 8.5, production's version, with every deprecation an error.
-  # (A job name cannot read `env`; the version is in the step names.)
+  # The theme inside the real Omeka S, not beside a fake: Omeka's own theme
+  # manager discovers and parses it, the helpers load the way Omeka registers
+  # them, PHPStan checks them against the real Omeka and Laminas classes, and a
+  # freshly installed Omeka serves its pages. On every release listed in
+  # test/php/omeka-releases.json (test/workflows.test.js keeps this matrix
+  # equal to it): the live sites' and the newest. PHP 8.5, production's version,
+  # with every deprecation raised by the theme an error.
   omeka-compatibility:
-    name: Omeka S release + PHP 8.5
+    name: Omeka S ${{ matrix.omeka }} + PHP 8.5
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        omeka: ['4.2.1', '4.3.0']
+    services:
+      # A throwaway database for the installed Omeka: these are no secrets.
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: omeka
+          MARIADB_USER: omeka
+          MARIADB_PASSWORD: omeka
+          MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      OMEKA_VERSION: ${{ matrix.omeka }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -190,31 +202,30 @@ jobs:
           extensions: mbstring, pdo_mysql, pdo_sqlite, xml
           tools: phpstan:2.3.3
 
-      - name: Download official Omeka S ${{ env.OMEKA_S_VERSION }} release (SHA-256 verified)
+      - name: Download the official Omeka S release (SHA-256 verified)
         run: |
-          mkdir -p "$RUNNER_TEMP/omeka"
-          curl -fsSL "https://github.com/omeka/omeka-s/releases/download/v$OMEKA_S_VERSION/omeka-s-$OMEKA_S_VERSION.zip" -o "$RUNNER_TEMP/omeka.zip"
-          echo "$OMEKA_S_SHA256  $RUNNER_TEMP/omeka.zip" | sha256sum --check --strict
-          unzip -q "$RUNNER_TEMP/omeka.zip" -d "$RUNNER_TEMP/omeka"
-          OMEKA_ROOT="$(find "$RUNNER_TEMP/omeka" -maxdepth 2 -name bootstrap.php -printf '%h\n' -quit)"
-          test -n "$OMEKA_ROOT"
-          echo "OMEKA_ROOT=$OMEKA_ROOT" >> "$GITHUB_ENV"
+          OMEKA_PATH="$(test/php/fetch-omeka.sh "$OMEKA_VERSION" "$RUNNER_TEMP/omeka")"
+          echo "OMEKA_PATH=$OMEKA_PATH" >> "$GITHUB_ENV"
 
       # The directory name is the Omeka theme id; the live sites are
       # configured against IWAC-theme (release.yml's archive prefix).
       - name: Install the theme into Omeka as themes/IWAC-theme
         run: |
-          mkdir -p "$OMEKA_ROOT/themes/IWAC-theme"
-          rsync -a --exclude='.git' --exclude='node_modules' ./ "$OMEKA_ROOT/themes/IWAC-theme/"
+          mkdir -p "$OMEKA_PATH/themes/IWAC-theme"
+          rsync -a --exclude='.git' --exclude='node_modules' ./ "$OMEKA_PATH/themes/IWAC-theme/"
 
-      - name: Omeka S ${{ env.OMEKA_S_VERSION }} discovers the theme and loads its helpers
-        env:
-          OMEKA_PATH: ${{ env.OMEKA_ROOT }}
+      - name: Omeka discovers the theme and loads its helpers
         run: php -d error_reporting=E_ALL -d display_errors=1 test/php/omeka-compatibility.php
 
       # The view helpers against the real Omeka S and Laminas classes, for PHP
       # 8.4 through 8.5 (phpstan.neon.dist).
       - name: Static analysis of the view helpers (PHPStan)
-        env:
-          OMEKA_PATH: ${{ env.OMEKA_ROOT }}
         run: phpstan analyse --no-progress --error-format=github --memory-limit=1G
+
+      # Last: it writes Omeka's configuration into the unpacked release.
+      - name: A freshly installed Omeka renders the theme's pages
+        env:
+          OMEKA_DB_NAME: omeka
+          OMEKA_DB_USER: omeka
+          OMEKA_DB_PASSWORD: omeka
+        run: php test/php/omeka-render.php

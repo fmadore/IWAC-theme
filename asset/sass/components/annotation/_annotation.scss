@@ -50,8 +50,10 @@
         }
     }
 
-    // Show tooltip on hover (desktop) or when active (mobile via JS)
-    &:hover .annotation-tooltip,
+    // Show tooltip on hover (desktop) or when active (mobile via JS).
+    // .is-dismissed is annotations.js's: put away with Escape or a second
+    // press while the pointer still rests on it.
+    &:hover:not(.is-dismissed) .annotation-tooltip,
     &.is-active .annotation-tooltip {
         display: block;
         opacity: 1;

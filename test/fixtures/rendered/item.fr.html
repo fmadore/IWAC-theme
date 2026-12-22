@@ -41,6 +41,17 @@
 				: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 			document.body.setAttribute('data-theme', theme);
 			document.body.setAttribute('data-theme-mode', manual ? stored : 'system');
+			// An explicit choice also colours the browser's own bar: see
+			// syncThemeColor() in js/theme-toggle.js.
+			if (manual) {
+				var metas = document.querySelectorAll('meta[name="theme-color"][media]');
+				var i, chosen = null;
+				for (i = 0; i < metas.length; i++) {
+					metas[i].setAttribute('data-scheme-color', metas[i].content);
+					if (metas[i].getAttribute('media').indexOf(stored) !== -1) { chosen = metas[i].content; }
+				}
+				for (i = 0; chosen && i < metas.length; i++) { metas[i].content = chosen; }
+			}
 		})();
 		</script>
 		<a id="skipnav" href="#content">Aller au contenu principal</a>
@@ -236,28 +247,28 @@
         Type                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/67396"><span class="resource-name">Article de presse</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:publisher">
         <dt>
         Publisher                        </dt>
                                             <dd class="value resource item_sets">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item-set/2200"><img src="/files/medium/e5bc168e5a531b2f7de6b9b7779ecde47c5b7c83.jpg" alt=""><span class="resource-name">Carrefour africain</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:date">
         <dt>
         Date                        </dt>
                                             <dd class="value">
                                                                                         <span class="value-content" dir="auto">9 avril 1966</span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:language">
         <dt>
         Langue                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/8355"><span class="resource-name">Français</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property property--ai" data-property-term="bibo:shortDescription">
         <dt>
@@ -265,7 +276,7 @@
                         </dt>
                                             <dd class="value" lang="fr">
                                                                                         <span class="value-content" dir="auto">Les musulmans de Haute-Volta ont célébré l’Aïd al-Adha, ou Tabaski, le samedi 2 avril. À Ouagadougou, le chef de l’État a assisté à la grande prière sur la place d’Armes, suivie du sacrifice rituel d’un mouton par le grand imam de la capitale.</span>
-                                                                                        <div class="annotation-btn">
+                                                                                                        <div class="annotation-btn">
                         <button type="button" class="annotation-trigger" aria-expanded="false" aria-controls="value-annotation-106303" aria-label="Afficher l’annotation">
                             <span class="o-icon-annotation" aria-hidden="true"></span>
                         </button>
@@ -279,7 +290,7 @@
         AI Model - Summary                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/79610"><span class="resource-name">Gemini 2.5 Flash</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
 </dl>
                             </div>
@@ -292,21 +303,21 @@
         Subject                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/1301"><span class="resource-name">Tabaski</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:spatial">
         <dt>
         Spatial Coverage                        </dt>
                                             <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/1290"><span class="resource-name">Ouagadougou</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
         <div class="property" data-property-term="dcterms:rights">
         <dt>
         Rights                        </dt>
                                             <dd class="value uri">
                                                                                         <span class="value-content"><a class="uri-value-link rights-mark rights-mark--rightsstatements" href="https://rightsstatements.org/vocab/InC-EDU/1.0/" target="_blank" rel="noopener"><span class="rights-mark__icons" aria-hidden="true"><span class="rights-mark__icon rights-mark__icon--inc"></span></span><span class="rights-mark__label">Protégé par le droit d’auteur – Utilisation à des fins pédagogiques autorisée</span></a></span>
-                                                                            </dd>
+                                                                                            </dd>
             </div>
 </dl>
 
@@ -510,12 +521,13 @@
 </footer>
 		<button type="button" id="back-to-top" class="back-to-top" aria-label="Haut de page"></button>
 
-				<script type="application/json" id="iwac-mirador-strings">{"tools":"Réutiliser ces images","manifest":"Manifeste IIIF","manifestHint":"Ouvrir le manifeste IIIF, ou glisser ce lien dans un autre visualiseur IIIF","copy":"Copier le lien du manifeste","copied":"Copié","copyFailed":"Échec de la copie","pdf":"Télécharger le PDF"}</script>
-			<script src="/themes/IWAC-theme/asset/js/dist/utils.min.js"></script>
-<script src="/themes/IWAC-theme/asset/js/dist/script.min.js"></script>
+				<script src="/themes/IWAC-theme/asset/js/dist/utils.min.js"></script>
+		<script type="application/json" id="iwac-mirador-strings">{"tools":"Réutiliser ces images","manifest":"Manifeste IIIF","manifestHint":"Ouvrir le manifeste IIIF, ou glisser ce lien dans un autre visualiseur IIIF","copy":"Copier le lien du manifeste","copied":"Copié","copyFailed":"Échec de la copie","pdf":"Télécharger le PDF"}</script>
+<script src="/themes/IWAC-theme/asset/js/dist/header.min.js"></script>
+<script src="/themes/IWAC-theme/asset/js/dist/back-to-top.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/navigation.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/theme-toggle.min.js"></script>
-<script src="/themes/IWAC-theme/asset/js/dist/pagination-scroll.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/mirador-theme-sync.min.js"></script>
+<script src="/themes/IWAC-theme/asset/js/dist/annotations.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/pwa-install.min.js"></script>	</body>
 </html>

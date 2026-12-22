@@ -140,15 +140,24 @@
         return restored;
     }
 
-    /**
-     * Track the maximized state and give the full-page overlay the exit every
-     * overlay is expected to have. MUI stops Escape from propagating out of an
-     * open dialog, so this only fires when the viewer itself is on top.
-     */
-    function watchMaximizedState() {
-        eachViewer((id, viewer) => viewer.store.subscribe(syncMaximizedState));
-        syncMaximizedState();
+    const maximizeWatched = new Set();
 
+    /** Track each viewer's maximized state, from its first appearance on. */
+    function watchMaximizedState() {
+        eachViewer((id, viewer) => {
+            if (maximizeWatched.has(id)) return;
+            maximizeWatched.add(id);
+            viewer.store.subscribe(syncMaximizedState);
+        });
+        syncMaximizedState();
+    }
+
+    /**
+     * Give the full-page overlay the exit every overlay is expected to have.
+     * MUI stops Escape from propagating out of an open dialog, so this only
+     * fires when the viewer itself is on top.
+     */
+    function bindMaximizedEscape() {
         document.addEventListener('keydown', (event) => {
             if (event.key !== 'Escape' || event.defaultPrevented) return;
             if (!document.body.classList.contains(BODY_CLASS)) return;
@@ -387,9 +396,13 @@
     }
 
     /**
-     * Wait for Mirador to initialize, then apply the current site theme.
-     * Mirador loads asynchronously via an ES module. Observe DOM changes and
-     * keep a low-frequency fallback check until the store becomes available.
+     * Run `callback` each time a viewer has initialized, until all of them
+     * have. Mirador loads asynchronously via an ES module. Observe DOM changes
+     * and keep a low-frequency fallback check until the stores are available.
+     *
+     * A page can carry several viewers (an exhibit page's embeds), and they
+     * register one by one. Stopping at the first left every later one on the
+     * wrong theme, without the full-page lift or the tools.
      */
     // Give up after this long. A viewer that has not registered by then is
     // not coming (a failed module load, a manifest error), and the check
@@ -411,15 +424,18 @@
             timeout = null;
         }
 
+        const ready = new Set();
+
         function check() {
-            if (window.miradors && Object.keys(window.miradors).length > 0) {
-                // Check if the first entry has a store (viewer initialized vs raw config)
-                const first = window.miradors[Object.keys(window.miradors)[0]];
-                if (first && first.store) {
-                    callback();
-                    stop();
-                }
-            }
+            const known = ready.size;
+            // eachViewer skips an entry with no store: a raw config, whose
+            // viewer is still to come.
+            eachViewer((id) => ready.add(id));
+            if (ready.size === known) return;
+            callback();
+            const expected = [...document.querySelectorAll('.mirador.viewer[id]')].map((el) => el.id)
+                .concat(Object.keys(window.miradors));
+            if (expected.every((id) => ready.has(id))) stop();
         }
 
         interval = window.setInterval(check, 250);
@@ -459,6 +475,7 @@
             return;
         }
         observeThemeChanges();
+        bindMaximizedEscape();
         waitForMirador(() => {
             syncMiradorTheme(getCurrentTheme());
             watchMaximizedState();

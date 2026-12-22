@@ -1,0 +1,34 @@
+<?php
+/**
+ * The web app's part of the <head>: icons, status-bar theming, and the
+ * manifest as a data island. js/pwa-install.js (loaded at body end) turns the
+ * island into a same-origin blob: manifest and wires the footer's install
+ * button.
+ *
+ * Expected variables:
+ * - $manifest: helper/PwaManifest.php's result
+ *
+ * The two theme-color values are --surface, one per scheme. A <meta> can't
+ * read a custom property, so these are copies — but they are ASSERTED copies:
+ * scripts/check-token-usage.js (the `npm run check:tokens` gate) parses them
+ * out of this file and fails on any disagreement with tokens.json. Change
+ * --surface and the gate tells you to change these too. js/theme-toggle.js
+ * gives both the chosen scheme's colour while the reader overrides the system.
+ */
+?>
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfcfb">
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#110c08">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="apple-mobile-web-app-title" content="<?php echo $this->escapeHtmlAttr($manifest['short_name']); ?>">
+		<?php // The scalable favicon, listed FIRST so engines that support SVG
+		      // icons take it; Safari and older engines ignore an image/svg+xml
+		      // icon and fall through to the PNGs below, which look the same.
+		      // The whole set stays light in both colour schemes — see
+		      // faviconSvg() in scripts/gen-pwa-icons.js for why. ?>
+		<link rel="icon" type="image/svg+xml" sizes="any" href="<?php echo $this->escapeHtmlAttr($this->assetUrl('img/pwa/favicon.svg')); ?>">
+		<link rel="icon" type="image/png" sizes="32x32" href="<?php echo $this->escapeHtmlAttr($this->assetUrl('img/pwa/favicon-32.png')); ?>">
+		<link rel="icon" type="image/png" sizes="16x16" href="<?php echo $this->escapeHtmlAttr($this->assetUrl('img/pwa/favicon-16.png')); ?>">
+		<link rel="apple-touch-icon" sizes="180x180" href="<?php echo $this->escapeHtmlAttr($this->assetUrl('img/pwa/apple-touch-icon.png')); ?>">
+		<script type="application/json" id="iwac-pwa-manifest"><?php echo json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>

@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const { flush, runAsset } = require('../test-support/dom');
 const { fixtureDom } = require('../test-support/fixtures');
 
-/** The item page with script.js running: its annotation disclosures bound. */
+/** The item page with annotations.js running: its annotation disclosures bound. */
 function annotatedItem(prepare = () => {}) {
     const dom = fixtureDom('item.en');
     dom.window.matchMedia = () => ({ matches: false, addEventListener() {} });
@@ -19,7 +19,7 @@ function annotatedItem(prepare = () => {}) {
         onReady: (callback) => callback(),
     };
     prepare(dom);
-    runAsset(dom, 'script.js');
+    runAsset(dom, 'annotations.js');
     return dom;
 }
 
@@ -36,6 +36,61 @@ test('Escape closes an annotation disclosure and restores trigger focus', () => 
     assert.equal(trigger.getAttribute('aria-expanded'), 'false');
     assert.equal(tooltip.getAttribute('aria-hidden'), 'true');
     assert.equal(dom.window.document.activeElement, trigger);
+
+    dom.window.close();
+});
+
+test('Escape puts away a hovered annotation, and its attributes follow what shows (WCAG 1.4.13)', () => {
+    const dom = annotatedItem();
+    const { document, PointerEvent, KeyboardEvent } = dom.window;
+    const annotation = document.querySelector('.annotation-btn');
+    const trigger = annotation.querySelector('.annotation-trigger');
+    const tooltip = document.getElementById(trigger.getAttribute('aria-controls'));
+    const pointer = (type, pointerType) => annotation.dispatchEvent(new PointerEvent(type, { pointerType }));
+    const shown = () => [trigger.getAttribute('aria-expanded'), tooltip.getAttribute('aria-hidden')].join(' ');
+    const elsewhere = document.querySelector('.main-header a');
+    elsewhere.focus();
+
+    pointer('pointerenter', 'mouse');
+    assert.equal(shown(), 'true false', 'a panel on screen is not hidden from assistive tech');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    assert.equal(shown(), 'false true');
+    assert.ok(annotation.classList.contains('is-dismissed'), 'the stylesheet must stop showing it under the pointer');
+    assert.equal(document.activeElement, elsewhere, 'the reader was somewhere else');
+
+    // The pointer leaves and comes back: it shows again.
+    pointer('pointerleave', 'mouse');
+    assert.equal(annotation.classList.contains('is-dismissed'), false);
+    pointer('pointerenter', 'mouse');
+    assert.equal(shown(), 'true false');
+    // A click pins it: it outlives the pointer.
+    trigger.click();
+    pointer('pointerleave', 'mouse');
+    assert.equal(shown(), 'true false');
+    // A click elsewhere unpins it.
+    elsewhere.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+    assert.equal(shown(), 'false true');
+
+    dom.window.close();
+});
+
+test('a tap opens an annotation and a second tap closes it (regression: a touch :hover held it open)', () => {
+    const dom = annotatedItem();
+    const annotation = dom.window.document.querySelector('.annotation-btn');
+    const trigger = annotation.querySelector('.annotation-trigger');
+    const tap = () => {
+        annotation.dispatchEvent(new dom.window.PointerEvent('pointerenter', { pointerType: 'touch' }));
+        annotation.dispatchEvent(new dom.window.PointerEvent('pointerleave', { pointerType: 'touch' }));
+        trigger.click();
+    };
+    tap();
+    assert.ok(annotation.classList.contains('is-active'));
+    tap();
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+    assert.ok(annotation.classList.contains('is-dismissed'));
+    tap();
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+    assert.equal(annotation.classList.contains('is-dismissed'), false);
 
     dom.window.close();
 });
@@ -89,7 +144,7 @@ function themed(name, { prefersDark = false } = {}) {
         onReady: (callback) => callback(),
         localStore: {
             get: (key) => values.get(key) || null,
-            set: (key, value) => values.set(key, value),
+            set: (key, value) => { values.set(key, value); return true; },
             remove: (key) => values.delete(key),
         },
     };
@@ -136,6 +191,44 @@ test('the theme toggle cycles system → light → dark → system, persisting a
         // "system" is the absence of a stored preference.
         assert.equal(values.get('iwac-theme-preference') || null, stored);
     }
+
+    dom.window.close();
+});
+
+test("an explicit theme colours the browser's own bar, and system gives it back (regression: a white bar over a dark page)", () => {
+    const { dom } = themed('item.en');
+    const colours = () => [...dom.window.document.querySelectorAll('meta[name="theme-color"]')].map((meta) => meta.content);
+    const [light, dark] = colours();
+    assert.notEqual(light, dark);
+    dom.window.IWACTheme.set('dark');
+    assert.deepEqual(colours(), [dark, dark]);
+    dom.window.IWACTheme.set('light');
+    assert.deepEqual(colours(), [light, light]);
+    dom.window.IWACTheme.set('system');
+    assert.deepEqual(colours(), [light, dark]);
+
+    dom.window.close();
+});
+
+test('a theme chosen in another tab, or before a return through the back/forward cache, is taken up', () => {
+    const { dom, values } = themed('item.en');
+    const { body } = dom.window.document;
+    const KEY = 'iwac-theme-preference';
+    const storage = (key) => dom.window.dispatchEvent(new dom.window.StorageEvent('storage', { key }));
+
+    values.set(KEY, 'dark');
+    storage('something-else');
+    assert.equal(body.dataset.theme, 'light');
+    storage(KEY);
+    assert.equal(body.dataset.theme, 'dark');
+    assert.equal(body.dataset.themeMode, 'dark');
+    assert.equal(dom.window.document.querySelector('[data-theme-status]').textContent, '', 'nobody pressed anything here');
+
+    values.set(KEY, 'light');
+    const show = new dom.window.Event('pageshow');
+    Object.defineProperty(show, 'persisted', { value: true });
+    dom.window.dispatchEvent(show);
+    assert.equal(body.dataset.theme, 'light');
 
     dom.window.close();
 });
@@ -411,7 +504,9 @@ function copyButton(dom) {
 
 function citationDom() {
     const dom = fixtureDom('item.en');
-    dom.window.IWACUtils = { onReady: (callback) => callback() };
+    // The real copyText(): citation.js has none of its own.
+    runAsset(dom, 'utils.js');
+    dom.window.IWACUtils.onReady = (callback) => callback();
     return dom;
 }
 
@@ -458,6 +553,32 @@ test('citation copy falls back to plain text without ClipboardItem', async () =>
         copyButton(dom).click();
         await flush();
         assert.deepEqual(texts, [CHICAGO_TEXT]);
+    } finally {
+        dom.window.close();
+    }
+});
+
+test('a refused clipboard falls back to the copy command, and focus stays on the button', async () => {
+    const dom = citationDom();
+    Object.defineProperty(dom.window.navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async () => { throw new Error('denied'); } },
+    });
+    const copied = [];
+    dom.window.document.execCommand = (command) => {
+        copied.push([command, dom.window.document.activeElement.value]);
+        return true;
+    };
+
+    try {
+        runAsset(dom, 'citation.js');
+        const button = copyButton(dom);
+        button.focus();
+        button.click();
+        await flush();
+        assert.deepEqual(copied, [['copy', CHICAGO_TEXT]]);
+        assert.equal(dom.window.document.querySelector('.citation__status').textContent, 'Copied');
+        assert.equal(dom.window.document.activeElement, button);
     } finally {
         dom.window.close();
     }

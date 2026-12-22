@@ -41,6 +41,17 @@
 				: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 			document.body.setAttribute('data-theme', theme);
 			document.body.setAttribute('data-theme-mode', manual ? stored : 'system');
+			// An explicit choice also colours the browser's own bar: see
+			// syncThemeColor() in js/theme-toggle.js.
+			if (manual) {
+				var metas = document.querySelectorAll('meta[name="theme-color"][media]');
+				var i, chosen = null;
+				for (i = 0; i < metas.length; i++) {
+					metas[i].setAttribute('data-scheme-color', metas[i].content);
+					if (metas[i].getAttribute('media').indexOf(stored) !== -1) { chosen = metas[i].content; }
+				}
+				for (i = 0; chosen && i < metas.length; i++) { metas[i].content = chosen; }
+			}
 		})();
 		</script>
 		<a id="skipnav" href="#content">Skip to main content</a>
@@ -282,20 +293,23 @@
             <div class="pager-wrapper">
                 <span class="row-count">1–4 of 12</span>
 
+                                                                            <span class="pagination-nav first o-icon-first disabled" aria-hidden="true"></span>
+                                    
                 <!-- Prev Button -->
                                     <span class="pagination-nav previous o-icon-prev disabled" aria-hidden="true"></span>
                 
                 <!-- Pager -->
                                 <form class="pager" method="GET" action="">
                     <input type="hidden" name="sort_by" value="title"><input type="hidden" name="sort_order" value="asc">                    <label>
-                        Page                        <input type="text" name="page" class="page-input-top" value="1" size="4" aria-label="Page">
+                        Page                        <input type="text" inputmode="numeric" name="page" class="page-input-top" value="1" size="4" aria-label="Page">
                     </label>
                     <span class="page-count">of 3</span>
                     <button type="submit" class="pagination-nav gotopage-btn" aria-label="Go"><span class="sr-only">Go</span></button>
                 </form>
 
                 <!-- Next Button -->
-                                    <a href="/s/westafrica/item?sort_by=title&amp;sort_order=asc&amp;page=2" class="pagination-nav next o-icon-next" title="Next" aria-label="Next"></a>                            </div>
+                                    <a href="/s/westafrica/item?sort_by=title&amp;sort_order=asc&amp;page=2" class="pagination-nav next o-icon-next" title="Next" aria-label="Next"></a>                
+                                                            <a href="/s/westafrica/item?sort_by=title&amp;sort_order=asc&amp;page=3" class="pagination-nav last o-icon-last" title="Last page" aria-label="Last page"></a>                                                </div>
 
         
     </nav>
@@ -422,8 +436,9 @@
 </footer>
 		<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top"></button>
 
-		<script src="/themes/IWAC-theme/asset/js/dist/utils.min.js"></script>
-<script src="/themes/IWAC-theme/asset/js/dist/script.min.js"></script>
+				<script src="/themes/IWAC-theme/asset/js/dist/utils.min.js"></script>
+		<script src="/themes/IWAC-theme/asset/js/dist/header.min.js"></script>
+<script src="/themes/IWAC-theme/asset/js/dist/back-to-top.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/navigation.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/theme-toggle.min.js"></script>
 <script src="/themes/IWAC-theme/asset/js/dist/pagination-scroll.min.js"></script>

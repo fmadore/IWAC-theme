@@ -107,23 +107,12 @@ if ($searching) {
         ? $totalCount
         : (int) $this->api()->search('items', \OmekaTheme\Helper\LinkedResourcesPaging::countQuery($objectResource->id(), $siteId))->getTotalResults();
 
-    // The relation column: every property through which the row points
-    // here, as its template labels it.
     foreach ($response->getContent() as $item) {
-        $relations = [];
-        foreach ($item->values() as $propertyData) {
-            foreach ($propertyData['values'] as $value) {
-                $linked = $value->valueResource();
-                if ($linked && $linked->id() === $objectResource->id()) {
-                    $relations[] = $propertyData['alternate_label']
-                        ?: $this->translate($propertyData['property']->label());
-                    break;
-                }
-            }
-        }
         $rows[] = [
             'resource' => $item,
-            'relationLabel' => implode(', ', array_unique($relations)),
+            'relationLabel' => \OmekaTheme\Helper\LinkedResourcesPaging::relationLabel(
+                $item, $objectResource->id(), $resourcePropertiesAll['items'] ?: [], $this->plugin('translate')
+            ),
         ];
     }
 } else {
