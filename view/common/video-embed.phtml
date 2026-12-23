@@ -1,0 +1,28 @@
+<?php
+/**
+ * One YouTube player: the responsive, cookie-less frame shared by the Video
+ * embeds block, the media page and the Media embed page block.
+ *
+ * Expected variables:
+ * - $video:   what the VideoEmbed helper returned (src, title, caption)
+ * - $caption: optional bool — print the media's own title under the frame
+ *             (default true; false where the page already shows it)
+ */
+$escapeAttr = $this->plugin('escapeHtmlAttr');
+$caption = ($caption ?? true) ? $video['caption'] : '';
+?>
+<figure class="video-embed">
+    <div class="video-embed__frame">
+        <iframe
+            src="<?php echo $escapeAttr($video['src']); ?>"
+            title="<?php echo $escapeAttr($video['title']); ?>"
+            width="560" height="315"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+    </div>
+    <?php if ($caption !== ''): ?>
+    <figcaption class="video-embed__caption"><?php echo $this->escapeHtml($caption); ?></figcaption>
+    <?php endif; ?>
+</figure>

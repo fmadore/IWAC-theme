@@ -375,6 +375,7 @@
             "common/block-layout/html.phtml",
             "common/block-template/media-masonry.phtml",
             "common/block-layout/file.phtml",
+            "common/video-embed.phtml",
             "common/block-layout/page-title.phtml",
             "common/page-breadcrumbs.phtml",
             "omeka/site/page/show.phtml",

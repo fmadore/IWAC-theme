@@ -7,7 +7,7 @@ use Laminas\View\Helper\AbstractHelper;
 
 /**
  * Computes the shared grid/list layout state for browse-style listings
- * (item, item-set and media browse pages plus the browse-preview block),
+ * (the item and item-set browse pages plus the browse-preview block),
  * honouring the `browse_layout` theme setting and the `?view=` query
  * parameter written by browse.js.
  */

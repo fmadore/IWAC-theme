@@ -217,12 +217,19 @@ function records(string $locale): array
     foreach ([
         ['Annuaire des associations islamiques du Togo', 'Document', 'An inventory of the Muslim associations registered in Lomé.'],
         ['Bulletin de l’Union musulmane du Togo, n° 3', 'Islamic periodical', null],
-        ['Conférence sur la laïcité à Cotonou', 'Article', 'Report on a public lecture on secularism and religious freedom.'],
+        ['Conférence sur la laïcité à Cotonou', 'Article', null],
         ['Discours du grand imam de Niamey', 'Audio', null],
     ] as $n => [$title, $class, $description]) {
         $browse[] = $r('items', 21000 + $n, $title, $class, substr(sha1($title), 0, 40), $description)
             ->with('dcterms:title', [$title]);
     }
+    // Two curated descriptions, French first as most records store them, and a
+    // record that has only the French one.
+    $browse[2]->with('dcterms:description', [
+        new Value('Compte rendu d’une conférence publique sur la laïcité et la liberté religieuse.', 'fr'),
+        new Value('Report on a public lecture on secularism and religious freedom.', 'en'),
+    ]);
+    $browse[3]->with('dcterms:description', [new Value('Allocution diffusée à la radio nationale.', 'fr')]);
 
     // An authority record whose description AI_authority_curation drafted: item
     // 654 as the live API serves it, both literals annotated
@@ -468,7 +475,7 @@ HTML,
 function page(string $locale, array $paths, array $query, array $route, callable $content, array $options = []): array
 {
     $l = locales()[$locale];
-    $request = new Request($l['site'], $paths[$locale], $query, $route);
+    $request = new Request($l['site'], $paths[$locale], isset($options['browse']) ? withBrowseDefaults($query) : $query, $route);
     $view = siteView($request, $l + [
         'alternates' => ($options['missing'] ?? false) ? [] : alternates($paths),
         'blocks' => $options['blocks'] ?? [],

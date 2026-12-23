@@ -13,7 +13,6 @@ $context = $this->ResourceValues(isset($resource) && is_object($resource) ? $res
 $labelInfo = $context['labelInfo'];
 $showLocale = $context['showLocale'];
 $filterLocale = $context['filterLocale'];
-$lang = $context['lang'];
 // The languages a linked resource's title may carry (null: no locale filter).
 $titleLangs = $context['valueLang'];
 $showValueAnnotations = $context['showValueAnnotations'];
@@ -22,8 +21,10 @@ $aiGeneratedTerms = $context['aiGeneratedTerms'];
 $recordLang = $context['recordLang'];
 ?>
 
-<dl>
 <?php
+// The list opens with its first row: a record whose every value is filtered
+// out, or that has only a title, prints none.
+$listOpen = false;
 foreach ($values as $term => $propertyData):
     // dcterms:title is always rendered as the resource heading (the h1 on
     // show pages, the block heading in the item-with-metadata block, etc.),
@@ -39,6 +40,10 @@ foreach ($values as $term => $propertyData):
     [$propertyValues, $narrowedToSiteLang] = $rv::preferSiteLanguage($propertyValues, $siteLang, $term);
     if (!$propertyValues) {
         continue;
+    }
+    if (!$listOpen) {
+        $listOpen = true;
+        echo "<dl>\n";
     }
     $property = $propertyData['property'];
     $propertyLabel = $propertyData['alternate_label'] ?: $translate($property->label());
@@ -199,4 +204,6 @@ foreach ($values as $term => $propertyData):
         <?php endforeach; ?>
     </div>
 <?php endforeach; ?>
+<?php if ($listOpen): ?>
 </dl>
+<?php endif; ?>
