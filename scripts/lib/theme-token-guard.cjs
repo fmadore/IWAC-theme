@@ -120,6 +120,8 @@ const DECL = /(?:^|[{;\s'"`])(--[\w-]+)\s*:(?!:)/g;
 const SET_PROPERTY = /setProperty\(\s*['"`](--[\w-]+)['"`]/g;
 const WIDTH_PX = /\((min|max)-width\s*:\s*([\d.]+)px\s*\)/g;
 const WIDTH_OTHER_UNIT = /\((min|max)-width\s*:\s*[\d.]+(?!px)([a-z%]+)\s*\)/gi;
+// Range syntax, `(width >= 700px)`: WIDTH_PX cannot read it, so it is refused.
+const WIDTH_RANGE = /\(\s*(?:width\s*[<>]=?\s*[\d.]+(?:px|r?em)\b|[\d.]+(?:px|r?em)\s*[<>]=?\s*width\b)[^)]*\)/gi;
 const FONT_SIZE_DECL = /font-size\s*:\s*([^;}]+)/i;
 const ABS_LENGTH = /(?<![\w.-])(-?\d*\.?\d+)(px|rem|pt|cm|mm|in|pc|q)\b/i;
 const SCRIPT_COLOUR_PAIR = /(['"`])(--[\w-]+)\1\s*,\s*(['"`])(#[0-9a-fA-F]{3,8})\3/g;
@@ -481,6 +483,9 @@ function runGuard({ files, tokens, ownPrefix }) {
         for (const w of u.text.matchAll(WIDTH_OTHER_UNIT)) {
             flag(file, u.n, rule, `${w[1]}-width in ${w[2]}, not px — the breakpoint contract is published in px (${bpNames}), and a non-px width is invisible to it`, u.text);
         }
+        for (const w of u.text.matchAll(WIDTH_RANGE)) {
+            flag(file, u.n, rule, `${w[0]} — write min-width / max-width, which this guard can compare with the breakpoint contract (${bpNames})`, u.text);
+        }
         for (const w of u.text.matchAll(WIDTH_PX)) {
             const v = parseFloat(w[2]);
             if (w[1] === 'min' ? minOk.has(v) : maxOk.has(v)) continue;
@@ -538,8 +543,10 @@ function runGuard({ files, tokens, ownPrefix }) {
             // fallback — hex half, non-colour half, chains
             if (T && !exempt) {
                 for (const m of raw.matchAll(VAR_FALLBACK_HEX)) {
-                    const canon = light[m[1]];
-                    if (canon && normHex(m[2]) !== canon.toLowerCase()) {
+                    // canonicalOf, not `light`: a colour token that only aliases
+                    // another (--panel-bg) is published under `values`.
+                    const canon = canonicalOf(m[1]);
+                    if (canon && canon.startsWith('#') && normHex(m[2]) !== canon.toLowerCase()) {
                         flag(file, u.n, 'fallback', `fallback ${m[2]} for ${m[1]} ≠ canonical light ${canon} (tokens.json)`, raw);
                     }
                 }
@@ -830,7 +837,9 @@ function compareVersions(a, b) {
  * contract and reports green. This is the one check that can tell: run weekly
  * by each module's `theme-contract` workflow. A copy AHEAD of master (the
  * theme change it came from is not merged yet) is reported, not failed; a
- * copy BEHIND, or different at the same version, fails.
+ * copy BEHIND, or different at the same version, fails. The release number
+ * and the prose in `_comment` are not the contract: a theme release that
+ * changed no token leaves every copy current, and used to fail them all.
  *
  * @param {{rel: string, local: string, remote: string}[]} files
  * @returns {{code: number, lines: string[]}}
@@ -840,9 +849,22 @@ function freshnessVerdict(files) {
     const tokens = files.find((f) => f.rel === 'tokens.json');
     const localV = tokens && version(tokens.local);
     const remoteV = tokens && version(tokens.remote);
-    const stale = files.filter((f) => f.local !== f.remote);
+    const contract = (text) => {
+        try {
+            const parsed = JSON.parse(text);
+            delete parsed.themeVersion;
+            delete parsed._comment;
+            return JSON.stringify(parsed);
+        } catch (e) {
+            return text;
+        }
+    };
+    const stale = files.filter((f) => (f === tokens
+        ? contract(f.local) !== contract(f.remote)
+        : f.local !== f.remote));
     if (!stale.length) {
-        return { code: 0, lines: [`✓ theme contract current: IWAC-theme ${remoteV} (${files.map((f) => f.rel).join(', ')})`] };
+        const since = localV === remoteV ? '' : `, unchanged since the ${localV} this copy was synced from`;
+        return { code: 0, lines: [`✓ theme contract current: IWAC-theme ${remoteV}${since} (${files.map((f) => f.rel).join(', ')})`] };
     }
     const order = compareVersions(localV, remoteV);
     const names = stale.map((f) => f.rel).join(', ');

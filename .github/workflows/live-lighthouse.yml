@@ -48,6 +48,8 @@ concurrency:
 
 jobs:
   lighthouse:
+    # Dependabot bumps the actions in this file: that measures nothing new.
+    if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]'
     name: Lighthouse, median of three runs per page
     runs-on: ubuntu-latest
     timeout-minutes: 30

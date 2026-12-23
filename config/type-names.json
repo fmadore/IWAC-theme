@@ -19,6 +19,6 @@
   "bibo:Event": { "class": 54, "en": "Event", "fr": "Événement" },
   "fabio:AuthorityFile": {
     "class": 244, "en": "Subject", "fr": "Sujet",
-    "inItemSet": { "267": { "en": "Authority record", "fr": "Notice d’autorité" } }
+    "inItemSet": { "267": { "en": "Authority record", "fr": "Notice d'autorité" } }
   }
 }

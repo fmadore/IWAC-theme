@@ -27,6 +27,17 @@ create.
 
 ### Changed
 
+- **Records are named by type in plain words, the same everywhere**: "News
+  article", "Islamic publication", "Conference paper" (in French "Article de
+  presse", "Publication islamique", "Communication") instead of the
+  vocabulary's "Article", "Issue" and "Personal Communication". The names are in
+  `config/type-names.json`, and the search and visualisation modules are checked
+  against them.
+- YouTube videos on a media page and in the Media embed block play in the same
+  responsive, cookie-less frame as on item pages. They used to contact
+  youtube.com as soon as the page loaded.
+- Browse cards show the description in the page's language when the record has
+  one, and mark one in another language for screen readers.
 - The 404 and error pages are set flush left like the rest of the site, and the
   browse page's sort controls share one height and fit a phone.
 - The search and page-number buttons are named for what they do, notably in
@@ -77,6 +88,25 @@ create.
 - The item browse heading no longer touches the breadcrumb or menu above it.
 - A value whose annotation is empty no longer shows an annotation mark (as in
   Omeka S 4.3).
+- Typing a page number in search results ranked by relevance re-sorted them by
+  the site's default order. The same happened when searching inside an item set.
+- After following a link from the phone menu, Back showed the page with the menu
+  still open over it.
+- In the image viewer and the carousel, reaching the last image with the keyboard
+  lost the keyboard's place, and in the viewer the arrow keys stopped working.
+- Back to a page reached through a same-page link (such as "Skip to main
+  content") changed the address and left the wrong rows in Linked resources.
+- In Firefox, buttons had a thin dotted focus ring instead of the theme's.
+- In Windows contrast themes, the current section tab, relation filter, layout
+  button and citation style looked like the others.
+- The item sets page said "1–25 of 134" under all 134 sets.
+- An absurdly large page number in the address failed the page.
+- A record with only a title no longer prints an empty value list.
+- The weekly check in the two modules no longer fails after a theme release that
+  changed no design token. The token guard also compares colours that alias
+  another (`--panel-bg`) and refuses range-syntax media queries.
+- A release now fails if the ZIP lacks a stylesheet, script or image that the
+  templates link.
 
 ## [2.46.0] - 2026-12-18
 

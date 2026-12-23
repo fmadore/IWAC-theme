@@ -129,9 +129,8 @@ the press register grounded in the collection's own material.
 
 ## Accessibility & Inclusion
 
-Target: **WCAG 2.2 AA** (confirmed 2026-08-18; supersedes the README's 2.1 AA claim and
-covers the German public-sector floor BITV 2.0 / EN 301 549). Standing practices:
-visible focus states on every interactive element, `prefers-reduced-motion` respected
+Target: **WCAG 2.2 AA** (confirmed 2026-08-18; it covers the German public-sector floor
+BITV 2.0 / EN 301 549). Standing practices: visible focus states on every interactive element, `prefers-reduced-motion` respected
 everywhere, logical properties for RTL readiness, 44px minimum hit targets on icon
 controls, accessible names preserved when visual labels abbreviate (e.g. the masthead
 acronym swap).

@@ -72,8 +72,9 @@ const stale = fs.existsSync(OUT_DIR)
     ? fs.readdirSync(OUT_DIR).map((f) => path.join(OUT_DIR, f)).filter((p) => !expected.has(p))
     : [];
 
-// A template that names `js/<source>.js` ships the unminified file and nothing
-// fails — the page still works. So the check reads the templates too.
+// A template that names `js/<source>.js` works in a checkout and is a 404 once
+// installed: .gitattributes keeps the sources out of the release ZIP. So the
+// check reads the templates too.
 function sourceReferences() {
     const names = new Set(sources);
     const found = [];

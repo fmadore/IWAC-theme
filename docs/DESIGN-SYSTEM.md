@@ -442,6 +442,29 @@ Two kinds of switch, two treatments — and the loud fill is not either of them.
 - **Primary-coloured text** uses `--primary-hover` wherever `--primary` would
   sit under 4.5:1 (see "`--primary` is an accent" above).
 
+### What a record type is called
+
+`config/type-names.json` gives each resource class one name in English and one
+in French: "News article" / « Article de presse », never "Article" in one place
+and "Newspaper article" in another. The theme prints it on cards and datelines
+(`helper/TypeName.php`), and `npm run build:tokens` publishes it in
+`tokens.json` as `typeNames`, keyed by class term. A module that names a type in
+the singular uses that name, and its tests compare its labels with `typeNames`.
+To rename a type, edit the JSON, run `npm run build:tokens` and
+`npm run sync:tokens`, and change the labels the modules' tests then report.
+
+The names are not in the gettext catalogues, because Omeka and every module
+share one text domain and core already translates some of the same words
+("Review" is « Vérification », a job status).
+
+### The offset under the sticky masthead
+
+The theme alone keeps an anchor, a focused control or a scrolled-to heading
+clear of the masthead: `asset/js/header.js` sets `scroll-padding-top` on the
+page to the masthead's current height plus 16px. **A module sets no
+`scroll-margin-top` for it.** The two add up, and the heading lands that much
+too low.
+
 ### Focus
 
 Every focusable element keeps a visible **outline** — `outline:
@@ -1081,7 +1104,7 @@ The engine's rules, each with a must-fire and a must-pass case in
 | `fallback` | hex, non-colour and chained fallbacks equal the canonical light value |
 | `raw-colour` | no colour literal outside a fallback, in any notation (CSS only) |
 | `srgb-mix` / `absolute-mix` | mix in oklab, never toward black/white |
-| `media` / `media-string` | px widths on the breakpoint contract — in `@media`, and in scripts (`matchMedia` strings) |
+| `media` / `media-string` | px `min-width` / `max-width` on the breakpoint contract — in `@media`, and in scripts (`matchMedia` strings); range syntax (`width >= 700px`) is refused |
 | `font-size` | no absolute length, including inside `clamp()` / `calc()` |
 | `font-weight` | a weight (and italic) the theme loads |
 | `script-fallback` / `fallback-object` | runtime colour fallbacks, `FALLBACK_*` tables and the series palette equal `tokens.json` |
@@ -1092,4 +1115,5 @@ The engine's rules, each with a must-fire and a must-pass case in
 in their own ESLint (it is linted here), and each runs a weekly job that
 compares its `tokens.json` and engine copy against this repository's `master` —
 so a contract change that was never synced shows up as a failing check in the
-module rather than as a silent disagreement.
+module rather than as a silent disagreement. A theme release that changed no
+token leaves the copies current: the release number itself is not compared.
