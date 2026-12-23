@@ -506,12 +506,31 @@
         }
     }
 
+    /** Whether two addresses hold the same state for `root`. */
+    function sameState(root, a, b) {
+        const [one, other] = [a, b].map((url) => new URL(url, window.location.href).searchParams);
+        return rootParams(root).every((name) => one.getAll(name).join('\n') === other.getAll(name).join('\n'));
+    }
+
     function handlePopState(event) {
-        if (!event.state || !event.state.linkedResources) return;
         lastSwapKinds.clear();
-        Object.entries(event.state.linkedResources).forEach(([rootId, url]) => {
-            if (document.getElementById(rootId) && currentUrls.get(rootId) !== url) {
-                swapContent(rootId, url, { skipHistory: true });
+        const recorded = event.state && event.state.linkedResources;
+        if (recorded) {
+            Object.entries(recorded).forEach(([rootId, url]) => {
+                if (document.getElementById(rootId) && currentUrls.get(rootId) !== url) {
+                    swapContent(rootId, url, { skipHistory: true });
+                }
+            });
+            return;
+        }
+        // An entry the browser made itself (the skip link, any same-page
+        // link) carries no state: its address says what each root showed.
+        // Ignored, Back to one changed the address and left the rows.
+        // The jump itself lands here too, and moves no root.
+        const url = window.location.href;
+        document.querySelectorAll(ROOT_SELECTOR).forEach((root) => {
+            if (currentUrls.has(root.id) && !sameState(root, currentUrls.get(root.id), url)) {
+                swapContent(root.id, url, { skipHistory: true });
             }
         });
     }

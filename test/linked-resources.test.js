@@ -226,6 +226,29 @@ test('each root pages on its own, and Back and Forward restore each', async () =
     dom.window.close();
 });
 
+test('Back to an entry a same-page link made brings its rows back (regression: only the address moved)', async () => {
+    const { dom, window, doc, pending, respond } = heldFetchRun();
+    const ledger = () => titles(doc.getElementById('item-set-resources'));
+    const start = ledger();
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+    // The skip link: an entry with no state, which moves no listing.
+    window.location.hash = '#content';
+    await settle();
+    assert.ok(!window.history.state);
+    assert.equal(pending.length, 0);
+
+    doc.querySelector('#item-set-resources .linked-footer a.pagination-nav.next').click();
+    await respond(fixtureUrl('item-set.xhr-page-2.en'), 'item-set.xhr-page-2.en');
+    assert.notDeepEqual(ledger(), start);
+
+    window.history.back();
+    await settle();
+    await respond(fixtureUrl('item-set.en') + '#content', 'item-set.en');
+    assert.deepEqual(ledger(), start);
+    dom.window.close();
+});
+
 /** item-set.en with linked-resources.js running and every fetch held until answered. */
 function heldFetchRun() {
     const dom = fixtureDom('item-set.en');

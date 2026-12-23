@@ -301,6 +301,15 @@
             border-color: var(--primary-hover);
             color: var(--primary-hover);
         }
+
+        // Contrast themes flatten the wash, the border and the label colour,
+        // which left the chosen chip like the others.
+        @media (forced-colors: active) {
+            forced-color-adjust: none;
+            background-color: Highlight;
+            border-color: Highlight;
+            color: HighlightText;
+        }
     }
 }
 
@@ -329,6 +338,11 @@
 // sits on the chip's active wash.
 .linked-resources .linked-resources__facet.is-active .linked-resources__facet-count {
     color: var(--primary-hover);
+
+    @media (forced-colors: active) {
+        color: HighlightText;
+        background: transparent;
+    }
 }
 
 // ==========================================================================

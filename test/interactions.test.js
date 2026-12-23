@@ -306,6 +306,8 @@ test('browse layout preference does not add history entries and cleans up Masonr
     const next = document.querySelector('.pagination a.next');
     assert.equal(new URL(next.href).searchParams.get('view'), 'list');
     assert.equal(new URL(next.href).searchParams.get('sort_by'), 'title');
+    const last = document.querySelector('.pagination a.last');
+    assert.equal(new URL(last.href).searchParams.get('view'), 'list', 'the last-page link lost the layout');
     const pager = document.querySelector('.pagination form.pager');
     assert.equal(new dom.window.URLSearchParams(new dom.window.FormData(pager)).get('view'), 'list');
     // A new order keeps the layout too (regression: the sort form dropped it).
@@ -625,12 +627,12 @@ test('carousel arrows disable within a pixel of either end (regression: exact 0 
         };
         // A snap that stops 0.4px short of the end is the end.
         landAt(799.6);
-        assert.equal(next.disabled, true, 'next stays enabled a fraction short of the end');
-        assert.equal(prev.disabled, false);
+        assert.equal(next.getAttribute('aria-disabled'), 'true', 'next stays enabled a fraction short of the end');
+        assert.equal(prev.getAttribute('aria-disabled'), 'false');
         // ...and 0.4px past the start is the start.
         landAt(0.4);
-        assert.equal(prev.disabled, true, 'previous stays enabled a fraction past the start');
-        assert.equal(next.disabled, false);
+        assert.equal(prev.getAttribute('aria-disabled'), 'true', 'previous stays enabled a fraction past the start');
+        assert.equal(next.getAttribute('aria-disabled'), 'false');
     } finally {
         dom.window.close();
     }

@@ -67,15 +67,20 @@ test('the series steps, bounds its ends, and announces position', () => {
     assert.equal(dialog.open, true);
     assert.equal(dialog.getAttribute('aria-label'), 'Visionneuse d’images');
     assert.equal(prev.getAttribute('aria-label'), 'Image précédente');
-    assert.equal(prev.disabled, true);
-    assert.equal(next.disabled, false);
+    const ends = () => [prev, next].map((button) => button.getAttribute('aria-disabled'));
+    assert.deepEqual(ends(), ['true', 'false']);
     assert.equal(status.textContent, 'Image 1 sur 2. Bibliothèque nationale du Togo');
     assert.equal(dialog.querySelector('.plate-viewer__counter').textContent, '12');
 
+    // Reaching the last image keeps focus on the button that did it
+    // (regression: it was disabled, focus fell to <body> and the keys died).
+    next.focus();
     next.click();
     assert.equal(status.textContent, 'Image 2 sur 2');
-    assert.equal(prev.disabled, false);
-    assert.equal(next.disabled, true);
+    assert.deepEqual(ends(), ['false', 'true']);
+    assert.equal(doc.activeElement, next);
+    next.click();
+    assert.equal(status.textContent, 'Image 2 sur 2', 'a press at the end does nothing');
     // No caption on the second asset — the line is removed, not left blank.
     assert.equal(dialog.querySelector('.plate-viewer__caption').hidden, true);
     dom.window.close();

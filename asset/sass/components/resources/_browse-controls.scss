@@ -62,6 +62,18 @@
                 background-color: color-mix(in oklab, var(--primary) 10%, var(--surface));
                 border-color: var(--primary);
                 cursor: default;
+
+                // Contrast themes flatten the wash and the border. The glyph
+                // is a mask painted ButtonText there, so it is set as well.
+                @media (forced-colors: active) {
+                    forced-color-adjust: none;
+                    background-color: Highlight;
+                    border-color: Highlight;
+
+                    &::before {
+                        background-color: HighlightText;
+                    }
+                }
             }
         }
     }
