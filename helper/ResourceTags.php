@@ -57,9 +57,9 @@ final class ResourceTags extends AbstractHelper
 
             if (in_array('resource_class', $resourceTags, true)) {
 
-                if ($resource->resourceClass()) {
-                    $tagLabel = $view->escapeHtml($view->translate($resource->displayResourceClassLabel()));
-                    $tagsHtml .= '<div class="resource-tag">' . $tagLabel . '</div>';
+                $typeName = $view->TypeName($resource);
+                if ($typeName !== '') {
+                    $tagsHtml .= '<div class="resource-tag">' . $view->escapeHtml($typeName) . '</div>';
                 }
             }
 

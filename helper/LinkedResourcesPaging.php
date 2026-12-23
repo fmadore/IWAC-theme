@@ -6,6 +6,9 @@ namespace OmekaTheme\Helper;
 use Laminas\View\Helper\AbstractHelper;
 use Omeka\Api\Representation\AbstractResourceEntityRepresentation;
 
+// Static call below: see the same line in ResourceLanguage.php.
+require_once __DIR__ . '/QueryInputs.php';
+
 /**
  * Where the Linked resources block keeps its state in the query string — the
  * one place that decides it, read by the block's template (what to ask core
@@ -61,7 +64,7 @@ final class LinkedResourcesPaging extends AbstractHelper
 
     /**
      * Sort key => [the API's sort_by, sort_order]. Newest first by default:
-     * the order the archive's own search defaults to, and the one a reader of
+     * the order the collection's own search defaults to, and the one a reader of
      * a person's or a newspaper's record most often wants.
      */
     public const SORTS = [
@@ -72,6 +75,13 @@ final class LinkedResourcesPaging extends AbstractHelper
     ];
 
     public const DEFAULT_SORT = 'date-desc';
+
+    /**
+     * The highest page read from the address. Far past any listing (the block
+     * clamps it to its last page); without it ?page=9999999999999999999
+     * overflowed the row offset into a float, and the page failed.
+     */
+    private const MAX_PAGE = 1000000;
 
     /** A search is a title fragment, not a document: anything longer is cut. */
     private const MAX_SEARCH = 100;
@@ -110,7 +120,9 @@ final class LinkedResourcesPaging extends AbstractHelper
 
         $drop = $ownsLegacy ? [self::PAGE, self::LEGACY_PAGE] : [self::PAGE];
         $query = (array) $params->fromQuery();
-        foreach ($drop as $name) {
+        // The ledger's default sort is not the reader's choice either
+        // (helper/QueryInputs.php).
+        foreach (array_merge($drop, QueryInputs::defaultSort($query)) as $name) {
             unset($query[$name]);
         }
 
@@ -132,7 +144,7 @@ final class LinkedResourcesPaging extends AbstractHelper
             'search' => self::SEARCH,
             'sort' => self::SORT,
             // An array (?lr_page[]=2) or a word is not a page; neither is 0.
-            'page' => is_numeric($page) ? max(1, (int) $page) : 1,
+            'page' => is_numeric($page) ? (int) max(1, min(self::MAX_PAGE, (float) $page)) : 1,
             'perPage' => self::PER_PAGE,
             'q' => $q,
             'sortKey' => $sortKey,

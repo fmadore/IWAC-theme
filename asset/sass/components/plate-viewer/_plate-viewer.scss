@@ -264,13 +264,13 @@
             block-size: 1.25rem;
         }
 
-        &:hover:not(:disabled) {
+        &:hover:not([aria-disabled="true"]) {
             background: var(--plate-chip);
             border-color: var(--plate-hairline);
             color: var(--plate-ink);
         }
 
-        &:active:not(:disabled) {
+        &:active:not([aria-disabled="true"]) {
             background: var(--plate-chip);
             border-color: var(--plate-hairline);
         }
@@ -280,7 +280,7 @@
             outline-offset: 2px;
         }
 
-        &:disabled {
+        &[aria-disabled="true"] {
             color: var(--plate-ink);
             opacity: 0.25;
             cursor: default;

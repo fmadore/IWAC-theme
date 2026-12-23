@@ -192,3 +192,19 @@ test('closing the drawer collapses its submenus and their toggles say so (regres
 
     dom.window.close();
 });
+
+test('leaving the page closes the drawer, so Back does not restore it open (regression: bfcache)', () => {
+    const { dom, document } = navigated('item.en');
+    const drawer = document.getElementById('menu-drawer');
+    const toggle = document.querySelector('.main-navigation__toggle');
+    toggle.click();
+    assert.ok(drawer.classList.contains('toggled'));
+    assert.ok(document.querySelector('[data-menu-inert]'));
+
+    dom.window.dispatchEvent(new dom.window.Event('pagehide'));
+    assert.equal(drawer.classList.contains('toggled'), false);
+    assert.equal(document.body.classList.contains('menu-drawer-toggled'), false);
+    assert.equal(document.querySelector('[data-menu-inert]'), null);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    dom.window.close();
+});

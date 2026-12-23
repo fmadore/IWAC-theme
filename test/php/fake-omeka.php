@@ -110,6 +110,30 @@ final class Request
 }
 
 /**
+ * Core's SetBrowseDefaults (4.2.1), run by the browse controller before the
+ * page renders: an address that names no sort gets the default written into
+ * its query, and flagged.
+ */
+function withBrowseDefaults(array $query, string $sortBy = 'created', string $sortOrder = 'desc'): array
+{
+    return $query
+        + (isset($query['sort_by']) ? [] : ['sort_by_default' => '', 'sort_by' => $sortBy])
+        + (isset($query['sort_order']) ? [] : ['sort_order_default' => '', 'sort_order' => $sortOrder]);
+}
+
+/** The query core's own pagination links carry: Omeka\View\Helper\Pagination::getUrl(). */
+function withoutDefaultSort(array $query): array
+{
+    foreach (['sort_by', 'sort_order'] as $name) {
+        if (isset($query[$name . '_default'])) {
+            unset($query[$name]);
+        }
+        unset($query[$name . '_default']);
+    }
+    return $query;
+}
+
+/**
  * A site page, as SitePageBySlug, breadcrumbs, the PWA manifest, page/show.phtml
  * and the page-title block read it. Its blocks are what withLayouts() gave it:
  * core's SitePageRepresentation::blocks(), in position order.
@@ -546,6 +570,13 @@ final class Value
 /** An item, item set or media representation. */
 final class Resource
 {
+    /** The class term behind each label the fixtures give a record. */
+    private const CLASSES = [
+        'Article' => 'bibo:Article', 'Islamic periodical' => 'bibo:Issue', 'Document' => 'bibo:Document',
+        'Audio' => 'bibo:AudioVisualDocument', 'Moving image' => 'bibo:AudioVisualDocument', 'Image' => 'bibo:Image',
+        'Book' => 'bibo:Book', 'Thesis' => 'bibo:Thesis', 'Place' => 'dcterms:Location', 'Organization' => 'foaf:Organization',
+    ];
+
     private const PATHS = ['items' => 'item', 'item_sets' => 'item-set', 'media' => 'media'];
 
     /** @var array<string,list<Value>> */
@@ -632,9 +663,11 @@ final class Resource
         return $this->title !== '' ? $this->title : (string) $default;
     }
 
+    /** Core's: the first description $lang lets through, as text. */
     public function displayDescription($default = null, $lang = null)
     {
-        return $this->description ?? $default;
+        $value = $this->value('dcterms:description', ['lang' => $lang]);
+        return $value ? $value->value() : ($this->description ?? $default);
     }
 
     public function url($action = null): string
@@ -685,7 +718,16 @@ final class Resource
 
     public function resourceClass(): ?object
     {
-        return $this->classLabel === null ? null : (object) ['label' => $this->classLabel];
+        return $this->classLabel === null ? null : new class(self::CLASSES[$this->classLabel] ?? 'fake:' . $this->classLabel) {
+            public function __construct(private string $term)
+            {
+            }
+
+            public function term(): string
+            {
+                return $this->term;
+            }
+        };
     }
 
     public function displayResourceClassLabel(): ?string
@@ -715,6 +757,12 @@ final class Resource
     {
         $this->youtubeId = $id;
         return $this;
+    }
+
+    /** What the ingester stored: the video id, for a YouTube media. */
+    public function mediaData(): array
+    {
+        return $this->youtubeId === null ? [] : ['id' => $this->youtubeId];
     }
 
     public function item(): ?Resource
@@ -1191,9 +1239,14 @@ final class Pagination
     /** Core's Omeka\Stdlib\Paginator, read-only: what the browse controller configured. */
     public function getPaginator(): object
     {
-        return new class($this->totalCount) {
-            public function __construct(private ?int $totalCount)
+        return new class($this->totalCount, $this->perPage) {
+            public function __construct(private ?int $totalCount, private int $perPage)
             {
+            }
+
+            public function getPerPage(): int
+            {
+                return $this->perPage;
             }
 
             public function getTotalCount(): int
@@ -1205,8 +1258,9 @@ final class Pagination
 
     private function pageUrl(int $page): string
     {
-        // Core keeps the query and sets page in it.
-        $query = Request::$current->query;
+        // Core keeps the query, less a sort the reader did not choose, and
+        // sets page in it.
+        $query = withoutDefaultSort(Request::$current->query);
         $query['page'] = $page;
         return Request::$current->url($query, (string) $this->fragment);
     }
@@ -1227,7 +1281,7 @@ final class Pagination
             'previousPageUrl' => $this->pageUrl(max(1, $page - 1)),
             'nextPageUrl' => $this->pageUrl(min($pageCount, $page + 1)),
             'lastPageUrl' => $this->pageUrl($pageCount),
-            'pagelessUrl' => Request::$current->url(array_diff_key(Request::$current->query, ['page' => 1])),
+            'pagelessUrl' => Request::$current->url(array_diff_key(withoutDefaultSort(Request::$current->query), ['page' => 1])),
             'offset' => ($page - 1) * $this->perPage,
         ]);
     }

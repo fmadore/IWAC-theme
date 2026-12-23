@@ -161,8 +161,11 @@
             // a snap landing a fraction short of the end must still disable
             // "next" (and one a fraction past the start, "previous").
             var offset = Math.abs(track.scrollLeft);
-            if (prevBtn) { prevBtn.disabled = offset <= EPSILON; }
-            if (nextBtn) { nextBtn.disabled = scrollable() - offset <= EPSILON; }
+            // aria-disabled, not `disabled`: a disabled button drops the
+            // focus it holds, and the arrow in use is the one that reaches
+            // the end. step() stays within the slides by itself.
+            if (prevBtn) { prevBtn.setAttribute('aria-disabled', String(offset <= EPSILON)); }
+            if (nextBtn) { nextBtn.setAttribute('aria-disabled', String(scrollable() - offset <= EPSILON)); }
 
             if (currentOut) { currentOut.textContent = String(index + 1); }
 

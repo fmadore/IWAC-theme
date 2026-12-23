@@ -161,7 +161,7 @@
         block-size: var(--space-5);
     }
 
-    &:hover:not(:disabled) {
+    &:hover:not([aria-disabled="true"]) {
         background-color: var(--surface-sunken);
         border-color: var(--border-strong);
         color: var(--ink-strong);
@@ -172,7 +172,7 @@
         outline-offset: 2px;
     }
 
-    &:disabled {
+    &[aria-disabled="true"] {
         color: var(--muted);
         border-color: var(--border-light);
         cursor: default;

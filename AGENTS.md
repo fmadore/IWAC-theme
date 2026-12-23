@@ -41,6 +41,7 @@ npm run test:php       # view helpers + template regressions (plain PHP, no Comp
 npm run test:browser   # Chromium/Firefox/WebKit + axe on the rendered pages (docs/TESTING.md)
 npm run build:fixtures # re-render test/fixtures/rendered/ after a template change (needs php)
 npm run lint           # ESLint + Stylelint
+npm run check:assets   # every theme file the templates link exists (release.yml: in the ZIP)
 npm run check:audit    # npm audit at high+, minus the written exceptions
 npm run bump -- patch  # the only writer of the version (patch|minor|major|X.Y.Z)
 ```
@@ -200,7 +201,8 @@ builds fail on any disagreement. **Adding a token is a cross-repo change.**
 `tokens.json` publishes `light`/`dark` colours as hex, `values` (every non-colour token
 as a literal), `names`, `public` (what modules may consume: everything in
 `abstracts/variables/`), `deprecated`, `fonts` (the loaded weights), `fontsCss`, `themed`
-(tokens the dark blocks redeclare), `breakpoints`, `series` and `themeVersion`.
+(tokens the dark blocks redeclare), `breakpoints`, `series`, `typeNames` (what each
+resource class is called, from `config/type-names.json`) and `themeVersion`.
 
 Drift here has always been a coverage problem, not a discipline problem: every value
 the generator publishes and a guard compares has stayed correct, and every value left to

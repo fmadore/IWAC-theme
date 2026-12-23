@@ -504,8 +504,12 @@
             v.counterNow.textContent = String(index + 1);
             v.counterAll.textContent = String(total);
 
-            v.prevBtn.disabled = index === 0;
-            v.nextBtn.disabled = index === total - 1;
+            // aria-disabled, not `disabled`: Enter on "next" reached the last
+            // image and disabled the focused button, which dropped focus out
+            // of the dialog, and every key but Escape with it. step() stops
+            // at the ends by itself.
+            v.prevBtn.setAttribute('aria-disabled', String(index === 0));
+            v.nextBtn.setAttribute('aria-disabled', String(index === total - 1));
 
             v.status.textContent = plate.caption
                 ? positionText(index) + '. ' + plate.caption

@@ -2,6 +2,7 @@
 $hyperlink  = $this->plugin('hyperlink');
 $classes    = $classes ?? [];
 $valueLang  = $this->ValueLanguages();
+$mediaKind  = $this->plugin('MediaKind');
 if (isset($alignmentClass)) {
     $classes[] = $alignmentClass;
     $classes[] = 'file';
@@ -42,6 +43,11 @@ if (isset($alignmentClass)) {
                         ? ['tabindex' => '-1', 'aria-hidden' => 'true']
                         : ['aria-label' => $link === 'item' ? $item->displayTitle(null, $valueLang) : $media->displayTitle(null, $valueLang)];
                     echo $hyperlink->raw($this->thumbnail($media, $thumbnailType), $url, $linkAttributes);
+                } elseif (($video = $mediaKind($media) === $mediaKind::VIDEO
+                    ? $this->VideoEmbed($media, (string) $item->displayTitle('', $valueLang))
+                    : null) !== null) {
+                    // The block prints its own title and caption below.
+                    echo $this->partial('common/video-embed', ['video' => $video, 'caption' => false]);
                 } else {
                     echo $media->render([
                         'thumbnailType' => $thumbnailType,

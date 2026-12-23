@@ -85,7 +85,7 @@
                     // The layout is a view preference, not a new navigation
                     // destination. Replacing avoids stale DOM when Back is used.
                     window.history.replaceState(window.history.state, '', url);
-                    const navLinks = document.querySelectorAll('.pager-wrapper a.previous, .pager-wrapper a.next');
+                    const navLinks = document.querySelectorAll('.pager-wrapper a.pagination-nav');
                     navLinks.forEach((navLink) => {
                         let navLinkUrl = new URL(navLink.href);
                         navLinkUrl.searchParams.set('view', view);

@@ -214,6 +214,9 @@ test('Linked resources: the clear button empties the search without leaving the 
     const input = block.locator('.linked-resources__search-input');
     const clear = block.locator('.linked-resources__clear');
     await expect(clear).toBeHidden();
+    // The search the pause sends stays unanswered: its reply replaced the
+    // button between two steps of this test, about one run in five.
+    await page.route((url) => url.searchParams.has('lr_q'), () => {});
     await input.fill('ramadan');
     await expect(clear).toBeVisible();
     const target = await clear.boundingBox();
@@ -1086,4 +1089,66 @@ test('forced colours: the active section marker and the carousel rule stay paint
     expect(painted.marker, 'the About page has an active section').not.toBeNull();
     expect(painted.marker).not.toBe(painted.canvas);
     expect(painted.mark).not.toBe(painted.canvas);
+});
+
+test('forced colours: the current tab, relation, layout and citation style differ from the others', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'forced-colors emulation is Chromium-only');
+    await page.emulateMedia({ forcedColors: 'active' });
+    const paints = (selector, pseudo = null) => page.locator(selector).first()
+        .evaluate((el, part) => getComputedStyle(el, part).backgroundColor, pseudo);
+
+    await openFixture(page, 'item-set.en');
+    expect(await paints('.linked-resources__facet.is-active')).not.toBe(await paints('.linked-resources__facet:not(.is-active)'));
+    await openFixture(page, 'items-browse.en');
+    expect(await paints('.layout-toggle [aria-pressed="true"]')).not.toBe(await paints('.layout-toggle [aria-pressed="false"]'));
+    expect(await paints('.layout-toggle [aria-pressed="true"]', '::before')).not.toBe(await paints('.layout-toggle [aria-pressed="true"]'));
+    await openFixture(page, 'item.en');
+    expect(await paints('.citation__style.is-active')).not.toBe(await paints('.citation__style:not(.is-active)'));
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openFixture(page, 'page-about.en');
+    const canvas = await paints('body');
+    expect(await paints('.section-tabs li.active > a', '::after')).not.toBe(canvas);
+});
+
+test('a focused button carries the theme ring, not the browser one (regression: Firefox dotted it)', async ({ page }) => {
+    await openFixture(page, 'items-browse.en');
+    const button = page.locator('.layout-toggle [data-view="list"]');
+    // Focus by keyboard, so :focus-visible applies in every engine.
+    await button.evaluate((el) => {
+        const before = document.createElement('input');
+        el.parentElement.insertBefore(before, el);
+        before.focus();
+    });
+    await page.keyboard.press(test.info().project.name === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(button).toBeFocused();
+    const outline = await button.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return `${style.outlineStyle} ${style.outlineWidth}`;
+    });
+    expect(outline).toBe('solid 2px');
+});
+
+test('the image viewer keeps the keyboard at the last image (regression: focus fell to the page)', async ({ page }) => {
+    await openFixture(page, 'page-about.fr');
+    await page.locator('.plate-trigger').first().click();
+    const next = page.locator('.plate-viewer__step--next');
+    await next.focus();
+    for (let i = 0; i < 12; i += 1) await page.keyboard.press('Enter');
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(next).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('the Media embed video fills its card at 16:9, from the cookie-less player', async ({ page }) => {
+    await openFixture(page, 'page-exhibit.en');
+    const frame = page.locator('.video-embed__frame iframe');
+    await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\//);
+    const { width, height, card } = await frame.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return { width: box.width, height: box.height, card: el.closest('.item.resource').getBoundingClientRect().width };
+    });
+    expect(width / height).toBeCloseTo(16 / 9, 1);
+    expect(width).toBeGreaterThan(card * 0.8);
 });

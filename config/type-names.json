@@ -1,0 +1,24 @@
+{
+  "bibo:Article": { "class": 36, "en": "News article", "fr": "Article de presse" },
+  "bibo:Issue": { "class": 60, "en": "Islamic publication", "fr": "Publication islamique" },
+  "bibo:Document": { "class": 49, "en": "Document", "fr": "Document" },
+  "bibo:AudioVisualDocument": { "class": 38, "en": "Audiovisual", "fr": "Audiovisuel" },
+  "bibo:Image": { "class": 58, "en": "Photograph", "fr": "Photographie" },
+  "bibo:AcademicArticle": { "class": 35, "en": "Journal article", "fr": "Article de revue" },
+  "bibo:Chapter": { "class": 43, "en": "Chapter", "fr": "Chapitre" },
+  "bibo:Thesis": { "class": 88, "en": "Thesis", "fr": "Thèse" },
+  "bibo:Book": { "class": 40, "en": "Book", "fr": "Livre" },
+  "bibo:Report": { "class": 82, "en": "Report", "fr": "Rapport" },
+  "fabio:BookReview": { "class": 178, "en": "Review", "fr": "Compte rendu" },
+  "bibo:PersonalCommunication": { "class": 77, "en": "Conference paper", "fr": "Communication" },
+  "bibo:EditedBook": { "class": 52, "en": "Edited volume", "fr": "Ouvrage collectif" },
+  "fabio:BlogPost": { "class": 305, "en": "Blog post", "fr": "Article de blog" },
+  "foaf:Person": { "class": 94, "en": "Person", "fr": "Personne" },
+  "dcterms:Location": { "class": 9, "en": "Place", "fr": "Lieu" },
+  "foaf:Organization": { "class": 96, "en": "Organisation", "fr": "Organisation" },
+  "bibo:Event": { "class": 54, "en": "Event", "fr": "Événement" },
+  "fabio:AuthorityFile": {
+    "class": 244, "en": "Subject", "fr": "Sujet",
+    "inItemSet": { "267": { "en": "Authority record", "fr": "Notice d'autorité" } }
+  }
+}

@@ -1688,6 +1688,7 @@ namespace IwacThemeTest {
                 return 'Prêche du vendredi';
             }
         };
+        $fake->helpers['partial'] = static fn (string $name, array $vars = []): string => $fake->render($name . '.phtml', $vars);
         $templates = ['media-embeds', 'web-archive', 'video-embeds'];
         $render = static function (object $resource) use ($fake, $templates): array {
             $blocks = [];
@@ -1888,6 +1889,10 @@ namespace IwacThemeTest {
         foreach (['abc', '0', '-4', ['2']] as $hostile) {
             same(1, $paging('items', ['lr_page' => $hostile])['page'], 'lr_page=' . var_export($hostile, true));
         }
+        foreach (['9999999999999999999', '1e1000'] as $huge) {
+            $page = $paging('items', ['lr_page' => $huge])['page'];
+            check(is_int(\OmekaTheme\Helper\LinkedResourcesPaging::apiQuery(1, 0, '', 'date-desc', $page, 25)['offset']), "lr_page=$huge overflowed the offset");
+        }
         same(['lr_page', 'resource_property', 'lr_q', 'lr_sort'], $paging('items', [])['params'], 'the root names its state for linked-resources.js');
 
         // The search and the sort: normalised, never trusted.
@@ -1942,11 +1947,160 @@ namespace IwacThemeTest {
         };
         // Core's pagination() helper passes no $pageParam: the page's own listing.
         check(str_contains($render([]), 'name="page" class="page-input-top"'), 'default page field');
-        same(['page'], $skipped);
+        same(['page', 'sort_by_default', 'sort_order_default'], $skipped);
         $block = $render(['pageParam' => 'lr_page', 'dropParams' => ['lr_page', 'page']]);
         check(str_contains($block, 'name="lr_page" class="page-input-top"'), 'the block\'s page field');
         check(!str_contains($block, 'name="page"'), 'the block\'s form must not write the ledger\'s page');
-        same(['lr_page', 'lr_page', 'page'], $skipped);
+        same(['lr_page', 'lr_page', 'page', 'sort_by_default', 'sort_order_default'], $skipped);
+    });
+
+    test('a form keeps the sort the reader chose, never the default core wrote into the query', function () {
+        $names = static function (array $query): array {
+            $kept = [];
+            $fake = new FakeView([], [], $query);
+            $fake->helpers['queryToHiddenInputs'] = static function (array $skip = []) use ($query, &$kept): string {
+                $kept = array_keys(array_diff_key($query, array_flip($skip)));
+                return '';
+            };
+            $fake->QueryInputs(['page']);
+            return $kept;
+        };
+        // /item?fulltext_search=hadj as SetBrowseDefaults leaves it (regression:
+        // Go re-sorted the relevance ranking by the site's default).
+        $default = ['fulltext_search' => 'hadj', 'page' => '1', 'sort_by_default' => '', 'sort_order_default' => '', 'sort_by' => 'title', 'sort_order' => 'asc'];
+        same(['fulltext_search'], $names($default));
+        same(['fulltext_search', 'sort_by', 'sort_order'], $names(['fulltext_search' => 'hadj', 'page' => '1', 'sort_by' => 'title', 'sort_order' => 'asc']));
+        $resource = new class {
+            public function resourceName(): string
+            {
+                return 'item_sets';
+            }
+        };
+        same(['fulltext_search' => 'hadj', 'page' => '1'], (new FakeView([], [], $default))->LinkedResourcesPaging($resource)['query'], "the block's own links drop it too");
+    });
+
+    test('a card shows the description in the page language, and marks one that is not', function () {
+        require_once __DIR__ . '/fake-omeka.php';
+        $value = static fn (string $text, string $lang = ''): object => new \IwacThemeTest\Fixtures\Value($text, $lang);
+        $site = new \IwacThemeTest\Fixtures\Site(1, 'westafrica', 'IWAC', '', [], [], '');
+        $body = static function (array $values, ?array $valueLang = null, ?string $term = null, array $more = []) use ($site): ?array {
+            $item = (new \IwacThemeTest\Fixtures\Resource($site, 'items', 990003, 'x'))->with($term ?? 'dcterms:description', $values);
+            foreach ($more as $name => $list) {
+                $item->with($name, $list);
+            }
+            return (new FakeView())->CardText($item, $term, $valueLang);
+        };
+        $fr = $value('Le texte', 'fr');
+        $en = $value('The text', 'en');
+        same(['text' => 'The text', 'attributes' => []], $body([$fr, $en]), 'the English one, though the French is stored first');
+        same(['text' => 'Le texte', 'attributes' => ['lang' => 'fr', 'dir' => 'auto']], $body([$fr]), 'the only one, marked');
+        same('Untagged', $body([$fr, $value('Untagged')])['text'], 'untagged before a foreign one');
+        same('Le texte', $body([$fr], ['en', ''])['text'], 'a description falls back past the locale filter, as core does');
+        same(null, $body([$fr], ['en', ''], 'bibo:abstract'), "the site's own body property does not");
+        same('The text', $body([$fr, $en], ['en', ''], 'bibo:abstract')['text']);
+        same(null, $body([]));
+    });
+
+    test('the pager under a listing core does not paginate counts every row (regression: 1–25 of 134)', function () {
+        require_once __DIR__ . '/fake-omeka.php';
+        $site = new \IwacThemeTest\Fixtures\Site(1, 'westafrica', 'IWAC', '', [], [], '');
+        $counts = static function (int $listed) use ($site): string {
+            $request = new \IwacThemeTest\Fixtures\Request($site, '/s/westafrica/item-set', []);
+            $view = \IwacThemeTest\Fixtures\siteView($request, [
+                'themeSettings' => [], 'siteSettings' => [], 'lang' => 'en', 'site' => $site, 'blocks' => [],
+                'catalog' => \IwacThemeTest\Fixtures\Catalog::english(), 'browse' => [30, 1, 25],
+                'searchUrl' => '/s/westafrica/page/search',
+            ]);
+            $sets = array_map(static fn (int $id): object => new \IwacThemeTest\Fixtures\Resource($site, 'item_sets', 990100 + $id, "Set $id"), range(1, $listed));
+            $html = $view->render('omeka/site/item-set/browse.phtml', ['itemSets' => $sets]);
+            preg_match('~\d+–\d+ of \d+~u', $html, $found);
+            return $found[0] ?? $html;
+        };
+        same('1–30 of 30', $counts(30), 'core sends every item set at once');
+        same('1–25 of 30', $counts(25), 'a listing it does paginate');
+    });
+
+    test('a record with nothing but its title prints no empty value list', function () {
+        $values = ['dcterms:title' => ['property' => fakeProperty('Title'), 'alternate_label' => null, 'values' => [fakeValue('x')]]];
+        same('', trim((new FakeView())->render('common/resource-values.phtml', ['values' => $values, 'resource' => null])));
+    });
+
+    test('TypeName says the shared name of a class, in the page language', function () {
+        $record = static fn (string $term, array $sets = []): object => new class($term, $sets) {
+            public function __construct(private string $term, private array $sets)
+            {
+            }
+
+            public function resourceClass(): object
+            {
+                return new class($this->term) {
+                    public function __construct(private string $term)
+                    {
+                    }
+
+                    public function term(): string
+                    {
+                        return $this->term;
+                    }
+                };
+            }
+
+            public function displayResourceClassLabel(): string
+            {
+                return 'Vocabulary label';
+            }
+
+            public function itemSets(): array
+            {
+                return array_map(static fn (int $id): object => new class($id) {
+                    public function __construct(private int $id)
+                    {
+                    }
+
+                    public function id(): int
+                    {
+                        return $this->id;
+                    }
+                }, $this->sets);
+            }
+        };
+        $en = new FakeView();
+        $fr = new FakeView();
+        $fr->helpers['lang'] = static fn (): string => 'fr';
+        same(['News article', 'Article de presse'], [$en->TypeName($record('bibo:Article')), $fr->TypeName($record('bibo:Article'))]);
+        // Not « Vérification », which is how core translates "Review".
+        same('Compte rendu', $fr->TypeName($record('fabio:BookReview')));
+        same('Subject', $en->TypeName($record('fabio:AuthorityFile', [5])));
+        same('Authority record', $en->TypeName($record('fabio:AuthorityFile', [5, 267, 9])));
+        same('Vocabulary label', $en->TypeName($record('fabio:Unlisted')));
+        same('', $en->TypeName(null));
+        foreach (\OmekaTheme\Helper\TypeName::names() as $term => $entry) {
+            check(is_int($entry['class'] ?? null) && ($entry['en'] ?? '') !== '' && ($entry['fr'] ?? '') !== '', "$term: class id and both names");
+        }
+    });
+
+    test('VideoEmbed plays on the cookie-less host, with the clip bounds', function () {
+        $source = [\OmekaTheme\Helper\VideoEmbed::class, 'source'];
+        same('https://www.youtube-nocookie.com/embed/R3-2MuTCi7k', $source(['id' => 'R3-2MuTCi7k']));
+        same('https://www.youtube-nocookie.com/embed/x?start=0&end=9', $source(['id' => 'x', 'start' => 0, 'end' => 9]));
+        same(null, $source([]));
+    });
+
+    test('a YouTube media plays cookie-less on its own page too, and a broken one prints nothing', function () {
+        require_once __DIR__ . '/fake-omeka.php';
+        $site = new \IwacThemeTest\Fixtures\Site(1, 'westafrica', 'IWAC', '', [], [], '');
+        $item = new \IwacThemeTest\Fixtures\Resource($site, 'items', 990004, 'Le hadj 2026');
+        $render = static function (string $id) use ($site, $item): string {
+            $fake = new FakeView();
+            $fake->helpers['partial'] = static fn (string $name, array $vars = []): string => $fake->render($name . '.phtml', $vars);
+            $media = (new \IwacThemeTest\Fixtures\Resource($site, 'media', 990005, ''))->of($item)->youtube($id);
+            return $fake->render('common/resource-page-block-layout/media-render.phtml', ['resource' => $media]);
+        };
+        $html = $render('R3-2MuTCi7k');
+        check(str_contains($html, 'youtube-nocookie.com/embed/R3-2MuTCi7k'), $html);
+        check(!str_contains($html, 'www.youtube.com'), 'core\'s frame is still there');
+        check(str_contains($html, 'title="YouTube video: Le hadj 2026"'), 'the frame is named after the item');
+        same('', trim($render('')));
     });
 
     test('asset images never take their alt text from the filename', function () {
@@ -2673,6 +2827,11 @@ namespace IwacThemeTest {
             public function displayValues(array $options = []): string
             {
                 return '';
+            }
+
+            public function resourceClass(): ?object
+            {
+                return null;
             }
 
             public function displayResourceClassLabel(): ?string

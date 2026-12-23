@@ -186,17 +186,6 @@ legend {
     display: inline-block;
 }
 
-label.sub-label {
-    display: flex;
-    flex-direction: column;
-    font-size: var(--text-sm);
-
-    input,
-    select {
-        margin-top: 0 !important;
-    }
-}
-
 .field,
 fieldset {
     background: var(--panel-bg);

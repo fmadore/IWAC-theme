@@ -67,6 +67,13 @@
         &.is-active {
             color: var(--ink-strong);
             border-block-end-color: var(--primary);
+
+            // Forced colours paint every tab's transparent rule alike.
+            @media (forced-colors: active) {
+                forced-color-adjust: none;
+                background: Highlight;
+                color: HighlightText;
+            }
         }
     }
 

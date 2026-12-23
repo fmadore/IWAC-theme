@@ -1,6 +1,6 @@
 <?php
 /**
- * The browse listing shared by item, item-set and media browse pages: title,
+ * The browse listing shared by the item and item-set browse pages: title,
  * filters, the grid/list toggle, sort, the search link, the card list and
  * pagination. (An item SET's own page renders its items as a ledger table
  * instead — see omeka/site/item/browse.phtml.)
@@ -60,4 +60,12 @@ $collectionSearchUrl = $this->CollectionSearch()
 </ul>
 
 <?php $this->trigger('view.browse.after'); ?>
-<?php echo $this->pagination(); ?>
+<?php
+// Core lists every item set on one page (its controller sets no page size),
+// while its paginator still counts by the default 25: the pager said "1–25 of
+// 134" under all 134. A listing longer than its page is the whole listing.
+$listed = count($resources);
+echo $listed > $this->pagination()->getPaginator()->getPerPage()
+    ? $this->pagination(null, null, null, $listed)
+    : $this->pagination();
+?>

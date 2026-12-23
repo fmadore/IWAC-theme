@@ -1,4 +1,19 @@
 <?php
+/**
+ * The media itself, on its own page. A YouTube video plays in the theme's
+ * frame, not core's (helper/VideoEmbed.php); its title is the page's heading,
+ * so the frame carries no caption.
+ */
+$mediaKind = $this->plugin('MediaKind');
+if ($mediaKind($resource) === $mediaKind::VIDEO):
+    $video = $this->VideoEmbed($resource, (string) $resource->item()->displayTitle('', $this->ValueLanguages()));
+    if ($video): ?>
+<div class="video-embeds">
+    <?php echo $this->partial('common/video-embed', ['video' => $video, 'caption' => false]); ?>
+</div>
+    <?php endif;
+    return;
+endif;
 ?>
 <div class="<?php echo $this->ImageDecoration(); ?>">
     <?php echo $resource->render(); ?>

@@ -54,6 +54,9 @@ test('fallback: hex, non-colour and chained fallbacks equal the canonical light 
     fires('a.css', '.a { line-height: var(--line-height-relaxed, 1.6); }', 'fallback');
     clean('a.css', '.a { background: var(--panel-bg, var(--surface, #fdfcfb)); }');
     fires('a.css', '.a { color: var(--ink-strong, var(--ink, #13161c)); }', 'fallback');
+    // A colour published under `values`, because it aliases another token.
+    clean('a.css', '.a { background: var(--panel-bg, #fdfcfb); }');
+    fires('a.css', '.a { background: var(--panel-bg, #ffffff); }', 'fallback');
     clean('a.css', '.a { outline: var(--focus-outline, 2px solid var(--focus-color, #18298d)); }');
 });
 
@@ -79,6 +82,11 @@ test('colour mixing: oklab only, and never toward black or white', () => {
 });
 
 test('media: px on the published breakpoints, max at − 1, no retired spellings', () => {
+    // Range syntax says the same and was invisible to the check.
+    fires('a.css', '@media (width >= 700px) { .a { color: inherit; } }', 'media');
+    fires('a.css', '@media (640px <= width < 900px) { .a { color: inherit; } }', 'media');
+    fires('a.js', "window.matchMedia('(width < 48em)');", 'media-string');
+    clean('a.js', 'if (width > 0 && (width >= limit)) { draw(); }');
     clean('a.css', '@media (min-width: 768px) { .a { color: inherit; } }');
     clean('a.css', '@media (max-width: 767px) { .a { color: inherit; } }');
     fires('a.css', '@media (max-width: 768px) { .a { color: inherit; } }', 'media');
@@ -166,8 +174,13 @@ test('freshness: current passes, ahead is reported, behind or diverged fails', (
         { rel: 'scripts/theme-token-guard.cjs', local: guardLocal, remote: guardRemote },
     ];
     assert.equal(freshnessVerdict(pair(t('2.22.0'), t('2.22.0'))).code, 0);
-    assert.equal(freshnessVerdict(pair(t('2.23.0'), t('2.22.0'))).code, 0, 'ahead of master: an unmerged theme change');
-    assert.equal(freshnessVerdict(pair(t('2.21.0'), t('2.22.0'))).code, 1, 'behind master');
+    assert.equal(freshnessVerdict(pair(t('2.23.0', 'b'), t('2.22.0', 'a'))).code, 0, 'ahead of master: an unmerged theme change');
+    assert.equal(freshnessVerdict(pair(t('2.21.0', 'a'), t('2.22.0', 'b'))).code, 1, 'behind master');
+    // A theme release that changed no token (regression: it failed both modules every time).
+    const released = freshnessVerdict(pair(t('2.21.0'), t('2.22.0')));
+    assert.equal(released.code, 0);
+    assert.match(released.lines[0], /2\.22\.0, unchanged since the 2\.21\.0/);
+    assert.equal(freshnessVerdict(pair(t('2.21.0'), t('2.22.0'), 'old rules', 'new rules')).code, 1, 'behind, by the engine alone');
     assert.equal(freshnessVerdict(pair(t('2.22.0', 'a'), t('2.22.0', 'b'))).code, 1, 'same version, different contract');
     assert.equal(freshnessVerdict(pair(t('2.22.0'), t('2.22.0'), 'old rules', 'new rules')).code, 1, 'engine drifted');
 });

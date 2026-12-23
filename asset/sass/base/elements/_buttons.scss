@@ -49,13 +49,13 @@ input[type="submit"] {
     // `button:hover` (0,1,1), a default any single class can override. With
     // them counted it was (0,3,1) and beat every module component's own
     // `.cls.svelte-x:hover` (0,3,0) — IwacSearch's controls all hovered grey.
-    &:hover:where(:not(:disabled):not(.disabled)) {
+    &:hover:where(:not(:disabled):not(.disabled):not([aria-disabled="true"])) {
         background: var(--surface-sunken);
         border-color: var(--border-strong);
         color: var(--ink-strong);
     }
 
-    &:active:where(:not(:disabled):not(.disabled)) {
+    &:active:where(:not(:disabled):not(.disabled):not([aria-disabled="true"])) {
         background: var(--surface-sunken);
         border-color: var(--border-strong);
     }
@@ -102,7 +102,7 @@ button[type="submit"].btn--secondary {
     box-shadow: none;
     transform: none;
 
-    &:hover:where(:not(:disabled):not(.disabled)) {
+    &:hover:where(:not(:disabled):not(.disabled):not([aria-disabled="true"])) {
         background: var(--selection-bg);
         border-color: var(--primary-hover);
         color: var(--primary-hover);

@@ -243,6 +243,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/pkg"
           unzip -q "$NAME" -d "$RUNNER_TEMP/pkg"
+          # A stylesheet or script the templates link and the ZIP lacks.
+          node scripts/check-asset-refs.js "$RUNNER_TEMP/pkg/IWAC-theme"
           jq -r 'keys_unsorted[]' test/php/omeka-releases.json > "$RUNNER_TEMP/omeka-versions"
           while read -r version; do
             root="$(test/php/fetch-omeka.sh "$version" "$RUNNER_TEMP/omeka-$version")"

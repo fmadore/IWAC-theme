@@ -18,9 +18,9 @@ $escape = $this->plugin('escapeHtml');
 
 $datelineParts = [];
 
-$classLabel = $resource->displayResourceClassLabel();
-if ($classLabel) {
-    $datelineParts[] = $escape($translate($classLabel));
+$typeName = $this->TypeName($resource);
+if ($typeName !== '') {
+    $datelineParts[] = $escape($typeName);
 }
 
 $publisherValue = $resource->value('dcterms:publisher');

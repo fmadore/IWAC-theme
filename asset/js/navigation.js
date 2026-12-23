@@ -383,6 +383,13 @@
 		requestAnimationFrame(focusBacker);
 	}
 
+	// A link followed from the drawer left the page with the drawer open, and
+	// the back/forward cache keeps a page exactly as it was left: Back showed
+	// the drawer again, over an inert page. Close it on the way out.
+	window.addEventListener('pagehide', () => {
+		if (mmDrawer.classList.contains('toggled')) closeMenuDrawer({ restoreFocus: false });
+	});
+
 	function closeMenuDrawer(options = {}) {
 		// remove the expanded class from all menu items
 		mmDrawer.querySelectorAll( '.expanded' ).forEach( item => {

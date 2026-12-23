@@ -11,7 +11,7 @@
 //
 // So neither list is maintained by hand any more: DECLARATIONS below is the
 // single source for both the writer (bump-version.js) and the guard
-// (check-versions.js), and adding a sixth site means adding one entry here.
+// (check-versions.js), and adding another site means adding one entry here.
 
 const fs = require('node:fs');
 const path = require('node:path');

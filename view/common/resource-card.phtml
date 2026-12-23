@@ -1,7 +1,7 @@
 <?php
 /**
- * Shared resource card for browse-style listings (item, item-set and
- * media browse pages, browse-preview block).
+ * Shared resource card for browse-style listings (the item and item-set
+ * browse pages, the browse-preview block).
  *
  * Expected variables:
  * - $resource: AbstractResourceEntityRepresentation
@@ -34,12 +34,8 @@ if ($heading === null && $showHeading && $headingTerm) {
     ]);
 }
 
-$body = null;
-if ($showBody) {
-    $body = $bodyTerm
-        ? $resource->value($bodyTerm, ['lang' => $valueLang])
-        : $resource->displayDescription(null, $valueLang);
-}
+// In the page's language when the record has it (helper/CardText.php).
+$body = $showBody ? $this->CardText($resource, $bodyTerm, $valueLang) : null;
 
 // With a heading, the thumbnail link is a second, mouse-only door to the same
 // record: out of the tab order, hidden from assistive tech, empty alt. It used
@@ -90,12 +86,12 @@ if ($showHeading) {
             <?php echo $this->ResourceTags($resource); ?>
             <div class="resource__meta <?php echo $isGrid ? '' : 'media-object-section'; ?>">
                 <?php echo $resource->link($heading ?? $resource->displayTitle(null, $valueLang), null, $titleLinkAttribs); ?>
-                <?php if ($body): ?>
-                    <div class="description <?php echo $escapeAttr($bodyTruncate ?: ''); ?>"><?php echo $escape($body); ?></div>
-                <?php endif; ?>
+        <?php endif; ?>
+        <?php if ($body): ?>
+                <div class="description <?php echo $escapeAttr($bodyTruncate ?: ''); ?>"<?php foreach ($body['attributes'] as $name => $value): ?> <?php echo $name; ?>="<?php echo $escapeAttr($value); ?>"<?php endforeach; ?>><?php echo $escape($body['text']); ?></div>
+        <?php endif; ?>
+        <?php if ($showHeading): ?>
             </div>
-        <?php elseif ($body): ?>
-            <div class="description <?php echo $escapeAttr($bodyTruncate ?: ''); ?>"><?php echo $escape($body); ?></div>
         <?php endif; ?>
     </div>
 </li>
