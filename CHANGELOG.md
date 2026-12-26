@@ -58,6 +58,10 @@ create.
   duplicate media-query blocks, so `style.css` is about 210 bytes smaller.
   The moved rules were checked against the cascade, and rendering is
   unchanged.
+- The stylesheet is now compiled by Sass 2 (from 1.109), with identical output,
+  and minified by cssnano 10.2, which drops one redundant pair of parentheses
+  from the header's `@supports` rule. No page renders differently. Playwright
+  1.66.1 and Lighthouse 13.9 come with it.
 - Contributor notes moved from `CLAUDE.md` to the cross-tool `AGENTS.md`, which
   now leads with commands, a "which check fits the change" table and explicit
   boundaries. `CLAUDE.md` imports it, and neither file ships in the release ZIP.
