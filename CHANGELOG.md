@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.47.1] - 2026-12-28
+
 ### Fixed
 
 - **Records that thousands of others link to open in about 2 seconds or less**, instead
@@ -533,7 +535,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.47.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.47.1...HEAD
+[2.47.1]: https://github.com/fmadore/IWAC-theme/compare/v2.47.0...v2.47.1
 [2.47.0]: https://github.com/fmadore/IWAC-theme/compare/v2.46.0...v2.47.0
 [2.46.0]: https://github.com/fmadore/IWAC-theme/compare/v2.45.1...v2.46.0
 [2.45.1]: https://github.com/fmadore/IWAC-theme/compare/v2.45.0...v2.45.1
