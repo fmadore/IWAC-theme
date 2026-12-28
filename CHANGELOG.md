@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.47.0] - 2026-12-28
+
 ### Added
 
 - **Tested on Omeka S 4.3.0** as well as 4.2.1. Omeka S 4.2.1 remains the
@@ -522,7 +524,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.46.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.47.0...HEAD
+[2.47.0]: https://github.com/fmadore/IWAC-theme/compare/v2.46.0...v2.47.0
 [2.46.0]: https://github.com/fmadore/IWAC-theme/compare/v2.45.1...v2.46.0
 [2.45.1]: https://github.com/fmadore/IWAC-theme/compare/v2.45.0...v2.45.1
 [2.45.0]: https://github.com/fmadore/IWAC-theme/compare/v2.44.0...v2.45.0
