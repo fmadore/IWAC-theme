@@ -37,7 +37,7 @@ msgstr ""
 msgid "Africa Multiple Cluster of Excellence - University of Bayreuth"
 msgstr "Pôle d’excellence Africa Multiple – Université de Bayreuth"
 
-#: view/common/linked-resources.phtml:192
+#: view/common/linked-resources.phtml:189
 msgid "All"
 msgstr "Tout"
 
@@ -187,11 +187,11 @@ msgstr "Télécharger le PDF"
 msgid "Error"
 msgstr "Erreur"
 
-#: view/common/linked-resources.phtml:185
+#: view/common/linked-resources.phtml:182
 msgid "Filter by relation"
 msgstr "Filtrer par relation"
 
-#: view/common/linked-resources.phtml:187
+#: view/common/linked-resources.phtml:184
 msgid "Filter:"
 msgstr "Filtrer :"
 
@@ -287,11 +287,11 @@ msgstr "Contenu"
 msgid "Item set"
 msgstr "Collection"
 
-#: view/common/block-layout/item-with-metadata.phtml:69 view/common/linked-resources.phtml:54 view/omeka/site/index/search.phtml:21 view/omeka/site/item-set/browse.phtml:7
+#: view/common/block-layout/item-with-metadata.phtml:69 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:21 view/omeka/site/item-set/browse.phtml:7
 msgid "Item sets"
 msgstr ""
 
-#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:189 view/common/linked-resources.phtml:53 view/omeka/site/index/search.phtml:20 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:41
+#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:189 view/common/linked-resources.phtml:52 view/omeka/site/index/search.phtml:20 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:41
 msgid "Items"
 msgstr ""
 
@@ -323,7 +323,7 @@ msgstr "Thème clair"
 msgid "Light theme active. Activate to switch to dark mode."
 msgstr "Thème clair actif. Activer pour passer au mode sombre."
 
-#: view/common/resource-page-block-layout/linked-resources.phtml:36
+#: view/common/resource-page-block-layout/linked-resources.phtml:21
 msgid "Linked resources"
 msgstr ""
 
@@ -335,11 +335,11 @@ msgstr ""
 msgid "Main navigation"
 msgstr "Navigation principale"
 
-#: helper/ResourceTags.php:44 view/common/block-layout/item-with-metadata.phtml:79 view/common/linked-resources.phtml:55 view/common/resource-page-block-layout/media-list.phtml:8 view/omeka/site/index/search.phtml:22
+#: helper/ResourceTags.php:44 view/common/block-layout/item-with-metadata.phtml:79 view/common/linked-resources.phtml:54 view/common/resource-page-block-layout/media-list.phtml:8 view/omeka/site/index/search.phtml:22
 msgid "Media"
 msgstr ""
 
-#: view/common/linked-resources.phtml:145
+#: view/common/linked-resources.phtml:142
 msgid "Newest first"
 msgstr "Plus récents d’abord"
 
@@ -387,7 +387,7 @@ msgstr "Absence de protection connue par le droit d’auteur"
 msgid "No pages found"
 msgstr "Aucune page trouvée"
 
-#: view/common/linked-resources.phtml:151 view/omeka/site/item/browse.phtml:96
+#: view/common/linked-resources.phtml:148 view/omeka/site/item/browse.phtml:96
 msgid "No resources match your search."
 msgstr "Aucune ressource ne correspond à votre recherche."
 
@@ -395,7 +395,7 @@ msgstr "Aucune ressource ne correspond à votre recherche."
 msgid "No result found"
 msgstr "Aucun résultat trouvé"
 
-#: view/common/linked-resources.phtml:146
+#: view/common/linked-resources.phtml:143
 msgid "Oldest first"
 msgstr "Plus anciens d’abord"
 
@@ -495,7 +495,7 @@ msgstr "Rechercher dans la collection"
 msgid "Search the items in this set by title"
 msgstr "Rechercher par titre parmi les contenus de cette collection"
 
-#: view/common/linked-resources.phtml:172
+#: view/common/linked-resources.phtml:169
 msgid "Search the linked resources by title"
 msgstr "Rechercher par titre parmi les ressources liées"
 
@@ -563,11 +563,11 @@ msgstr "Vignette"
 msgid "Title"
 msgstr ""
 
-#: view/common/linked-resources.phtml:147
+#: view/common/linked-resources.phtml:144
 msgid "Title (A-Z)"
 msgstr "Titre (A-Z)"
 
-#: view/common/linked-resources.phtml:148
+#: view/common/linked-resources.phtml:145
 msgid "Title (Z-A)"
 msgstr "Titre (Z-A)"
 
@@ -627,10 +627,10 @@ msgstr "sur %s"
 msgid "show submenu for “%s”"
 msgstr "afficher le sous-menu de « %s »"
 
-#: view/common/linked-resources.phtml:152 view/omeka/site/item/browse.phtml:106
+#: view/common/linked-resources.phtml:149 view/omeka/site/item/browse.phtml:106
 msgid "{count} resources found"
 msgstr "{count} ressources trouvées"
 
-#: view/common/linked-resources.phtml:153 view/omeka/site/item/browse.phtml:107
+#: view/common/linked-resources.phtml:150 view/omeka/site/item/browse.phtml:107
 msgid "{count} resources on this page"
 msgstr "{count} ressources sur cette page"

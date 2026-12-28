@@ -162,6 +162,15 @@ the three without one) to a BCP-47 tag. The tag goes on the h1, the current crum
 titles and untagged full-text and description values. A multilingual record gets no tag
 rather than a guess.
 
+### Direct SQL must repeat Omeka's visibility rules
+
+Omeka hides private records and values by adding conditions to its own queries. SQL sent
+straight to the connection gets none. `LinkedResourcesQuery::itemIds()` is the theme's
+only such query, because the API took 6.5 s to sort the 10,989 records linked to one
+item. It takes the conditions from Omeka's own filters (`visible()`), for every `value`
+and `resource` it reads, and `omeka-render.php` compares its answers with the API's as a
+visitor, an author and an editor. Another direct query needs the same two things.
+
 ### Two listings on one page: separate query parameters, never core's shared pager
 
 Core's `pagination()` is **one shared helper per request**, holding the paginator the
@@ -171,7 +180,7 @@ paginator. So a second paginated listing on a page needs:
 - its own query parameter (the Linked resources block uses `lr_page`, `lr_q` and
   `lr_sort`, all decided in the `LinkedResourcesPaging` helper);
 - its own `common/pagination` render with `$pageParam`, never a call to core's helper;
-- `limit`/`offset` in its API query, never `page`/`per_page`;
+- an API query by ids or with `limit`/`offset`, never `page`/`per_page`;
 - JS that composes each request from its own root's parameters (`data-query-params`)
   plus the address bar's for the other listing, as `linked-resources.js` does.
 

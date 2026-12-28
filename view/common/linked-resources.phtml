@@ -1,15 +1,14 @@
 <?php
 $this->inlineScript()->appendFile($this->assetUrl('js/dist/linked-resources.min.js'));
 
-// Rendered by core's displaySubjectValues(), which the block template asks for
-// one row only (see common/resource-page-block-layout/linked-resources): from
-// core this template takes the relation chips ($resourcePropertiesAll), the
-// active relation ($resourceType, $propertyId) and the native count. The rows
-// it fetches itself:
+// Rendered by the block template (common/resource-page-block-layout/
+// linked-resources) with the record and the relations that point at it. They go
+// by the names core's displaySubjectValues() gives them, so core's own
+// index/linked-resources page renders this too. The rows are fetched here:
 //
-// - Items pointing here — every IWAC relation in practice — come from the
-//   API's item search (LinkedResourcesPaging::apiQuery()), so the title search
-//   and the sort run over every linked item and the pager pages the result.
+// - Items pointing here — every IWAC relation in practice — come from
+//   helper/LinkedResourcesQuery.php, so the title search and the sort run over
+//   every linked item and the pager pages the result.
 // - Media and item sets pointing here keep core's own listing: one page,
 //   grouped by relation, with no search or sort to offer.
 //
@@ -62,8 +61,13 @@ foreach ($resourcePropertiesAll as $type => $resourceProperties) {
         break;
     }
 }
-$defaultResourceProperty = $defaultResourceType ? $defaultResourceType . ':' : null;
+// The active relation, read as core reads it: "<resource type>:<property ids>".
+$defaultResourceProperty = $defaultResourceType . ':';
+$resourceProperty = $paging['resourceProperty'] ?? $defaultResourceProperty;
 $isAllActive = !$resourceProperty || $resourceProperty === $defaultResourceProperty;
+[$resourceType, $propertyId] = str_contains($resourceProperty, ':')
+    ? explode(':', $resourceProperty)
+    : [$objectResource->resourceName(), null];
 
 // Searching = the active relation is one items hold.
 $searching = $resourceType === 'items';
@@ -88,26 +92,20 @@ unset($chipQuery[$filterParam]);
 
 $rows = [];
 if ($searching) {
-    $apiQuery = static fn (int $property, string $search, int $atPage, int $size): array
-        => \OmekaTheme\Helper\LinkedResourcesPaging::apiQuery(
-            $objectResource->id(), $property, $search, $paging['sortKey'], $atPage, $size, $siteId
-        );
-    $response = $this->api()->search('items', $apiQuery($activeProperty, $q, $page, $perPage));
-    $totalCount = (int) $response->getTotalResults();
+    $linked = $this->LinkedResourcesQuery();
+    $ids = $linked->itemIds($objectResource, $activeProperty, $q, $paging['sortKey'], $siteId);
+    $totalCount = count($ids);
     // A page past the last (a stale bookmark, a search that narrowed the
     // set) shows the last page, as core's paginator would.
-    $lastPage = \OmekaTheme\Helper\LinkedResourcesPaging::pageCount($totalCount, $perPage);
-    if ($page > $lastPage && $totalCount > 0) {
-        $page = $lastPage;
-        $response = $this->api()->search('items', $apiQuery($activeProperty, $q, $page, $perPage));
-    }
+    $page = min($page, \OmekaTheme\Helper\LinkedResourcesPaging::pageCount($totalCount, $perPage));
     // "All" counts every linked item, whatever the search: chips name the
-    // relation sets, the status line the search's result.
+    // relation sets, the status line the search's result. Counting needs no
+    // order; by title is the cheaper one.
     $allCount = (!$activeProperty && $q === '')
         ? $totalCount
-        : (int) $this->api()->search('items', \OmekaTheme\Helper\LinkedResourcesPaging::countQuery($objectResource->id(), $siteId))->getTotalResults();
+        : count($linked->itemIds($objectResource, 0, '', 'title-asc', $siteId));
 
-    foreach ($response->getContent() as $item) {
+    foreach ($linked->items(array_slice($ids, ($page - 1) * $perPage, $perPage)) as $item) {
         $rows[] = [
             'resource' => $item,
             'relationLabel' => \OmekaTheme\Helper\LinkedResourcesPaging::relationLabel(
@@ -116,11 +114,11 @@ if ($searching) {
         ];
     }
 } else {
-    $totalCount = (int) $totalCount;
-    // Core supplies the total up front, so a page past the last is clamped
-    // before the rows are fetched: the rows and the pager then name the same
-    // page, rather than an empty table beside "26–26 of 26".
-    $page = min(max(1, $page), \OmekaTheme\Helper\LinkedResourcesPaging::pageCount($totalCount, $perPage));
+    $totalCount = (int) $objectResource->subjectValueTotalCount($propertyId, $resourceType, $siteId);
+    // A page past the last is clamped before the rows are fetched: the rows
+    // and the pager then name the same page, rather than an empty table beside
+    // "26–26 of 26".
+    $page = min($page, \OmekaTheme\Helper\LinkedResourcesPaging::pageCount($totalCount, $perPage));
     $allCount = (int) $objectResource->subjectValueTotalCount(null, $defaultResourceType, $siteId);
     // Flatten the grouped subject values into the row shape the shared
     // ledger-table partial expects.
@@ -137,8 +135,7 @@ if ($searching) {
 }
 
 $pageCount = \OmekaTheme\Helper\LinkedResourcesPaging::pageCount($totalCount, $perPage);
-// As core's paginator does: the pager never names a page past the last.
-$currentPage = min(max(1, $page), $pageCount);
+$currentPage = $page;
 $pageUrl = static fn (int $n): string => $blockUrl($paging['query'] + [$pageParam => $n]);
 
 $sortOptions = [

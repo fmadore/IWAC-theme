@@ -587,6 +587,11 @@ namespace IwacThemeTest {
         same(5, $paging::pageCount(5, 0), 'a zero page size cannot divide by zero');
     });
 
+    test("LinkedResourcesPaging reads the property out of core's compound relation id", function () {
+        $paging = \OmekaTheme\Helper\LinkedResourcesPaging::class;
+        same([3, 3, 0, 0], [$paging::propertyId('3-86,329'), $paging::propertyId('3'), $paging::propertyId(''), $paging::propertyId(null)]);
+    });
+
     test('CssLength admits one plain length and nothing that could carry more CSS', function () {
         $css = \OmekaTheme\Helper\CssLength::class;
         foreach (['400px' => '400px', ' 50vh ' => '50vh', '32rem' => '32rem', '.5em' => '.5em', '60svh' => '60svh', '100%' => '100%'] as $in => $out) {
@@ -1306,10 +1311,6 @@ namespace IwacThemeTest {
         };
         $fake->render('common/linked-resources.phtml', [
             'objectResource' => $resource,
-            'totalCount' => 26,
-            'resourceProperty' => 'media:3',
-            'propertyId' => '3',
-            'resourceType' => 'media',
             'resourcePropertiesAll' => ['items' => [], 'item_sets' => [], 'media' => [['compound_id' => 'media:3', 'property_id' => 3, 'label' => 'Subject', 'label_is_translatable' => true, 'term' => 'dcterms:subject']]],
         ]);
         same([2], $resource->asked, 'rows fetched for the last page, not the stale one');
@@ -1890,8 +1891,7 @@ namespace IwacThemeTest {
             same(1, $paging('items', ['lr_page' => $hostile])['page'], 'lr_page=' . var_export($hostile, true));
         }
         foreach (['9999999999999999999', '1e1000'] as $huge) {
-            $page = $paging('items', ['lr_page' => $huge])['page'];
-            check(is_int(\OmekaTheme\Helper\LinkedResourcesPaging::apiQuery(1, 0, '', 'date-desc', $page, 25)['offset']), "lr_page=$huge overflowed the offset");
+            same(1000000, $paging('items', ['lr_page' => $huge])['page'], "lr_page=$huge must not overflow the row offset");
         }
         same(['lr_page', 'resource_property', 'lr_q', 'lr_sort'], $paging('items', [])['params'], 'the root names its state for linked-resources.js');
 
@@ -1907,28 +1907,117 @@ namespace IwacThemeTest {
         }
     });
 
-    test('the linked items are asked of the API over every row, never through the shared paginator', function () {
-        $class = \OmekaTheme\Helper\LinkedResourcesPaging::class;
-        $query = $class::apiQuery(1023, 0, '', 'date-desc', 3, 25);
-        same([[
-            'joiner' => 'and', 'property' => '', 'type' => 'res', 'text' => '1023',
-        ]], $query['property'], 'any property pointing at the record');
-        same(['dcterms:date', 'desc'], [$query['sort_by'], $query['sort_order']]);
-        same([25, 50], [$query['limit'], $query['offset']], 'limit/offset for page 3');
-        check(!isset($query['page']) && !isset($query['per_page']), "page/per_page reconfigure core's one Omeka\\Paginator — the ledger's pager");
-        check(!isset($query['site_id']), 'no site filter unless the site asks for one');
+    test('a page of linked items is loaded by id, in the order asked for, never through the shared paginator', function () {
+        $api = new class {
+            /** @var list<array> */
+            public array $asked = [];
 
-        $query = $class::apiQuery(1023, 3, 'Ramadan', 'title-asc', 1, 25, 2);
-        same(3, $query['property'][0]['property'], 'one relation');
-        same(['joiner' => 'and', 'property' => 'dcterms:title', 'type' => 'in', 'text' => 'Ramadan'], $query['property'][1], 'the title search');
-        same(['title', 'asc', 0, 2], [$query['sort_by'], $query['sort_order'], $query['offset'], $query['site_id']]);
-        same(['dcterms:date', 'desc'], [$class::apiQuery(1, 0, '', 'bogus', 1, 25)['sort_by'], $class::apiQuery(1, 0, '', 'bogus', 1, 25)['sort_order']], 'an unknown order is the default');
+            public function search(string $resource, array $query): object
+            {
+                $this->asked[] = [$resource, $query];
+                // Core answers in id order, without what the reader may not see: here 8.
+                return new class {
+                    public function getContent(): array
+                    {
+                        return array_map(static fn (int $id): object => new class($id) {
+                            public function __construct(private int $id)
+                            {
+                            }
 
-        $count = $class::countQuery(1023, 2);
-        same(['', '1023', 0, 0, 2], [$count['property'][0]['property'], $count['property'][0]['text'], $count['limit'], $count['offset'], $count['site_id']]);
-        check(!isset($count['sort_by']) && !isset($count['sort_order']), 'a count needs no order');
+                            public function id(): int
+                            {
+                                return $this->id;
+                            }
+                        }, [3, 5, 9]);
+                    }
+                };
+            }
+        };
+        $fake = new FakeView();
+        $fake->helpers['api'] = static fn (): object => $api;
+        $linked = $fake->LinkedResourcesQuery();
+        same([5, 9, 3], array_map(static fn (object $item): int => $item->id(), $linked->items([5, 8, 9, 3])));
+        same([['items', ['id' => [5, 8, 9, 3]]]], $api->asked, "page/per_page reconfigure core's one Omeka\\Paginator — the ledger's pager");
+        same([], $linked->items([]));
+        same(1, count($api->asked), 'no ids is no condition to core: it would list the whole collection');
+    });
 
-        same([3, 3, 0, 0], [$class::propertyId('3-86,329'), $class::propertyId('3'), $class::propertyId(''), $class::propertyId(null)]);
+    test('the linked items are paged from one list of ids, a page past the last being the last', function () {
+        $render = static function (array $query, array $ids): array {
+            $linked = new class($ids) {
+                /** @var list<array> */
+                public array $asked = [];
+
+                public function __construct(private array $ids)
+                {
+                }
+
+                public function itemIds(object $resource, int $propertyId, string $q, string $sortKey, ?int $siteId = null): array
+                {
+                    $this->asked[] = [$propertyId, $q, $sortKey, $siteId];
+                    return $propertyId || $q !== '' ? array_slice($this->ids, 0, 30) : $this->ids;
+                }
+
+                public function items(array $ids): array
+                {
+                    return array_map(static fn (int $id): object => new class($id) {
+                        public function __construct(public int $id)
+                        {
+                        }
+
+                        public function values(): array
+                        {
+                            return [];
+                        }
+                    }, $ids);
+                }
+            };
+            $fake = new FakeView([], ['exclude_resources_not_in_site' => '1'], $query);
+            $fake->helpers['LinkedResourcesQuery'] = static fn (): object => $linked;
+            $fake->helpers['currentSite'] = static fn (): object => new class {
+                public function id(): int
+                {
+                    return 2;
+                }
+            };
+            $fake->helpers['url'] = static fn (...$args): string => '/item/7';
+            $fake->helpers['inlineScript'] = static fn (): object => new class {
+                public function appendFile(string $src): void
+                {
+                }
+            };
+            $html = $fake->render('common/linked-resources.phtml', [
+                'objectResource' => new class {
+                    public function id(): int
+                    {
+                        return 7;
+                    }
+
+                    public function resourceName(): string
+                    {
+                        return 'items';
+                    }
+                },
+                'resourcePropertiesAll' => ['items' => [['compound_id' => 'items:3-0', 'property_id' => 3, 'label' => 'Subject', 'label_is_translatable' => true, 'term' => 'dcterms:subject']], 'item_sets' => [], 'media' => []],
+            ]);
+            $vars = array_column($fake->partials, 1, 0);
+            preg_match_all('/facet-count">(\d+)</', $html, $all);
+            return [
+                array_map(static fn (array $row): int => $row['resource']->id, $vars['common/linked-resources-table']['rows'] ?? []),
+                $vars['common/pagination']['currentPage'] ?? null,
+                (int) $all[1][0],
+                $linked->asked,
+            ];
+        };
+        $ids = range(160, 101);
+        same([range(135, 111), 2, 60, [[0, '', 'date-desc', 2]]], $render(['lr_page' => '2'], $ids), 'the second page of 60');
+        same([range(110, 101), 3, 60, [[0, '', 'date-desc', 2]]], $render(['lr_page' => '99'], $ids), 'a page past the last');
+        same([[], null, 0, [[0, '', 'date-desc', 2]]], $render(['lr_page' => '5'], []), 'nothing to list');
+        // Filtered, the list is counted again without the filter, for the "All" chip.
+        [$rows, $current, $all, $asked] = $render(['resource_property' => 'items:3', 'lr_sort' => 'date-asc', 'lr_page' => '2'], $ids);
+        same([range(135, 131), 2, 60], [$rows, $current, $all]);
+        same([[3, '', 'date-asc', 2], [0, '', 'title-asc', 2]], $asked);
+        same([0, 'gala', 'date-desc', 2], $render(['lr_q' => 'gala'], $ids)[3][0]);
     });
 
     test('the pager form writes the parameter its caller names (default: page)', function () {

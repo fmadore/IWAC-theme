@@ -13,7 +13,8 @@
  * installs the unpacked release into an EMPTY database, seeds a small English
  * and a small French site, serves them with PHP's built-in server and checks
  * the pages: status, markup, and no PHP warning, notice or deprecation raised
- * from a theme file.
+ * from a theme file. It also holds the Linked resources block's own database
+ * query to Omeka's API: same records, same order, for whoever is asking.
  *
  * The release directory must be disposable and hold the theme as
  * themes/IWAC-theme (OMEKA_THEME overrides the name): config/database.ini and
@@ -126,13 +127,59 @@ $values = static function (array $byTerm) use ($property): array {
     $data = [];
     foreach ($byTerm as $term => $list) {
         foreach ((array) $list as $value) {
-            $data[$term][] = ['property_id' => $property($term)] + (is_int($value)
-                ? ['type' => 'resource:item', 'value_resource_id' => $value]
-                : ['type' => 'literal', '@value' => $value]);
+            $data[$term][] = ['property_id' => $property($term)] + match (true) {
+                is_array($value) => $value,
+                is_int($value) => ['type' => 'resource:item', 'value_resource_id' => $value],
+                default => ['type' => 'literal', '@value' => $value],
+            };
         }
     }
     return $data;
 };
+// A topic, and a record for each thing that could set the theme's own query of
+// what links to it (helper/LinkedResourcesQuery.php) apart from Omeka's.
+$userIds = [];
+foreach (['author', 'editor'] as $role) {
+    $userIds[$role] = $api->create('users', [
+        'o:name' => $role, 'o:email' => "{$role}@example.com", 'o:role' => $role, 'o:is_active' => true,
+    ])->getContent()->id();
+    $entityManager->find('Omeka\Entity\User', $userIds[$role])->setPassword('test-password-1');
+}
+$entityManager->flush();
+$item = static fn (array $byTerm, array $data = []): int => $api->create('items', $values($byTerm) + $data)->getContent()->id();
+$hidden = static fn (string|int $value): array => ['is_public' => false]
+    + (is_int($value) ? ['type' => 'resource:item', 'value_resource_id' => $value] : ['type' => 'literal', '@value' => $value]);
+$topicId = $item(['dcterms:title' => 'Ramadan']);
+$secretId = $item(['dcterms:title' => 'Secret'], ['o:is_public' => false]);
+$subject = ['dcterms:subject' => $topicId];
+$seenIds = array_map($item, [
+    // One day, linked once, three times and twice: Omeka lists the most linked first.
+    ['dcterms:title' => 'Un lien', 'dcterms:date' => '2019-05-01'] + $subject,
+    ['dcterms:title' => 'Trois liens', 'dcterms:date' => '2019-05-01', 'dcterms:subject' => [$topicId, $topicId], 'dcterms:spatial' => $topicId],
+    ['dcterms:title' => 'Deux liens', 'dcterms:date' => '2019-05-01', 'dcterms:spatial' => $topicId] + $subject,
+    ['dcterms:title' => 'Année seule', 'dcterms:date' => '2019'] + $subject,
+    ['dcterms:title' => 'Sans date'] + $subject,
+    ['dcterms:title' => ['Deux dates, deux titres', 'Ramadan 100%'], 'dcterms:date' => ['2018-01-01', '2020-01-01']] + $subject,
+    ['dcterms:title' => 'Ramadan 1000 jours'] + $subject,
+    ['dcterms:title' => ['Date et titre privés', $hidden('Secret')], 'dcterms:date' => [$hidden('2030-01-01')]] + $subject,
+    ['dcterms:title' => ['Titre lié', $topicId]] + $subject,
+    ['dcterms:title' => ['Titre lié à une fiche privée', $secretId]] + $subject,
+    ['dcterms:title' => ['Titre en ligne', ['type' => 'uri', '@id' => 'https://example.org/ramadan']]] + $subject,
+]);
+$hiddenIds = [
+    'a private link' => $item(['dcterms:title' => 'Lien privé', 'dcterms:subject' => [$hidden($topicId)]]),
+    'a private record' => $item(['dcterms:title' => 'Fiche privée'] + $subject, ['o:is_public' => false]),
+    "the author's private record" => $item(['dcterms:title' => 'Fiche privée de l’auteur'] + $subject,
+        ['o:is_public' => false, 'o:owner' => ['o:id' => $userIds['author']]]),
+];
+// A media, an item set and a value's annotation link to it too, and are no items.
+$api->create('media', ['o:ingester' => 'html', 'html' => '<p>Planche</p>', 'o:item' => ['o:id' => $seenIds[1]]]
+    + $values(['dcterms:title' => 'Planche'] + $subject));
+$api->create('item_sets', $values(['dcterms:title' => 'Fonds'] + $subject));
+$annotated = $values(['dcterms:title' => 'Annotation']);
+$annotated['dcterms:title'][0]['@annotation'] = $values($subject);
+$api->create('items', $annotated);
+
 $classId = $api->search('resource_classes', ['term' => 'bibo:Article'])->getContent()[0]->id();
 $french = $api->create('items', $values(['dcterms:title' => 'Français', 'dcterms:alternative' => 'fr']))->getContent()->id();
 $person = $values(['dcterms:title' => 'Djiguiba Cissé', 'dcterms:description' => 'Imam ivoirien']);
@@ -155,6 +202,7 @@ for ($i = 1; $i <= 30; $i++) {
     ])->getContent()->id();
 }
 $html = static fn (string $body): array => ['o:layout' => 'html', 'o:data' => ['html' => $body]];
+$siteIds = [];
 foreach ([
     'westafrica' => ['Islam West Africa Collection', 'en_US', 'home', 'browse'],
     'afrique_ouest' => ['Collection Islam Afrique de l’Ouest', 'fr', 'accueil', 'parcourir'],
@@ -164,6 +212,7 @@ foreach ([
         'o:assign_new_items' => true,
         'o:site_item_set' => [['o:item_set' => ['o:id' => $setId]]],
     ])->getContent();
+    $siteIds[$slug] = $site->id();
     $pages = [];
     foreach ([$home => 'Home page', $browse => 'Browse page', 'about' => 'About page'] as $pageSlug => $pageTitle) {
         $pages[$pageSlug] = $api->create('site_pages', [
@@ -191,6 +240,9 @@ foreach ([
 // Every item belongs to both sites (assign_new_items only covers later ones).
 $services->get('Omeka\Connection')->executeStatement(
     'INSERT IGNORE INTO item_site (item_id, site_id) SELECT i.id, s.id FROM item i CROSS JOIN site s');
+// But one, and the English site lists only what is its own.
+$services->get('Omeka\Connection')->delete('item_site', ['item_id' => $seenIds[0], 'site_id' => $siteIds['westafrica']]);
+$services->get('Omeka\Settings\Site')->set('exclude_resources_not_in_site', true, $siteIds['westafrica']);
 
 // ---- Serve ------------------------------------------------------------------
 
@@ -205,19 +257,22 @@ register_shutdown_function(static function () use ($server, $log): void {
     proc_terminate($server);
     @unlink($log);
 });
-/** @return array{0:int, 1:string} */
-$get = static function (string $path, array $headers = []) use ($port): array {
+/** @return array{0:int, 1:string, 2:string} the status, the page and a Cookie header for what it set */
+$get = static function (string $path, array $headers = [], array $post = []) use ($port): array {
     $body = @file_get_contents("http://127.0.0.1:{$port}{$path}", false, stream_context_create(['http' => [
-        'ignore_errors' => true, 'follow_location' => 1, 'timeout' => 30, 'header' => $headers,
-    ]]));
+        'ignore_errors' => true, 'follow_location' => $post ? 0 : 1, 'timeout' => 30, 'header' => $headers,
+    ] + ($post ? ['method' => 'POST', 'content' => http_build_query($post)] : [])]));
     $status = 0;
+    $cookies = [];
     foreach ($http_response_header ?? [] as $line) {
         if (preg_match('#^HTTP/\S+ (\d+)#', $line, $m)) {
             $status = (int) $m[1];
+        } elseif (preg_match('/^Set-Cookie: ([^;]+)/i', $line, $m)) {
+            $cookies[] = $m[1];
         }
     }
     // Attribute values arrive entity-encoded down to the slash (escapeHtmlAttr).
-    return [$status, html_entity_decode((string) $body, ENT_QUOTES | ENT_HTML5, 'UTF-8')];
+    return [$status, html_entity_decode((string) $body, ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'Cookie: ' . implode('; ', $cookies)];
 };
 for ($tries = 0; $tries < 50 && $get('/s/westafrica/page/home')[0] === 0; $tries++) {
     usleep(200_000);
@@ -270,6 +325,71 @@ foreach (["{$en}/page/no-such-page", "{$en}/item/999999"] as $missing) {
 // "Traiter".
 $page("{$fr}/item", 200, [...$chrome, 'aria-label="Rechercher" title="Rechercher"></button>', 'aria-label="Aller à la page"', '!aria-label="Soumettre"']);
 $page("{$fr}/page/absente", 404, [...$chrome, 'Page non trouvée', "href=\"{$fr}/page/parcourir\" class=\"error-page__button"]);
+
+// What links to a topic, read from the database directly. Omeka's API is the
+// reference: the same items, in the same order, for each reader.
+require_once "{$omekaPath}/themes/{$themeName}/helper/LinkedResourcesQuery.php";
+$linked = new OmekaTheme\Helper\LinkedResourcesQuery();
+$relationIds = [0, $property('dcterms:subject'), $property('dcterms:spatial')];
+// A boot for each reader: Doctrine reuses the SQL it wrote for the one before.
+// In a function, since Omeka's configuration file sets variables of its own.
+$boot = static fn (): object
+    => Omeka\Mvc\Application::init(require 'application/config/application.config.php')->getServiceManager();
+foreach ([
+    'a visitor' => [null, []],
+    'an author' => [$userIds['author'], ["the author's private record"]],
+    'an editor' => [$userIds['editor'], array_keys($hiddenIds)],
+] as $reader => [$userId, $allowed]) {
+    $readerServices = $boot();
+    $storage = $readerServices->get('Omeka\AuthenticationService')->getStorage();
+    $userId ? $storage->write($readerServices->get('Omeka\EntityManager')->find('Omeka\Entity\User', $userId)) : $storage->clear();
+    $readerApi = $readerServices->get('Omeka\ApiManager');
+    $topic = $readerApi->read('items', $topicId)->getContent();
+    $compared = 0;
+    $different = [];
+    foreach (OmekaTheme\Helper\LinkedResourcesPaging::SORTS as $sortKey => [$sortBy, $sortOrder]) {
+        foreach ($relationIds as $relationId) {
+            foreach (['', '0', 'ramadan', 'RAMADÀN', '100%', 'secret', '\\'] as $q) {
+                foreach ([null, $siteIds['westafrica']] as $siteId) {
+                    $rows = [['joiner' => 'and', 'property' => $relationId ?: '', 'type' => 'res', 'text' => (string) $topicId]];
+                    if ($q !== '') {
+                        $rows[] = ['joiner' => 'and', 'property' => 'dcterms:title', 'type' => 'in', 'text' => $q];
+                    }
+                    $expected = $readerApi->search('items', ['property' => $rows, 'sort_by' => $sortBy, 'sort_order' => $sortOrder]
+                        + ($siteId ? ['site_id' => $siteId] : []), ['returnScalar' => 'id'])->getContent();
+                    $compared++;
+                    if ($linked->itemIds($topic, $relationId, $q, $sortKey, $siteId) !== array_map('intval', array_values($expected))) {
+                        $different[] = "{$sortKey}, relation {$relationId}, search '{$q}', site " . ($siteId ?? 'any');
+                    }
+                }
+            }
+        }
+    }
+    $checks += $compared + 1;
+    if ($different) {
+        $failures[] = "Linked resources, to {$reader}: " . count($different) . " of {$compared} lists are not the API's, first: {$different[0]}";
+    }
+    $listed = array_keys(array_intersect($hiddenIds, $linked->itemIds($topic, 0, '', 'date-desc')));
+    if ($listed !== $allowed) {
+        $failures[] = "Linked resources, to {$reader}: lists " . (implode(', ', $listed) ?: 'nothing hidden') . '; allowed: ' . (implode(', ', $allowed) ?: 'nothing hidden');
+    }
+}
+// The same on the page: to a visitor, on the site that lists only its own
+// items, by relation, on core's own page of the block, and to an editor.
+$total = static fn (int $n): string => "data-total=\"{$n}\"";
+$row = static fn (string $title): string => "data-title=\"{$title}\"";
+$public = count($seenIds);
+$page("{$fr}/item/{$topicId}", 200, [$total($public), $row('Un lien'), '!Fiche privée', '!Lien privé']);
+$page("{$en}/item/{$topicId}", 200, [$total($public - 1), $row('Trois liens'), '!' . $row('Un lien'), '!Fiche privée']);
+$page("{$fr}/item/{$topicId}?resource_property=items:{$relationIds[2]}", 200, [$total(2), $row('Trois liens'), $row('Deux liens')]);
+$page("{$fr}/item/{$topicId}?resource_property=media:", 200, [$total(1), $row('Planche')]);
+$page("{$fr}/item/{$topicId}?resource_property=item_sets:", 200, [$total(1), $row('Fonds')]);
+$page("{$fr}/index/{$topicId}/linked-resources", 200, [$total($public), $row('Un lien'), '!Fiche privée']);
+[, $login, $session] = $get('/login');
+preg_match('/name="loginform_csrf" value="([^"]+)"/', $login, $csrf);
+[, , $session] = $get('/login', [$session, 'Content-Type: application/x-www-form-urlencoded'],
+    ['email' => 'editor@example.com', 'password' => 'test-password-1', 'loginform_csrf' => $csrf[1] ?? '']);
+$page("{$fr}/item/{$topicId}", 200, [$total($public + count($hiddenIds)), $row('Fiche privée'), $row('Lien privé')], [$session]);
 
 // Anything PHP raised from a theme file. Core's and Laminas' own deprecations
 // on a new PHP are theirs to fix.

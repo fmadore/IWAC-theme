@@ -1,29 +1,14 @@
 <?php
-// The block's state — its page (`lr_page`, never core's `page`), relation
-// filter, title search and sort — is decided in one place,
-// helper/LinkedResourcesPaging.php, for this template and
-// common/linked-resources alike. Helper names are case-sensitive on the
-// server: this must match config/theme.ini's helpers[] spelling exactly.
-//
-// Core is asked for one row only. displaySubjectValues() is still the entry
-// point because it is the only public source of the relation chips (which
-// properties point here, from which resource types) and of the native count;
-// the rows themselves are fetched by common/linked-resources — through the
-// API's item search, which can search and sort every linked item, or, for
-// media and item sets pointing here, through core's own paging. Asking core
-// for its usual 25 would hydrate 25 values nobody renders.
-$paging = $this->LinkedResourcesPaging($resource);
-$options = [
-    'page' => 1,
-    'perPage' => 1,
-    'resourceProperty' => $paging['resourceProperty'],
-];
-if ($this->siteSetting('exclude_resources_not_in_site')) {
-    $options['siteId'] = $this->currentSite()->id();
-}
-$subjectValues = $resource->displaySubjectValues($options);
+// What links here is asked in helper/LinkedResourcesQuery.php, not through
+// core's displaySubjectValues(), which takes seconds on a record that
+// thousands link to. common/linked-resources renders it, for the page, filter,
+// search and sort that helper/LinkedResourcesPaging.php reads from the address.
+// Helper names are case-sensitive on the server: they must match
+// config/theme.ini's helpers[] spelling exactly.
+$siteId = $this->siteSetting('exclude_resources_not_in_site') ? $this->currentSite()->id() : null;
+$relations = $this->LinkedResourcesQuery()->relations($resource, $siteId);
 ?>
-<?php if ($subjectValues): ?>
+<?php if (array_filter($relations)): ?>
 <div id="resources-linked" class="resources-linked">
     <?php // h2, not h3. This is a top-level section of the item page, a sibling of
           // "How to cite" (h2) — and on records that carry no citation block (the
@@ -35,6 +20,9 @@ $subjectValues = $resource->displaySubjectValues($options);
     <div class="resources-linked__header">
         <h2 class="resources-linked__heading"><?php echo $this->escapeHtml($this->translate('Linked resources')); ?></h2>
     </div>
-    <?php echo $subjectValues; ?>
+    <?php echo $this->partial('common/linked-resources', [
+        'objectResource' => $resource,
+        'resourcePropertiesAll' => $relations,
+    ]); ?>
 </div>
 <?php endif; ?>

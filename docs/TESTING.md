@@ -33,6 +33,11 @@ set, the advanced and full-text searches, and the 404s. Each must answer with it
 and markup, and no theme file may raise a PHP warning, notice or deprecation. No module
 is installed, so module blocks are not covered. `--serve` keeps the site up.
 
+The Linked resources block asks the database itself what links to a record
+(`LinkedResourcesQuery`). The script holds that query to Omeka's API: for a visitor, an
+author and an editor, every sort, relation and search must list the same items in the
+same order, and private records only to those who may see them.
+
 ## Local browser regressions
 
 `npm run test:browser` (`playwright.local.config.js`, specs in `test/browser/`) serves

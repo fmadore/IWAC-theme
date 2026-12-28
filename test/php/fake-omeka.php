@@ -821,14 +821,17 @@ final class Resource
         return new \DateTimeImmutable('2021-03-04T10:00:00+00:00');
     }
 
-    /** The relation facets core offers for this resource's subject values. */
-    private function relations(): array
+    /** The relations pointing here, as core lists them: one per property, by its id. */
+    public function relations(): array
     {
         $relations = [];
         foreach ($this->subjects as [$term]) {
-            $relations[$term] = RELATIONS[$term] ?? throw new \LogicException("no relation for '$term'");
+            [$compoundId, $propertyId] = RELATIONS[$term] ?? throw new \LogicException("no relation for '$term'");
+            $relations[$propertyId] = ['compound_id' => $compoundId, 'property_id' => $propertyId,
+                'label' => PROPERTIES[$term][0], 'label_is_translatable' => true, 'term' => $term];
         }
-        return $relations;
+        ksort($relations);
+        return array_values($relations);
     }
 
     public function subjectValueTotalCount($property = null, $resourceType = null, $siteId = null): int
@@ -873,40 +876,6 @@ final class Resource
         }
         return $grouped;
     }
-
-    /**
-     * Core's displaySubjectValues(): the relations pointing here, the active
-     * one parsed from ?resource_property=, its count and one page of it,
-     * handed to the theme's common/linked-resources.
-     */
-    public function displaySubjectValues(array $options = []): string
-    {
-        if (!$this->subjects) {
-            return '';
-        }
-        $properties = [];
-        foreach ($this->relations() as $term => [$compoundId, $propertyId]) {
-            [$label] = PROPERTIES[$term];
-            $properties[] = ['compound_id' => $compoundId, 'property_id' => $propertyId, 'label' => $label, 'label_is_translatable' => true, 'term' => $term];
-        }
-        // Core sorts them by property id.
-        usort($properties, static fn (array $a, array $b): int => $a['property_id'] <=> $b['property_id']);
-        $resourceProperty = $options['resourceProperty'] ?? 'items:';
-        [$resourceType, $propertyId] = explode(':', $resourceProperty) + [1 => ''];
-        $page = $options['page'] ?? null;
-        $perPage = $options['perPage'] ?? null;
-        return Request::$view->partial('common/linked-resources', [
-            'objectResource' => $this,
-            'subjectValues' => $this->subjectValues($page, $perPage, $propertyId, $resourceType),
-            'page' => $page,
-            'perPage' => $perPage,
-            'totalCount' => count($this->subjectRows($propertyId)),
-            'resourceProperty' => $resourceProperty,
-            'propertyId' => $propertyId,
-            'resourceType' => $resourceType,
-            'resourcePropertiesAll' => ['items' => $properties, 'item_sets' => [], 'media' => []],
-        ]);
-    }
 }
 
 /**
@@ -919,14 +888,42 @@ const RELATIONS = [
 ];
 
 /**
- * Core's api() helper, as far as the templates use it: an item search over
- * the records the site has built, understanding the query
- * LinkedResourcesPaging::apiQuery() writes — `res` (a value pointing at a
+ * The theme's LinkedResourcesQuery, which asks the database: the same answers
+ * from the records the site has built. What it asks of the API fake below is
+ * what omeka-render.php holds the real one to, on a real Omeka.
+ */
+final class LinkedQuery
+{
+    public function relations(Resource $resource, ?int $siteId = null): array
+    {
+        return ['items' => $resource->relations(), 'item_sets' => [], 'media' => []];
+    }
+
+    public function itemIds(Resource $resource, int $propertyId, string $q, string $sortKey, ?int $siteId = null): array
+    {
+        [$sortBy, $sortOrder] = \OmekaTheme\Helper\LinkedResourcesPaging::SORTS[$sortKey];
+        $property = [['property' => $propertyId ?: '', 'type' => 'res', 'text' => $resource->id()]];
+        if ($q !== '') {
+            $property[] = ['property' => 'dcterms:title', 'type' => 'in', 'text' => $q];
+        }
+        $found = (new Api())->search('items', ['property' => $property, 'sort_by' => $sortBy, 'sort_order' => $sortOrder]);
+        return array_map(static fn (Resource $item): int => $item->id(), $found->getContent());
+    }
+
+    public function items(array $ids): array
+    {
+        return array_map(static fn (int $id): Resource => Resource::$all[Request::$current->site->slug()][$id], $ids);
+    }
+}
+
+/**
+ * Core's api() helper, as far as the theme uses it: an item search over the
+ * records the site has built, understanding `res` (a value pointing at a
  * resource, through one property id or any) and `in` on a term (a value
  * containing the text, case- and accent-insensitive like the database
- * collation), sort_by `title` or a term, limit and offset. Anything else in a
- * query is refused rather than ignored, so a template asking for more than
- * the fake answers fails here instead of rendering a plausible wrong page.
+ * collation), sort_by `title` or a term. Anything else in a query is refused
+ * rather than ignored, so a template asking for more than the fake answers
+ * fails here instead of rendering a plausible wrong page.
  */
 final class Api
 {
@@ -951,7 +948,7 @@ final class Api
             };
             return self::result([], $total);
         }
-        $unknown = array_diff(array_keys($query), ['property', 'sort_by', 'sort_order', 'limit', 'offset', 'site_id']);
+        $unknown = array_diff(array_keys($query), ['property', 'sort_by', 'sort_order']);
         if ($unknown) {
             throw new \LogicException('the fake API does not understand ' . implode(', ', $unknown));
         }
@@ -969,9 +966,7 @@ final class Api
         if (strtolower((string) ($query['sort_order'] ?? 'asc')) === 'desc') {
             $items = array_reverse($items);
         }
-        $total = count($items);
-        $items = array_slice($items, (int) ($query['offset'] ?? 0), isset($query['limit']) ? (int) $query['limit'] : null);
-        return self::result($items, $total);
+        return self::result($items, count($items));
     }
 
     /** What core's api()->search() returns: the page of records and the total. */
@@ -1418,6 +1413,7 @@ function siteView(Request $request, array $page): FakeView
         },
         'pagination' => static fn (...$args): Pagination => $pagination(...$args),
         'api' => static fn (): Api => new Api(),
+        'LinkedResourcesQuery' => static fn (): LinkedQuery => new LinkedQuery(),
         // Core's pageTitle(): level 0 feeds <title> and returns the text.
         'pageTitle' => static fn ($title, $level = 1): string => $level === 0
             ? htmlspecialchars((string) $title)

@@ -11,6 +11,15 @@ create.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Records that thousands of others link to open in about 2 seconds or less**, instead
+  of up to 10: the centrality and sentiment ratings, the languages, the largest subjects
+  and countries. To list the newest linked records first, Omeka looked up each one's date
+  again for every link. The theme now asks the database for the order in one query. The
+  records, their order, the totals and the filters are the same, and private records are
+  still shown only to those who may see them.
+
 ## [2.47.0] - 2026-12-28
 
 ### Added
