@@ -352,11 +352,4 @@ $ruled-section: ".blocks-inner > .block:not(:first-child):not(.block-pageTitle):
             }
         }
     }
-
-    // Italic text styling (for titles, emphasis)
-    em,
-    i {
-        color: var(--ink);
-        font-style: italic;
-    }
 }

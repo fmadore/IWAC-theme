@@ -1152,3 +1152,41 @@ test('the Media embed video fills its card at 16:9, from the cookie-less player'
     expect(width / height).toBeCloseTo(16 / 9, 1);
     expect(width).toBeGreaterThan(card * 0.8);
 });
+
+for (const colorScheme of ['light', 'dark']) test(`italic text inside a link in an HTML block takes the link hover colour (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFixture(page, 'page-about.en');
+    const colors = await page.evaluate(() => {
+        const block = document.querySelector('.block-html');
+        const list = document.createElement('ul');
+        list.innerHTML = '<li><a href="#italic-hover-test">Author, <em>Journal Title</em> and <i>Subtitle</i>.</a></li>';
+        block.append(list);
+        const probe = document.createElement('span');
+        document.body.append(probe);
+        const resolve = (token) => {
+            probe.style.color = `var(${token})`;
+            return getComputedStyle(probe).color;
+        };
+        const out = { ink: resolve('--ink'), primary: resolve('--primary') };
+        probe.remove();
+        return out;
+    });
+    expect(colors.primary).not.toBe(colors.ink);
+
+    const link = page.locator('.block-html a[href="#italic-hover-test"]');
+    await link.hover();
+    await expect.poll(() => link.evaluate((el) => ({
+        link: getComputedStyle(el).color,
+        em: getComputedStyle(el.querySelector('em')).color,
+        i: getComputedStyle(el.querySelector('i')).color,
+        emStyle: getComputedStyle(el.querySelector('em')).fontStyle,
+        iStyle: getComputedStyle(el.querySelector('i')).fontStyle,
+    }))).toEqual({
+        link: colors.primary,
+        em: colors.primary,
+        i: colors.primary,
+        emStyle: 'italic',
+        iStyle: 'italic',
+    });
+});

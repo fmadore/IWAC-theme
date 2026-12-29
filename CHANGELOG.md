@@ -11,6 +11,12 @@ create.
 
 ## [Unreleased]
 
+### Fixed
+
+- Italic text inside a link in a page's HTML block now changes colour with the
+  rest of the link when hovered or visited, instead of staying in the body text
+  colour.
+
 ## [2.47.1] - 2026-12-28
 
 ### Fixed
