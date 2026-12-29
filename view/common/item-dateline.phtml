@@ -18,7 +18,9 @@ $escape = $this->plugin('escapeHtml');
 
 $datelineParts = [];
 
-$typeName = $this->TypeName($resource);
+$typeNameHelper = $this->plugin('TypeName');
+$typeName = $typeNameHelper($resource);
+$isPerson = $typeNameHelper::isPerson($resource);
 if ($typeName !== '') {
     $datelineParts[] = $escape($typeName);
 }
@@ -38,10 +40,15 @@ if ($publisherValue) {
     }
 }
 
-$dateValue = $resource->value('dcterms:date');
-if ($dateValue && !$dateValue->valueResource()) {
-    // asHtml() lets NumericDataTypes render the localized date.
-    $datelineParts[] = $dateValue->asHtml();
+// On foaf:Person records dcterms:date holds the date of death (labelled in the
+// metadata ledger); printing it bare in the press dateline reads like a
+// publication date and duplicates the ledger row below.
+if (!$isPerson) {
+    $dateValue = $resource->value('dcterms:date');
+    if ($dateValue && !$dateValue->valueResource()) {
+        // asHtml() lets NumericDataTypes render the localized date.
+        $datelineParts[] = $dateValue->asHtml();
+    }
 }
 
 $citeJump = isset($citeJump) ? (bool) $citeJump : false;

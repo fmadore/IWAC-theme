@@ -345,6 +345,54 @@
                 }
             }
 
+            // Grouped IWAC Explore / Explorer dropdown: compact vertical rhythm
+            // with quiet condensed group headings and hairline separators, kept
+            // within the same narrow panel column and viewport height.
+            > ul.nav-menu__panel--grouped {
+                max-height: calc(100vh - 9rem);
+                max-height: calc(100dvh - 9rem);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+
+                > li {
+                    &.nav-group-start:not(:first-child),
+                    &.nav-group-break:not(:first-child) {
+                        margin-block-start: var(--space-1);
+                        padding-block-start: var(--space-1);
+                        border-top: 1px solid var(--border-light);
+                    }
+
+                    > a {
+                        padding: var(--space-1) var(--space-4);
+                        line-height: var(--line-height-snug);
+
+                        &:focus-visible {
+                            outline: var(--focus-outline);
+                            outline-offset: -2px;
+                        }
+                    }
+                }
+
+                .nav-group-label {
+                    display: block;
+                    padding-block: var(--space-2) var(--space-1);
+                    padding-inline: var(--space-4);
+                    font-family: $font__condensed;
+                    font-size: var(--text-2xs);
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: var(--tracking-wide);
+                    line-height: var(--line-height-tight);
+                    color: var(--ink-subtle);
+                    cursor: default;
+                    user-select: none;
+                }
+
+                > li:first-child > .nav-group-label {
+                    padding-block-start: var(--space-1);
+                }
+            }
+
             // Sections near the inline end (À propos, Humanités numériques…)
             // anchor their panel to the right edge of the item instead, so it
             // can't overflow the viewport on half-width windows.
@@ -373,6 +421,7 @@
         display: none;
     }
 
+    position: relative;
     border-top: 1px solid var(--border-light);
 
     &__scroll {
@@ -385,6 +434,57 @@
         &::-webkit-scrollbar {
             display: none;
         }
+    }
+
+    // Subtle press-broadsheet overflow cues: square paper edge bands divided by
+    // a hairline rule with a quiet chevron mask (no gradients). Shown only when
+    // tabs extend past that edge (navigation.js).
+    &__cue {
+        position: absolute;
+        inset-block: 0;
+        z-index: 1;
+        width: var(--space-6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+        color: var(--muted);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity var(--transition-fast),
+            visibility var(--transition-fast);
+
+        &::before {
+            content: "";
+            width: var(--text-xs);
+            height: var(--text-xs);
+        }
+
+        &--start {
+            inset-inline-start: 0;
+            border-inline-end: 1px solid var(--border-light);
+
+            &::before {
+                @include icon-mask("../img/chevron-left.svg", CanvasText);
+            }
+        }
+
+        &--end {
+            inset-inline-end: 0;
+            border-inline-start: 1px solid var(--border-light);
+
+            &::before {
+                @include icon-mask("../img/chevron-right.svg", CanvasText);
+            }
+        }
+    }
+
+    &.has-overflow-start &__cue--start,
+    &.has-overflow-end &__cue--end {
+        opacity: 1;
+        visibility: visible;
     }
 
     .navigation {
@@ -443,6 +543,10 @@
     }
 }
 
+[dir="rtl"] .section-tabs__cue::before {
+    transform: scaleX(-1);
+}
+
 // Forced colours repaint backgrounds as Canvas, which erased the active
 // section's 2px marker: keep it, in the system highlight.
 @media (forced-colors: active) {
@@ -450,5 +554,10 @@
     .section-tabs li.active > a::after {
         forced-color-adjust: none;
         background: Highlight;
+    }
+
+    .section-tabs__cue {
+        background: Canvas;
+        border-color: CanvasText;
     }
 }

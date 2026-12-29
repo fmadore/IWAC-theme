@@ -18,12 +18,12 @@ $bannerEyebrow = $this->themeSetting('banner_eyebrow');
 $bannerHeading = $this->themeSetting('banner_heading');
 $bannerDescription = $this->themeSetting('banner_description');
 // The banner_description setting is empty on both live sites, so the hero
-// proved the collection's scale without ever saying what the collection is —
-// the only one-sentence statement of scope sat in the footer. Fall back to it
-// here; an admin value still wins. So the hero always carries text: it sizes
-// by min-height, never height, and always takes the .has-text scrim.
+// proved the collection's scale without ever saying what the collection is.
+// Fall back to a concise scope line here; an admin value still wins. So the
+// hero always carries text: it sizes by min-height, never height, and always
+// takes the .has-text scrim.
 if (!$bannerDescription) {
-    $bannerDescription = $translate('An open-access collection of newspapers, Islamic publications, archives, audiovisual sources, and academic references on Islam and Muslims in Benin, Burkina Faso, Côte d\'Ivoire, Niger, Nigeria, and Togo.');
+    $bannerDescription = $translate('An open-access collection of newspapers, Islamic publications, archives, and references on Islam and Muslims in West Africa.');
 }
 $bannerContentPosition = $this->themeSetting('banner_content_position') ?? 'left';
 if (!in_array($bannerContentPosition, ['left', 'center', 'right'], true)) {
@@ -55,9 +55,10 @@ $bannerHeight = $this->CssLength($bannerHeight);
 if ($bannerHeight !== null) {
     $bannerInlineStyles .= "min-height: {$bannerHeight};";
 } else {
-    // Default hero stature: tall enough to carry the display heading,
-    // capped so the fold still shows content underneath.
-    $bannerInlineStyles .= "min-height: clamp(20rem, 42vh, 32rem);";
+    // Default hero stature (~25% tighter on desktop than the pre-redesign
+    // 20–32rem range): tall enough to carry the display heading, search and
+    // four lead figures while keeping homepage sections visible below the fold.
+    $bannerInlineStyles .= "min-height: clamp(15rem, 32vh, 24rem);";
 }
 
 $imageInlineStyles .= "object-position: {$bannerHorizontalPosition} {$bannerVerticalPosition};";
@@ -113,12 +114,13 @@ $bannerLandmark = $bannerHeading
     $bannerStats = $this->BannerStats();
     $counts = $bannerStats['counts'];
 
-    // A painted figure that refuses to be a door is a dead end (P1). Three of
-    // the four lead counts have a destination page — but the slugs differ per
-    // site (the French site browses at /parcourir), so resolve them by slug
-    // lookup against THIS site's pages rather than composing a path. A site
-    // without the page — any non-IWAC install of the theme — keeps the plain
-    // figure. Countries has no page at all and stays a figure everywhere.
+    // A painted figure that refuses to be a door is a dead end (P1). All four
+    // lead counts link into the collection — three to destination pages whose
+    // slugs differ per site (the French site browses at /parcourir), resolved
+    // by slug lookup against THIS site's pages rather than composing a path,
+    // and Countries to the #collection-countries section anchor on the two
+    // IWAC homepages. A site without those pages — any non-IWAC install of the
+    // theme — degrades safely to plain unlinked figures.
     //
     // SitePageBySlug degrades to null on any failure: the hero must render
     // whatever the page API does, and an unlinked figure is the degraded
@@ -142,6 +144,8 @@ $bannerLandmark = $bannerHeading
         }
     }
 
+    $countriesUrl = !empty($hasCountryLinks) ? '#collection-countries' : null;
+
     $summary = $bannerStats['summary'];
 
     $stats = null;
@@ -157,33 +161,7 @@ $bannerLandmark = $bannerHeading
         if (isset($summary['newspapers'])) {
             $stats[] = ['n' => $summary['newspapers'], 'label' => $translate('Newspapers'), 'url' => $statPageUrls['newspapers'] ?? null];
         }
-        $stats[] = ['n' => $counts['countries'], 'label' => $translate('Countries')];
-    }
-
-    $substats = null;
-    if ($summary) {
-        $depthFields = [
-            'total_words' => $translate('Total words'),
-            'total_pages' => $translate('Total pages'),
-            // Counted inside the Items figure above; surfaced on its own
-            // because a curated bibliography of this field is rare enough
-            // to be worth naming.
-            'references_count' => $translate('References'),
-            // dcterms:source — the archives, libraries and personal
-            // collections the material was gathered from. Labelled to keep
-            // it from reading as a second, smaller newspapers count.
-            'unique_sources' => $translate('Archives consulted'),
-            'document_types' => $translate('Document types'),
-            'audiovisual_minutes' => $translate('Audiovisual minutes'),
-            'languages' => $translate('Languages'),
-        ];
-        $substats = [];
-        foreach ($depthFields as $key => $label) {
-            if (isset($summary[$key])) {
-                $substats[] = ['n' => $summary[$key], 'label' => $label];
-            }
-        }
-        $substats = $substats ?: null;
+        $stats[] = ['n' => $counts['countries'], 'label' => $translate('Countries'), 'url' => $countriesUrl];
     }
     ?>
     <div class="banner__content banner__content--<?php echo $escAttr($bannerContentPosition); ?>">
@@ -209,21 +187,8 @@ $bannerLandmark = $bannerHeading
                           // the list already carries the group label. ?>
                     <?php if (!empty($stat['url'])): ?><a class="banner__stat-link" href="<?php echo $escAttr($stat['url']); ?>"><?php endif; ?>
                     <span class="banner__stat-figure"><?php echo $escHtml($this->Figure($stat['n'])); ?></span>
-                    <span class="banner__stat-label"><?php echo $escHtml($stat['label']); ?></span>
+                    <span class="banner__stat-label"><span class="banner__stat-label-text"><?php echo $escHtml($stat['label']); ?></span></span>
                     <?php if (!empty($stat['url'])): ?></a><?php endif; ?>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-        <?php endif; ?>
-
-        <?php if ($substats): ?>
-        <?php // The count picks the column template (components/banner/_banner.scss):
-              // a grid sized for six left the seventh figure alone on a row. ?>
-        <ul class="banner__substats banner__substats--n<?php echo count($substats); ?>" aria-label="<?php echo $escAttr($translate('Corpus in depth')); ?>">
-            <?php foreach ($substats as $stat): ?>
-                <li class="banner__substat">
-                    <span class="banner__substat-figure"><?php echo $escHtml($this->Figure($stat['n'])); ?></span>
-                    <span class="banner__substat-label"><?php echo $escHtml($stat['label']); ?></span>
                 </li>
             <?php endforeach; ?>
         </ul>

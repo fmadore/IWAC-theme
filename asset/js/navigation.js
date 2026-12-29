@@ -35,6 +35,16 @@
 		'[tabindex]:not([tabindex="-1"])',
 	].join(', ');
 
+	// Match the two sites' actual destinations. Labels vary with language and
+	// are editable, so guessing the subject from individual words is fragile.
+	const exploreGroups = {
+		overview: ['collection-overview', 'vue-d-ensemble'],
+		entities: ['entity-index-explorer', 'explorateur-d-entites', 'entity-networks', 'reseaux-entites', 'spatial-exploration', 'exploration-spatiale'],
+		themes: ['topic-modelling', 'words-over-time', 'mots-dans-le-temps', 'distinctive-words', 'mots-distinctifs'],
+		comparisons: ['comparison', 'comparaison', 'press-language', 'langue-presse', 'sentiment-analysis', 'analyse-sentiment'],
+		sources: ['islamic-publications', 'periodiques-islamiques', 'audiovisual', 'audiovisuel', 'references_visualisations'],
+	};
+
 	IWACUtils.onReady(function() {
 		let collection, menu;
 
@@ -42,6 +52,7 @@
 		// no hamburger) and before the drawer clone is taken (so the clone
 		// inherits the attribute for free).
 		markCurrentNavItems();
+		initSectionTabs();
 
 		// collect the menus for mobile
 		collection = document.querySelectorAll( '.main-navigation' );
@@ -109,6 +120,10 @@
 					}
 				}
 			});
+
+			// Visually group the long IWAC Explorer dropdown in current page
+			// order before cloning, so the drawer inherits the same groupings.
+			groupExploreMenu(container, menu);
 
 			// put a clone of the menu in the menu clones container
 			let clone = menu.cloneNode( true );
@@ -281,6 +296,144 @@
 				// leave the item unannounced.
 			}
 			link.setAttribute('aria-current', path !== null && path === here ? 'page' : 'true');
+		});
+	}
+
+	// Mobile section tabs: reveal the active tab on load (scrolling only the
+	// horizontal strip, never the document) and toggle subtle edge overflow
+	// cues when tabs extend past either side.
+	function initSectionTabs() {
+		const tabsNav = document.querySelector('.section-tabs');
+		const scroller = tabsNav && tabsNav.querySelector('.section-tabs__scroll');
+		if (!tabsNav || !scroller) return;
+
+		const EPSILON = 2;
+		let userScrolled = false;
+		let scrollTicking = false;
+
+		function isRtl() {
+			return Boolean(window.getComputedStyle && window.getComputedStyle(scroller).direction === 'rtl');
+		}
+
+		function syncOverflow() {
+			const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+			if (maxScroll <= EPSILON) {
+				tabsNav.classList.remove('has-overflow-start', 'has-overflow-end');
+				return;
+			}
+			const offset = isRtl() ? Math.abs(scroller.scrollLeft) : scroller.scrollLeft;
+			tabsNav.classList.toggle('has-overflow-start', offset > EPSILON);
+			tabsNav.classList.toggle('has-overflow-end', offset < maxScroll - EPSILON);
+		}
+
+		function revealActiveTab() {
+			const activeLink = scroller.querySelector('li.active > a') || scroller.querySelector('li.active');
+			const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+			if (activeLink && maxScroll > EPSILON) {
+				const scrollerRect = scroller.getBoundingClientRect();
+				const tabRect = activeLink.getBoundingClientRect();
+				if (scrollerRect.width > 0 && tabRect.width > 0) {
+					const edgePad = Math.min(24, Math.floor(scrollerRect.width * 0.1));
+					const clippedStart = tabRect.left < scrollerRect.left + edgePad;
+					const clippedEnd = tabRect.right > scrollerRect.right - edgePad;
+					if (clippedStart || clippedEnd) {
+						const delta = (tabRect.left + tabRect.width / 2)
+							- (scrollerRect.left + scrollerRect.width / 2);
+						const raw = scroller.scrollLeft + delta;
+						scroller.scrollLeft = isRtl()
+							? Math.min(0, Math.max(-maxScroll, Math.round(raw)))
+							: Math.max(0, Math.min(maxScroll, Math.round(raw)));
+					}
+				}
+			}
+			syncOverflow();
+		}
+
+		['pointerdown', 'touchstart', 'wheel'].forEach((type) => {
+			scroller.addEventListener(type, () => { userScrolled = true; }, { passive: true, once: true });
+		});
+
+		scroller.addEventListener('scroll', () => {
+			if (scrollTicking) return;
+			scrollTicking = true;
+			requestAnimationFrame(() => {
+				syncOverflow();
+				scrollTicking = false;
+			});
+		}, { passive: true });
+
+		window.addEventListener('resize', IWACUtils.debounce(syncOverflow, 150));
+		desktopNavigation.addEventListener('change', (event) => {
+			if (!event.matches) {
+				if (!userScrolled) revealActiveTab();
+				else syncOverflow();
+			}
+		});
+
+		revealActiveTab();
+
+		// Re-check once Fira Sans Condensed finishes loading, since the condensed
+		// face changes tab widths relative to the fallback sans.
+		if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+			document.fonts.ready.then(() => {
+				if (!userScrolled) revealActiveTab();
+				else syncOverflow();
+			});
+		}
+	}
+
+	function pageSlug(link) {
+		return link?.pathname?.match(/\/page\/([^/]+)\/?$/)?.[1];
+	}
+
+	function classifyExploreLink(link) {
+		const slug = pageSlug(link);
+		return Object.keys(exploreGroups).find(key => exploreGroups[key].includes(slug));
+	}
+
+	function groupExploreMenu(navRoot, menu) {
+		if (!navRoot || !menu) return;
+		const labels = {
+			overview: navRoot.dataset.exploreGroupOverview || 'Overview',
+			entities: navRoot.dataset.exploreGroupEntities || 'Entities & geography',
+			themes: navRoot.dataset.exploreGroupThemes || 'Themes & words',
+			comparisons: navRoot.dataset.exploreGroupComparisons || 'Comparisons, language & sentiment',
+			sources: navRoot.dataset.exploreGroupSources || 'Publications, audiovisual & references',
+		};
+
+		menu.querySelectorAll(':scope > li').forEach((topItem) => {
+			if (!['explore', 'visualisations'].includes(pageSlug(topItem.querySelector(':scope > a')))) return;
+			const submenu = topItem.querySelector(':scope > ul');
+			if (!submenu || submenu.classList.contains('nav-menu__panel--grouped')) return;
+
+			const entries = [...submenu.children].filter((child) => child.tagName === 'LI');
+			if (entries.length < 5) return;
+
+			const classified = entries.map((entry) => {
+				const link = entry.querySelector(':scope > a');
+				return { entry, group: link ? classifyExploreLink(link) : null };
+			});
+			const distinctGroups = new Set(classified.map((c) => c.group).filter(Boolean));
+			if (distinctGroups.size < 3) return;
+
+			submenu.classList.add('nav-menu__panel--grouped');
+			let currentGroup = null;
+			const seenGroups = new Set();
+			classified.forEach(({ entry, group }) => {
+				if (!group || group === currentGroup) return;
+				currentGroup = group;
+				if (seenGroups.has(group)) {
+					entry.classList.add('nav-group-break');
+					return;
+				}
+				seenGroups.add(group);
+				entry.classList.add('nav-group-start');
+				entry.dataset.navGroup = group;
+				const heading = document.createElement('span');
+				heading.className = 'nav-group-label';
+				heading.textContent = labels[group];
+				entry.insertBefore(heading, entry.firstChild);
+			});
 		});
 	}
 

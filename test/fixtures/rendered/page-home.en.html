@@ -69,13 +69,17 @@
 						<a href="/s/westafrica"><span class="main-header__site-title-full">Islam West Africa Collection</span><span class="main-header__site-title-acronym" aria-hidden="true">IWAC</span></a>
 		</div>
 		<div class="main-header__tools">
-			<div class="main-header__search-form">
-				<form action="/s/westafrica/search/everything" method="get" data-iwac-header-search id="search-form" aria-label="Search" role="search">
-        <input type="text" id="fulltext-search" name="q" value="" placeholder="Search" aria-label="Search">
-    <button id="search-submit" type="submit" aria-label="Search" title="Search"></button>
-</form>
+									<div class="main-header__search-form main-header__search-form--hero-jump">
+				<a class="main-header__search-jump"
+					href="#fulltext-search-hero"
+					data-header-search-jump
+					data-fallback-url="/s/westafrica/search/everything"
+					aria-label="Search the collection"
+					title="Search the collection">
+					<span class="main-header__search-jump-icon" aria-hidden="true"></span>
+				</a>
 			</div>
-			<div class="main-header__utilities">
+						<div class="main-header__utilities">
 								
 <div class="language-switcher language-switcher--dropdown" data-language-switcher>
     <button class="language-switcher__toggle" type="button" aria-expanded="false"
@@ -126,7 +130,12 @@
 		</div>
 	</div>
 
-		<nav class="main-navigation" aria-label="Main navigation">
+		<nav class="main-navigation" aria-label="Main navigation"
+		data-explore-group-overview="Overview"
+		data-explore-group-entities="Entities &amp; geography"
+		data-explore-group-themes="Themes &amp; words"
+		data-explore-group-comparisons="Comparisons, language &amp; sentiment"
+		data-explore-group-sources="Publications, audiovisual &amp; references">
 		<div class="main-navigation__container container">
 			<ul class="navigation">
     <li>
@@ -193,6 +202,8 @@
         <a href="/s/westafrica/page/about">About</a>
     </li>
 </ul>		</div>
+		<span class="section-tabs__cue section-tabs__cue--start" aria-hidden="true"></span>
+		<span class="section-tabs__cue section-tabs__cue--end" aria-hidden="true"></span>
 	</nav>
 
 </header>
@@ -225,7 +236,7 @@
 </nav><!-- menu-drawer -->
 
 		
-<section class="banner has-text" style="min-height: clamp(20rem, 42vh, 32rem);" aria-label="Introduction">
+<section class="banner has-text" style="min-height: clamp(15rem, 32vh, 24rem);" aria-label="Introduction">
 
             <div class="banner__media">
             <img src="/themes/IWAC-theme/asset/img/banner-1400.webp"
@@ -241,11 +252,11 @@
         </div>
 
         <div class="banner__content banner__content--left">
-                        <p class="banner__description">An open-access collection of newspapers, Islamic publications, archives, audiovisual sources, and academic references on Islam and Muslims in Benin, Burkina Faso, Côte d&#039;Ivoire, Niger, Nigeria, and Togo.</p>
+                        <p class="banner__description">An open-access collection of newspapers, Islamic publications, archives, and references on Islam and Muslims in West Africa.</p>
 
                 <div class="banner__search">
             <form action="/s/westafrica/search/everything" method="get" data-iwac-header-search id="search-form-hero" aria-label="Search the collection" role="search">
-        <input type="text" id="fulltext-search-hero" name="q" value="" placeholder="Search" aria-label="Search">
+        <input type="text" id="fulltext-search-hero" name="q" value="" placeholder="Search the collection…" aria-label="Search the collection" enterkeyhint="search">
     <button id="search-submit-hero" type="submit" aria-label="Search" title="Search"></button>
 </form>
         </div>
@@ -253,18 +264,17 @@
                 <ul class="banner__stats" aria-label="Collection at a glance">
                             <li class="banner__stat banner__stat--featured">
                                         <a class="banner__stat-link" href="/s/westafrica/page/browse">                    <span class="banner__stat-figure">21 031</span>
-                    <span class="banner__stat-label">Items</span>
+                    <span class="banner__stat-label"><span class="banner__stat-label-text">Items</span></span>
                     </a>                </li>
                             <li class="banner__stat">
                                         <a class="banner__stat-link" href="/s/westafrica/page/index">                    <span class="banner__stat-figure">6 056</span>
-                    <span class="banner__stat-label">Index</span>
+                    <span class="banner__stat-label"><span class="banner__stat-label-text">Index</span></span>
                     </a>                </li>
                             <li class="banner__stat">
-                                                            <span class="banner__stat-figure">6</span>
-                    <span class="banner__stat-label">Countries</span>
-                                    </li>
+                                        <a class="banner__stat-link" href="#collection-countries">                    <span class="banner__stat-figure">6</span>
+                    <span class="banner__stat-label"><span class="banner__stat-label-text">Countries</span></span>
+                    </a>                </li>
                     </ul>
-        
             </div>
 </section>
 
@@ -278,7 +288,7 @@
 </div>
 
 <div>
-<p dir="auto">The collection brings together&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=document">archival documents</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=article">newspaper articles</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=publication">Islamic publications</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=audiovisual">audiovisual recordings</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=photograph">photographs</a>&nbsp;and&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/references">academic references</a>&nbsp;on Islam and Muslims in&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/benin">Benin</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/burkina-faso">Burkina Faso</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/cote-d-ivoire">Côte d&#39;Ivoire</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/niger">Niger</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/nigeria">Nigeria</a>&nbsp;and&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/togo">Togo</a>. Most materials are in French, with others in Hausa, Arabic, Dendi, Ewé, Kabiyè and English.</p>
+<p id="collection-countries" dir="auto">The collection brings together&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=document">archival documents</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=article">newspaper articles</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=publication">Islamic publications</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=audiovisual">audiovisual recordings</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/browse?b1196.f.type_s=photograph">photographs</a>&nbsp;and&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/references">academic references</a>&nbsp;on Islam and Muslims in&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/benin">Benin</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/burkina-faso">Burkina Faso</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/cote-d-ivoire">Côte d&#39;Ivoire</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/niger">Niger</a>,&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/nigeria">Nigeria</a>&nbsp;and&nbsp;<a href="https://islam.zmo.de/s/westafrica/page/togo">Togo</a>. Most materials are in French, with others in Hausa, Arabic, Dendi, Ewé, Kabiyè and English.</p>
 </div>
 
 <div>

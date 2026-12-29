@@ -196,6 +196,45 @@ body.has-page-head .blocks-inner > .block-pageTitle:first-child {
     }
 }
 
+// Tighter clearance (~32px total) when a section page opens directly into an
+// interactive search, collection overview or timeline block instead of prose.
+// On page-layout-grid, Omeka core collapses the grid to a plain block below
+// 897px and adds 10px of row-gap above it (20px + 10px = 30px at $lg+); on
+// page-layout-normal, the following block's 16px margin collapses into 32px.
+@media screen {
+    body.has-page-head .blocks-inner > .block-pageTitle:first-child:has(
+        + .block-iwacSearch,
+        + .block-iwac-collectionIntro,
+        + .block-iwac-timeline,
+        + .block-blockGroup > .block-iwacSearch:first-child,
+        + .block-blockGroup > .block-iwac-collectionIntro:first-child,
+        + .block-blockGroup > .block-iwac-timeline:first-child
+    ) {
+        margin-block-end: 0;
+
+        > .page-head {
+            margin-block-end: var(--space-6);
+
+            @media (min-width: $lg) {
+                margin-block-end: var(--space-8);
+            }
+        }
+    }
+
+    body.has-page-head .blocks-inner.page-layout-grid > .block-pageTitle:first-child:has(
+        + .block-iwacSearch,
+        + .block-iwac-collectionIntro,
+        + .block-iwac-timeline,
+        + .block-blockGroup > .block-iwacSearch:first-child,
+        + .block-blockGroup > .block-iwac-collectionIntro:first-child,
+        + .block-blockGroup > .block-iwac-timeline:first-child
+    ) > .page-head {
+        @media (min-width: $lg) {
+            margin-block-end: var(--space-5);
+        }
+    }
+}
+
 // Forced colours: the system repaints text and drops author backgrounds, so
 // the band would be a box of nothing. Hide the layers and let the title and
 // crumbs take system colours; a rule under the head keeps it an opening.

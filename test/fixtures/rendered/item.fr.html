@@ -65,13 +65,25 @@
 						<a href="/s/afrique_ouest"><span class="main-header__site-title-full">Collection Islam Afrique de l’Ouest</span><span class="main-header__site-title-acronym" aria-hidden="true">CIAO</span></a>
 		</div>
 		<div class="main-header__tools">
-			<div class="main-header__search-form">
-				<form action="/s/afrique_ouest/recherche/tout" method="get" data-iwac-header-search id="search-form" aria-label="Rechercher" role="search">
-        <input type="text" id="fulltext-search" name="q" value="" placeholder="Rechercher" aria-label="Rechercher">
+						<div class="main-header__search-form" data-header-search>
+				<button type="button"
+					class="main-header__search-toggle"
+					data-header-search-toggle
+					aria-expanded="false"
+					aria-controls="header-search-panel"
+					data-label-open="Ouvrir la recherche"
+					data-label-close="Fermer la recherche"
+					aria-label="Ouvrir la recherche">
+					<span class="main-header__search-toggle-icon" aria-hidden="true"></span>
+				</button>
+				<div class="main-header__search-panel" id="header-search-panel" data-header-search-panel>
+					<form action="/s/afrique_ouest/recherche/tout" method="get" data-iwac-header-search id="search-form" aria-label="Recherche sur le site" role="search">
+        <input type="text" id="fulltext-search" name="q" value="" placeholder="Rechercher…" aria-label="Rechercher sur le site" enterkeyhint="search">
     <button id="search-submit" type="submit" aria-label="Rechercher" title="Rechercher"></button>
 </form>
+				</div>
 			</div>
-			<div class="main-header__utilities">
+						<div class="main-header__utilities">
 								
 <div class="language-switcher language-switcher--dropdown" data-language-switcher>
     <button class="language-switcher__toggle" type="button" aria-expanded="false"
@@ -122,7 +134,12 @@
 		</div>
 	</div>
 
-		<nav class="main-navigation" aria-label="Navigation principale">
+		<nav class="main-navigation" aria-label="Navigation principale"
+		data-explore-group-overview="Vue d’ensemble"
+		data-explore-group-entities="Entités et géographie"
+		data-explore-group-themes="Thèmes et mots"
+		data-explore-group-comparisons="Comparaisons, langue et attitudes"
+		data-explore-group-sources="Publications, audiovisuel et références">
 		<div class="main-navigation__container container">
 			<ul class="navigation">
     <li>
@@ -189,6 +206,8 @@
         <a href="/s/afrique_ouest/page/a-propos">À propos</a>
     </li>
 </ul>		</div>
+		<span class="section-tabs__cue section-tabs__cue--start" aria-hidden="true"></span>
+		<span class="section-tabs__cue section-tabs__cue--end" aria-hidden="true"></span>
 	</nav>
 
 </header>
@@ -245,36 +264,36 @@
         <div class="property" data-property-term="dcterms:type">
         <dt>
         Type                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/67396"><span class="resource-name">Article de presse</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:publisher">
         <dt>
-        Publisher                        </dt>
-                                            <dd class="value resource item_sets">
+        Maison d’édition                        </dt>
+                                                    <dd class="value resource item_sets">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item-set/2200"><img src="/files/medium/e5bc168e5a531b2f7de6b9b7779ecde47c5b7c83.jpg" alt=""><span class="resource-name">Carrefour africain</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:date">
         <dt>
         Date                        </dt>
-                                            <dd class="value">
+                                                    <dd class="value">
                                                                                         <span class="value-content" dir="auto">9 avril 1966</span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:language">
         <dt>
         Langue                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/8355"><span class="resource-name">Français</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property property--ai" data-property-term="bibo:shortDescription">
         <dt>
         Description                    <span class="property__ai-eu" role="img" aria-label="Contenu généré par IA — à vérifier avec la source originale." title="Généré par un modèle d’IA. Vérifiez avec la source originale."></span>
                         </dt>
-                                            <dd class="value" lang="fr">
+                                                    <dd class="value" lang="fr">
                                                                                         <span class="value-content" dir="auto">Les musulmans de Haute-Volta ont célébré l’Aïd al-Adha, ou Tabaski, le samedi 2 avril. À Ouagadougou, le chef de l’État a assisté à la grande prière sur la place d’Armes, suivie du sacrifice rituel d’un mouton par le grand imam de la capitale.</span>
                                                                                                         <div class="annotation-btn">
                         <button type="button" class="annotation-trigger" aria-expanded="false" aria-controls="value-annotation-106303" aria-label="Afficher l’annotation">
@@ -288,37 +307,37 @@
         <div class="property" data-property-term="iwac:summaryModel">
         <dt>
         AI Model - Summary                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/79610"><span class="resource-name">Gemini 2.5 Flash</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
 </dl>
                             </div>
                         </div>
                     </div>
                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:subject">
         <dt>
         Subject                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/1301"><span class="resource-name">Tabaski</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:spatial">
         <dt>
         Spatial Coverage                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/afrique_ouest/item/1290"><span class="resource-name">Ouagadougou</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:rights">
         <dt>
         Rights                        </dt>
-                                            <dd class="value uri">
+                                                    <dd class="value uri">
                                                                                         <span class="value-content"><a class="uri-value-link rights-mark rights-mark--rightsstatements" href="https://rightsstatements.org/vocab/InC-EDU/1.0/" target="_blank" rel="noopener"><span class="rights-mark__icons" aria-hidden="true"><span class="rights-mark__icon rights-mark__icon--inc"></span></span><span class="rights-mark__label">Protégé par le droit d’auteur – Utilisation à des fins pédagogiques autorisée</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
 </dl>
 
 <section id="how-to-cite" class="citation" aria-labelledby="citation-heading-8558">
@@ -393,7 +412,7 @@
 
     <p class="citation__status" role="status" aria-live="polite"></p>
 </section>
-            </div>
+                            </div>
         </div>
     
     </div>

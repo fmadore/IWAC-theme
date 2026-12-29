@@ -314,3 +314,117 @@ test('a theme chosen in one tab reaches the other', async ({ context }) => {
     await tabs[0].evaluate(() => window.IWACTheme.set('dark'));
     await expect(tabs[1].locator('body')).toHaveAttribute('data-theme', 'dark');
 });
+
+for (const width of [320, 1280]) {
+    test(`homepage shows a compact search loupe linking to #fulltext-search-hero instead of a second field (${width}px)`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await openFixture(page, 'page-home.en');
+        expect(await hasNoHorizontalScroll(page)).toBe(true);
+
+        const jump = page.locator('.main-header [data-header-search-jump]');
+        await expect(jump).toBeVisible();
+        await expect(jump).toHaveAttribute('href', '#fulltext-search-hero');
+        await expect(page.locator('.main-header #search-form')).toHaveCount(0);
+
+        await jump.click();
+        await expect(page.locator('#fulltext-search-hero')).toBeFocused();
+    });
+}
+
+test('non-home 320px masthead collapses search to an accessible expandable toggle and expands cleanly', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await openFixture(page, 'item.en');
+    expect(await hasNoHorizontalScroll(page)).toBe(true);
+
+    const toggle = page.locator('[data-header-search-toggle]');
+    const input = page.locator('#fulltext-search');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).toBeHidden();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(input).toBeVisible();
+    await expect(input).toBeFocused();
+    expect(await hasNoHorizontalScroll(page)).toBe(true);
+    expect((await input.boundingBox()).width).toBeGreaterThan(180);
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    // Standard phones show the inline field with no toggle button.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(toggle).toBeHidden();
+    await expect(input).toBeVisible();
+});
+
+test('mobile section tabs reveal the active tab on load and show an overflow cue', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await openFixture(page, 'page-about.en', {
+        html: (html) => html.replace(
+            /(<nav class="section-tabs"[\s\S]*?<ul class="navigation">)/,
+            '$1<li><a href="/s/westafrica/page/explore">Explore</a></li>'
+            + '<li><a href="/s/westafrica/page/digital-humanities">Digital humanities</a></li>',
+        ),
+    });
+    expect(await hasNoHorizontalScroll(page)).toBe(true);
+
+    const state = await page.evaluate(() => {
+        const tabs = document.querySelector('.section-tabs');
+        const scroller = tabs.querySelector('.section-tabs__scroll');
+        const active = scroller.querySelector('li.active > a');
+        const scrollerRect = scroller.getBoundingClientRect();
+        const activeRect = active.getBoundingClientRect();
+        return {
+            scrollLeft: scroller.scrollLeft,
+            visible: activeRect.left >= scrollerRect.left - 1 && activeRect.right <= scrollerRect.right + 1,
+            overflowStart: tabs.classList.contains('has-overflow-start'),
+        };
+    });
+    expect(state.scrollLeft).toBeGreaterThan(0);
+    expect(state.visible).toBe(true);
+    expect(state.overflowStart).toBe(true);
+});
+
+test('Explorer dropdown groups links visually while preserving order, keyboard and viewport sizing', async ({ page }) => {
+    const exploreMarkup = '<li><a href="/s/westafrica/page/explore">Explore</a><ul>'
+        + '<li><a href="/s/westafrica/page/collection-overview">Collection overview</a></li>'
+        + '<li><a href="/s/westafrica/page/entity-index-explorer">Entity index explorer</a></li>'
+        + '<li><a href="/s/westafrica/page/entity-networks">Entity networks</a></li>'
+        + '<li><a href="/s/westafrica/page/spatial-exploration">Spatial exploration</a></li>'
+        + '<li><a href="/s/westafrica/page/topic-modelling">Topic modelling</a></li>'
+        + '<li><a href="/s/westafrica/page/words-over-time">Words over time</a></li>'
+        + '<li><a href="/s/westafrica/page/distinctive-words">Distinctive words</a></li>'
+        + '<li><a href="/s/westafrica/page/comparison">Comparison</a></li>'
+        + '<li><a href="/s/westafrica/page/press-language">Press language</a></li>'
+        + '<li><a href="/s/westafrica/page/sentiment-analysis">Sentiment analysis</a></li>'
+        + '<li><a href="/s/westafrica/page/islamic-publications">Islamic publications</a></li>'
+        + '<li><a href="/s/westafrica/page/audiovisual">Audiovisual</a></li>'
+        + '<li><a href="/s/westafrica/page/references_visualisations">References</a></li>'
+        + '</ul></li>';
+
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await openFixture(page, 'item.en', {
+        html: (html) => html.replace('<ul class="navigation">', `<ul class="navigation">${exploreMarkup}`),
+    });
+
+    const exploreBtn = page.locator('.main-navigation .nav-menu > li').first().locator('.submenu-btn');
+    await exploreBtn.focus();
+    await page.keyboard.press('Enter');
+
+    const panel = page.locator('.main-navigation .nav-menu__panel--grouped');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('.nav-group-label')).toHaveCount(5);
+    await expect(panel.locator('> li > a')).toHaveCount(13);
+    const box = await panel.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(1280);
+    expect(box.y + box.height).toBeLessThanOrEqual(700);
+    expect(await hasNoHorizontalScroll(page)).toBe(true);
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(exploreBtn).toBeFocused();
+});

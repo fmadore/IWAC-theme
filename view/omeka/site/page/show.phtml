@@ -1,5 +1,5 @@
 <?php
-// Core's omeka/site/page/show.phtml (Omeka S 4.2.1), with two changes:
+// Core's omeka/site/page/show.phtml (Omeka S 4.2.1), with three changes:
 //
 // 1. The breadcrumb is the theme's crumb line (common/page-breadcrumbs) —
 //    the same markup as a resource page's, named as a landmark — instead of
@@ -9,6 +9,7 @@
 //    helper/PageHead.php), the page-title block prints the crumb inside the
 //    plate, above the title, so it never strands between the masthead and
 //    the band.
+// 3. Long reads opt into the localised table of contents.
 //
 // Everything else is core's (displayNavigation is read as the extracted view
 // variable rather than `$this->displayNavigation`, the same value under
@@ -46,7 +47,7 @@ $crumbs = ($activePage && !$pageHead->opensWithPlate($page)) ? $pageHead->crumbs
 <?php endif; ?>
 
 <?php $this->trigger('view.show.before'); ?>
-<div class="blocks">
+<div class="blocks"<?php if ($pageHead::needsGuide((string) $this->content)): ?> data-reading-guide="<?php echo $this->escapeHtmlAttr($this->translate('On this page')); ?>"<?php endif; ?>>
     <?php echo $this->content; ?>
 </div>
 <?php $this->trigger('view.show.after'); ?>

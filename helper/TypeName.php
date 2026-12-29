@@ -30,13 +30,41 @@ final class TypeName extends AbstractHelper
 {
     private const FILE = __DIR__ . '/../config/type-names.json';
 
+    /** The five IWAC authority / index classes (`index` subset). */
+    public const AUTHORITY_CLASSES = [
+        'foaf:Person',
+        'dcterms:Location',
+        'foaf:Organization',
+        'bibo:Event',
+        'fabio:AuthorityFile',
+    ];
+
+    /** The nine IWAC bibliographic reference classes (`references` subset). */
+    public const REFERENCE_CLASSES = [
+        'bibo:AcademicArticle',
+        'bibo:Chapter',
+        'bibo:Thesis',
+        'bibo:Book',
+        'bibo:Report',
+        'fabio:BookReview',
+        'bibo:PersonalCommunication',
+        'bibo:EditedBook',
+        'fabio:BlogPost',
+    ];
+
+    /** The person authority class. */
+    public const PERSON_CLASS = 'foaf:Person';
+
+    /** Character length at which a bibliographic reference headline steps down on mobile. */
+    public const LONG_TITLE_MIN = 70;
+
     /** @var array<string, array<string, mixed>>|null the file, read once per request */
     private static ?array $names = null;
 
     /** @param AbstractResourceEntityRepresentation|null $resource */
     public function __invoke(?object $resource): string
     {
-        if (!$resource) {
+        if (!$resource || !method_exists($resource, 'resourceClass')) {
             return '';
         }
         $class = $resource->resourceClass();
@@ -59,6 +87,73 @@ final class TypeName extends AbstractHelper
             }
         }
         return self::pick($entry, (string) $view->lang());
+    }
+
+    /**
+     * The resource's RDF class term (e.g. `foaf:Person`), or '' when untyped.
+     * With $inheritFromItem, a media without its own class falls back to its
+     * parent item's class so media breadcrumbs mirror their parent item.
+     *
+     * @param AbstractResourceEntityRepresentation|null $resource
+     */
+    public static function classTerm(?object $resource, bool $inheritFromItem = false): string
+    {
+        if (!$resource) {
+            return '';
+        }
+        $term = self::ownClassTerm($resource);
+        if ($term === '' && $inheritFromItem && method_exists($resource, 'item')) {
+            $parent = $resource->item();
+            if (is_object($parent)) {
+                $term = self::ownClassTerm($parent);
+            }
+        }
+        return $term;
+    }
+
+    /** @param AbstractResourceEntityRepresentation|null $resource */
+    public static function isAuthority(?object $resource, bool $inheritFromItem = false): bool
+    {
+        return in_array(self::classTerm($resource, $inheritFromItem), self::AUTHORITY_CLASSES, true);
+    }
+
+    /** @param AbstractResourceEntityRepresentation|null $resource */
+    public static function isReference(?object $resource, bool $inheritFromItem = false): bool
+    {
+        return in_array(self::classTerm($resource, $inheritFromItem), self::REFERENCE_CLASSES, true);
+    }
+
+    /** @param AbstractResourceEntityRepresentation|null $resource */
+    public static function isPerson(?object $resource): bool
+    {
+        return self::classTerm($resource) === self::PERSON_CLASS;
+    }
+
+    /**
+     * Whether a record's headline is a long bibliographic reference title that
+     * should step down one type-scale size on narrow mobile screens.
+     *
+     * @param AbstractResourceEntityRepresentation|null $resource
+     */
+    public static function isLongBibliographicTitle(?object $resource, string $title): bool
+    {
+        if (!self::isReference($resource)) {
+            return false;
+        }
+        $normalized = trim((string) preg_replace('/\s+/u', ' ', $title));
+        return mb_strlen($normalized, 'UTF-8') >= self::LONG_TITLE_MIN;
+    }
+
+    private static function ownClassTerm(object $resource): string
+    {
+        if (!method_exists($resource, 'resourceClass')) {
+            return '';
+        }
+        $class = $resource->resourceClass();
+        if (!is_object($class) || !method_exists($class, 'term')) {
+            return '';
+        }
+        return (string) $class->term();
     }
 
     /**

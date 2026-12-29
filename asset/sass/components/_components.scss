@@ -41,6 +41,10 @@
 --------------------------------------------- */
 @forward "citation/citation";
 
+/* Cited works — collapsed-by-default bibo:cites bibliography
+--------------------------------------------- */
+@forward "citations/citations";
+
 /* Error Page
 --------------------------------------------- */
 @forward "error-page/error-page";

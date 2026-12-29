@@ -11,6 +11,14 @@
 // The rules live in helper/ProseSplit.php and are tested in test/php/run.php.
 $html = (string) $block->dataValue('html', '');
 $sections = $this->ProseSplit($html);
+// The two existing exhibition home pages contain an opt-in list. Keep it
+// usable across independent module and theme upgrades, including rollback.
+if (\OmekaTheme\Helper\ProseSplit::isExhibitionIndex($html)
+    && class_exists(\IwacVisualizations\Site\BlockLayout\ExhibitionIndex::class)
+) {
+    echo $this->partial('common/block-layout/exhibition-index', ['block' => $block]);
+    return;
+}
 if ($sections !== null):
 foreach ($sections as $split): ?>
 <div class="prose-split"><div class="prose-split__head"><?php echo $split['heading']; ?></div><div class="prose-split__body"><?php echo $split['body']; ?></div></div>

@@ -65,13 +65,25 @@
 						<a href="/s/westafrica"><span class="main-header__site-title-full">Islam West Africa Collection</span><span class="main-header__site-title-acronym" aria-hidden="true">IWAC</span></a>
 		</div>
 		<div class="main-header__tools">
-			<div class="main-header__search-form">
-				<form action="/s/westafrica/search/everything" method="get" data-iwac-header-search id="search-form" aria-label="Search" role="search">
-        <input type="text" id="fulltext-search" name="q" value="" placeholder="Search" aria-label="Search">
+						<div class="main-header__search-form" data-header-search>
+				<button type="button"
+					class="main-header__search-toggle"
+					data-header-search-toggle
+					aria-expanded="false"
+					aria-controls="header-search-panel"
+					data-label-open="Open search"
+					data-label-close="Close search"
+					aria-label="Open search">
+					<span class="main-header__search-toggle-icon" aria-hidden="true"></span>
+				</button>
+				<div class="main-header__search-panel" id="header-search-panel" data-header-search-panel>
+					<form action="/s/westafrica/search/everything" method="get" data-iwac-header-search id="search-form" aria-label="Site search" role="search">
+        <input type="text" id="fulltext-search" name="q" value="" placeholder="Search…" aria-label="Search the site" enterkeyhint="search">
     <button id="search-submit" type="submit" aria-label="Search" title="Search"></button>
 </form>
+				</div>
 			</div>
-			<div class="main-header__utilities">
+						<div class="main-header__utilities">
 								
 <div class="language-switcher language-switcher--dropdown" data-language-switcher>
     <button class="language-switcher__toggle" type="button" aria-expanded="false"
@@ -122,7 +134,12 @@
 		</div>
 	</div>
 
-		<nav class="main-navigation" aria-label="Main navigation">
+		<nav class="main-navigation" aria-label="Main navigation"
+		data-explore-group-overview="Overview"
+		data-explore-group-entities="Entities &amp; geography"
+		data-explore-group-themes="Themes &amp; words"
+		data-explore-group-comparisons="Comparisons, language &amp; sentiment"
+		data-explore-group-sources="Publications, audiovisual &amp; references">
 		<div class="main-navigation__container container">
 			<ul class="navigation">
     <li>
@@ -189,6 +206,8 @@
         <a href="/s/westafrica/page/about">About</a>
     </li>
 </ul>		</div>
+		<span class="section-tabs__cue section-tabs__cue--start" aria-hidden="true"></span>
+		<span class="section-tabs__cue section-tabs__cue--end" aria-hidden="true"></span>
 	</nav>
 
 </header>
@@ -245,36 +264,36 @@
         <div class="property" data-property-term="dcterms:type">
         <dt>
         Type                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/67396"><span class="resource-name">Article de presse</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:publisher">
         <dt>
         Publisher                        </dt>
-                                            <dd class="value resource item_sets">
+                                                    <dd class="value resource item_sets">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item-set/2200"><img src="/files/medium/e5bc168e5a531b2f7de6b9b7779ecde47c5b7c83.jpg" alt=""><span class="resource-name">Carrefour africain</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:date">
         <dt>
         Date                        </dt>
-                                            <dd class="value">
+                                                    <dd class="value">
                                                                                         <span class="value-content" dir="auto">April 9, 1966</span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:language">
         <dt>
         Language                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/8355"><span class="resource-name">Français</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property property--ai" data-property-term="bibo:shortDescription">
         <dt>
         Description                    <span class="property__ai-eu" role="img" aria-label="AI-generated content — verify against the original source." title="Generated by an AI model. Verify against the original source."></span>
                         </dt>
-                                            <dd class="value" lang="en">
+                                                    <dd class="value" lang="en">
                                                                                         <span class="value-content" dir="auto">Muslims in Haute-Volta celebrated Eid al-Adha, or Tabaski, on Saturday, April 2. In Ouagadougou, the head of state attended the main prayer at Place d’Armes, followed by the ritual sacrifice of a sheep by the capital’s chief imam.</span>
                                                                                                         <div class="annotation-btn">
                         <button type="button" class="annotation-trigger" aria-expanded="false" aria-controls="value-annotation-106302" aria-label="Show annotation">
@@ -288,37 +307,37 @@
         <div class="property" data-property-term="iwac:summaryModel">
         <dt>
         AI Model - Summary                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/79610"><span class="resource-name">Gemini 2.5 Flash</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
 </dl>
                             </div>
                         </div>
                     </div>
                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:subject">
         <dt>
         Subject                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/1301"><span class="resource-name">Tabaski</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:spatial">
         <dt>
         Spatial Coverage                        </dt>
-                                            <dd class="value resource items">
+                                                    <dd class="value resource items">
                                                                                         <span class="value-content" dir="auto"><a class="resource-link" href="/s/westafrica/item/1290"><span class="resource-name">Ouagadougou</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
         <div class="property" data-property-term="dcterms:rights">
         <dt>
         Rights                        </dt>
-                                            <dd class="value uri">
+                                                    <dd class="value uri">
                                                                                         <span class="value-content"><a class="uri-value-link rights-mark rights-mark--rightsstatements" href="https://rightsstatements.org/vocab/InC-EDU/1.0/" target="_blank" rel="noopener"><span class="rights-mark__icons" aria-hidden="true"><span class="rights-mark__icon rights-mark__icon--inc"></span></span><span class="rights-mark__label">In Copyright - Educational Use Permitted</span></a></span>
                                                                                             </dd>
-            </div>
+                    </div>
 </dl>
 
 <section id="how-to-cite" class="citation" aria-labelledby="citation-heading-8558">
@@ -393,7 +412,7 @@
 
     <p class="citation__status" role="status" aria-live="polite"></p>
 </section>
-            </div>
+                            </div>
         </div>
     
     </div>

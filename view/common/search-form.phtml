@@ -20,10 +20,14 @@
  * page) to render a second instance with unique element IDs, so it doesn't
  * collide with the masthead's. Default (no variant) keeps the original masthead ids.
  *
- * Placeholder uses 'Search' ("Rechercher": language/fr.po, since core says
- * "Recherche") rather than core's 'Enter a search term', whose msgid the French
- * catalog doesn't supply. The button is named the same: what it does, where
- * core's 'Submit' only said that it sends a form.
+ * Placeholder uses 'Search…' ("Rechercher…" in language/fr.po) in the compact
+ * masthead and 'Search the collection…' ("Rechercher dans la collection…") in
+ * the wider hero and 404 search boxes, rather than core's 'Enter a search term',
+ * whose msgid the French catalog doesn't supply. Each input's aria-label
+ * matches its visible placeholder text (WCAG 2.5.3) while distinguishing the
+ * global masthead form from a second search landmark on the same page. The
+ * submit button keeps 'Search' ("Rechercher"): what it does, where core's
+ * 'Submit' only said that it sends a form.
  *
  * The submit button is empty: its glyph is the theme's Lucide search mask,
  * drawn as the button's ::before (components/header/_header.scss for the
@@ -55,19 +59,24 @@ if ($useModule) {
 // Any page can carry ?q[]=x: an array is not a query, and casting it would
 // warn and print "Array" in the field.
 $query = is_scalar($query) ? (string) $query : '';
-?>
-<?php
-// Distinguish the second search landmark from the masthead's.
-$formLabel = $variant !== ''
-    ? $translate('Search the collection')
-    : $translate('Search');
+
+// Clear, distinct accessible names and placeholders for the compact global
+// masthead versus the wider hero / error-page search boxes. Each aria-label
+// starts with the visible placeholder wording (WCAG 2.5.3).
+if ($variant !== '') {
+    $formLabel   = $translate('Search the collection');
+    $inputLabel  = $translate('Search the collection');
+    $placeholder = $translate('Search the collection…');
+} else {
+    $formLabel   = $translate('Site search');
+    $inputLabel  = $translate('Search the site');
+    $placeholder = $translate('Search…');
+}
+$submitLabel = $translate('Search');
 ?>
 <form action="<?php echo $escapeAttr($action); ?>" method="get"<?php echo $useModule ? ' data-iwac-header-search' : ''; ?> id="<?php echo $escapeAttr($formId); ?>" aria-label="<?php echo $escapeAttr($formLabel); ?>" role="search">
     <?php // One name source only: aria-labelledby would override aria-label,
-          // and a self-reference makes AT announce the input's own value. The
-          // name is the placeholder's word, "Search" — the only text a sighted
-          // reader sees on the field (it was "Query", which voice control
-          // could not match; WCAG 2.5.3). ?>
-    <input type="text" id="<?php echo $escapeAttr($inputId); ?>" name="<?php echo $escapeAttr($queryName); ?>" value="<?php echo $escapeAttr($query); ?>" placeholder="<?php echo $escapeAttr($translate('Search')); ?>" aria-label="<?php echo $escapeAttr($translate('Search')); ?>">
-    <button id="<?php echo $escapeAttr($submitId); ?>" type="submit" aria-label="<?php echo $escapeAttr($translate('Search')); ?>" title="<?php echo $escapeAttr($translate('Search')); ?>"></button>
+          // and a self-reference makes AT announce the input's own value. ?>
+    <input type="text" id="<?php echo $escapeAttr($inputId); ?>" name="<?php echo $escapeAttr($queryName); ?>" value="<?php echo $escapeAttr($query); ?>" placeholder="<?php echo $escapeAttr($placeholder); ?>" aria-label="<?php echo $escapeAttr($inputLabel); ?>" enterkeyhint="search">
+    <button id="<?php echo $escapeAttr($submitId); ?>" type="submit" aria-label="<?php echo $escapeAttr($submitLabel); ?>" title="<?php echo $escapeAttr($submitLabel); ?>"></button>
 </form>

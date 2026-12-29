@@ -11,6 +11,15 @@ create.
 
 ## [Unreleased]
 
+## [2.48.0] - 2026-12-29
+
+### Changed
+
+- The home page opens with a shorter masthead and a single row of figures. Search, navigation and reading guides take less space on narrow screens. The new bilingual home, Explore and Exhibitions pages use editorial lists with contextual links.
+- A standalone `ul.exhibit-contents` in an HTML block uses the illustrated Exhibitions index when IwacVisualizations provides it. Replace the list block with the native Exhibitions block to choose a different lead.
+- Person records open with a biography and a link to related records. The full image viewer remains available. Breadcrumbs reflect the record type and long reference titles fit phone screens.
+- Cited works (`bibo:cites`) fold into a closed disclosure by default with a count toggle, preserve human-readable labels beside Wikidata/OpenAlex/DOI badges instead of collapsing them to bare identifiers, and carry the EU AI-generated mark when annotated with `iwac:citationModel`.
+
 ## [2.47.2] - 2026-12-29
 
 ### Fixed
@@ -543,7 +552,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.47.2...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.48.0...HEAD
+[2.48.0]: https://github.com/fmadore/IWAC-theme/compare/v2.47.2...v2.48.0
 [2.47.2]: https://github.com/fmadore/IWAC-theme/compare/v2.47.1...v2.47.2
 [2.47.1]: https://github.com/fmadore/IWAC-theme/compare/v2.47.0...v2.47.1
 [2.47.0]: https://github.com/fmadore/IWAC-theme/compare/v2.46.0...v2.47.0

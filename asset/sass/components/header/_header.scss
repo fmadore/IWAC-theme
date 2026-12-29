@@ -215,6 +215,15 @@
             flex-basis: 260px;
         }
 
+        // Homepage: compact search loupe linking to #fulltext-search-hero in
+        // place of a duplicate search field. Keeps a fixed utility-icon
+        // footprint at every viewport width.
+        &--hero-jump {
+            flex: 0 0 auto;
+            min-width: 0;
+            max-width: none;
+        }
+
         form {
             display: flex;
             align-items: center;
@@ -306,6 +315,108 @@
             }
         }
     }
+
+    // Homepage compact search loupe linking to #fulltext-search-hero.
+    &__search-jump {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--size-control-sm);
+        height: var(--size-control-sm);
+        padding: 0;
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-sm);
+        color: var(--ink-light);
+        text-decoration: none;
+        transition:
+            color var(--transition-fast),
+            background-color var(--transition-fast);
+
+        @include focus-ring;
+
+        &:visited {
+            color: var(--ink-light);
+        }
+
+        &:hover,
+        &:visited:hover {
+            color: var(--primary);
+            background-color: var(--selection-bg);
+        }
+    }
+
+    &__search-jump-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--text-lg);
+        height: var(--text-lg);
+        color: inherit;
+
+        &::before {
+            @include icon-mask("../img/search.svg", LinkText);
+            content: "";
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    // Narrow-mobile (320px) expandable search toggle on non-home pages.
+    // Hidden everywhere else so desktop, tablet and standard phones paint the
+    // inline search field immediately with zero flash.
+    &__search-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: var(--size-control-sm);
+        height: var(--size-control-sm);
+        padding: 0;
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-sm);
+        box-shadow: none;
+        color: var(--ink-light);
+        cursor: pointer;
+        transition:
+            color var(--transition-fast),
+            background-color var(--transition-fast);
+
+        @include focus-ring;
+
+        &:hover,
+        &:active,
+        &[aria-expanded="true"] {
+            color: var(--primary);
+            background-color: var(--selection-bg);
+            border: none;
+        }
+    }
+
+    &__search-toggle-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--text-lg);
+        height: var(--text-lg);
+        color: inherit;
+
+        &::before {
+            @include icon-mask("../img/search.svg", ButtonText);
+            content: "";
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    &__search-toggle[aria-expanded="true"] &__search-toggle-icon::before {
+        @include icon-mask("../img/x-close.svg", ButtonText);
+    }
+
+    &__search-panel {
+        position: relative;
+        width: 100%;
+    }
 }
 
 // The narrow masthead (see .main-header) puts the search box on a full-width
@@ -327,10 +438,83 @@
         margin-inline-start: auto;
     }
 
-    .main-header__search-form {
+    .main-header__search-form--hero-jump {
+        margin-inline-start: auto;
+    }
+
+    .main-header__search-form--hero-jump + .main-header__utilities {
+        margin-inline-start: 0;
+    }
+
+    .main-header__search-form:not(.main-header__search-form--hero-jump) {
+        display: block;
         order: 1;
         flex: 1 1 100%;
         max-width: none;
+
+        .main-header__search-toggle {
+            display: none;
+        }
+
+        .main-header__search-panel {
+            display: block;
+        }
+    }
+}
+
+// Very narrow phones at default text size (320-359px, 20-22.4rem): an inline
+// field beside the acronym, language, theme and hamburger leaves ~48px for
+// typing. Collapse non-home search to an accessible loupe toggle on row 1
+// that expands a full-width search bar onto row 2. Lower bound 17rem hands
+// enlarged-text phones (320px at 125% = 16rem) directly to narrow-masthead
+// below, where the full-width field already sits on row 2.
+@media (max-width: #{$xs - 1px}) {
+    @container masthead (width >= 17rem) and (width < 22.5rem) {
+        .main-header__search-form:not(.main-header__search-form--hero-jump) {
+            flex: 0 0 auto;
+            min-width: 0;
+            max-width: none;
+
+            .main-header__search-toggle {
+                display: inline-flex;
+            }
+
+            .main-header__search-panel {
+                display: none;
+            }
+
+            &.is-open,
+            &:not(.js-enhanced):focus-within {
+                display: contents;
+
+                .main-header__search-toggle {
+                    margin-inline-start: auto;
+                }
+
+                .main-header__search-panel {
+                    display: block;
+                    order: 1;
+                    flex: 1 1 100%;
+                    padding-block-start: var(--space-2);
+                    border-top: 1px solid var(--border-light);
+
+                    input {
+                        font-size: var(--text-base);
+                    }
+                }
+            }
+        }
+
+        .main-header__main-bar:has(.main-header__search-form.is-open),
+        .main-header__main-bar:has(.main-header__search-form:not(.js-enhanced):focus-within) {
+            flex-wrap: wrap;
+            row-gap: var(--space-2);
+            column-gap: var(--space-1);
+
+            .main-header__tools {
+                display: contents;
+            }
+        }
     }
 }
 

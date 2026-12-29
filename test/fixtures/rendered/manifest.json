@@ -322,10 +322,10 @@
             "layout/layout.phtml",
             "common/head-pwa.phtml",
             "common/header.phtml",
-            "common/search-form.phtml",
             "common/language-switcher.phtml",
             "common/menu-drawer.phtml",
             "common/banner.phtml",
+            "common/search-form.phtml",
             "common/footer.phtml"
         ]
     },

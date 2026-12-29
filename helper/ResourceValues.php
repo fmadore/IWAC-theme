@@ -7,6 +7,9 @@ use Laminas\View\Helper\AbstractHelper;
 use Omeka\Api\Representation\AbstractResourceEntityRepresentation;
 use Omeka\Api\Representation\ValueRepresentation;
 
+// Static calls below: Omeka loads theme helpers on demand.
+require_once __DIR__ . '/AiGeneratedTerms.php';
+
 /**
  * The decisions behind view/common/resource-values.phtml — which values of a
  * property are shown, in which language, under which label, and how a long
@@ -65,6 +68,73 @@ final class ResourceValues extends AbstractHelper
     public const TRANSCRIPT_TERM = 'bibo:content';
     public const TRANSCRIPT_COLLAPSE_MIN = 8000;
     public const TRANSCRIPT_LEDE_MAX = 1200;
+
+    /**
+     * Bibliographic citations (`bibo:cites`) fold into a closed `<details>`
+     * disclosure by default so a 30–100 reference list never bloats the
+     * metadata ledger on initial load.
+     */
+    public const CITES_TERM = 'bibo:cites';
+
+    /** Maximum characters shown in a person dossier's opening summary before trimming. */
+    public const PERSON_SUMMARY_MAX = 420;
+
+    /**
+     * Canonical English labels (translated through gettext) for properties whose
+     * vocabulary default is lowercase, awkward, or left untranslated in Omeka's
+     * French catalogue. Applied only when the resource template provides no
+     * custom `alternate_label`, so every admin-configured label is preserved.
+     */
+    public const TERM_LABELS = [
+        'dcterms:creator' => 'Author(s)', // @translate
+        'bibo:authorList' => 'Author(s)', // @translate
+        'bibo:pages' => 'Pages', // @translate
+        'bibo:numPages' => 'Pages', // @translate
+        'bibo:pageStart' => 'First page', // @translate
+        'bibo:pageEnd' => 'Last page', // @translate
+        'bibo:doi' => 'DOI', // @translate
+        'foaf:gender' => 'Gender', // @translate
+        'foaf:birthday' => 'Date of birth', // @translate
+        'bibo:editor' => 'Editor', // @translate
+        'dcterms:publisher' => 'Publisher', // @translate
+        'bibo:cites' => 'Cited works', // @translate
+    ];
+
+    /** @var array<int, array<string, true>> spl_object_id($resource) => [term => true] */
+    private array $omittedTerms = [];
+
+    /**
+     * Temporarily omit a property row from a resource's values list when a
+     * surrounding template (such as the person authority dossier) already
+     * renders its full content above the ledger. Always pair with clearOmitted()
+     * in a finally block.
+     *
+     * @param AbstractResourceEntityRepresentation $resource
+     */
+    public function markOmitted(object $resource, string $term): void
+    {
+        $this->omittedTerms[spl_object_id($resource)][$term] = true;
+    }
+
+    /** @param AbstractResourceEntityRepresentation $resource */
+    public function clearOmitted(object $resource, ?string $term = null): void
+    {
+        $id = spl_object_id($resource);
+        if ($term === null) {
+            unset($this->omittedTerms[$id]);
+            return;
+        }
+        unset($this->omittedTerms[$id][$term]);
+        if (empty($this->omittedTerms[$id])) {
+            unset($this->omittedTerms[$id]);
+        }
+    }
+
+    /** @param AbstractResourceEntityRepresentation|null $resource */
+    public function isOmitted(?object $resource, string $term): bool
+    {
+        return $resource !== null && isset($this->omittedTerms[spl_object_id($resource)][$term]);
+    }
 
 
     /**
@@ -260,6 +330,189 @@ final class ResourceValues extends AbstractHelper
     public static function countWords(string $text): int
     {
         return preg_match_all('/\S+/u', $text) ?: 0;
+    }
+
+    /**
+     * Whether a property row should fold into the collapsed-by-default
+     * cited-works disclosure (`bibo:cites` with at least one visible value).
+     *
+     * @param array<array-key, ValueRepresentation|mixed> $values
+     */
+    public static function isCollapsibleCitations(string $term, array $values): bool
+    {
+        return $term === self::CITES_TERM && count($values) > 0;
+    }
+
+    /**
+     * Resolve a property row's label: keep any admin-configured alternate_label
+     * untouched; otherwise harmonize the known bibliography/authority terms
+     * through the site's translator, falling back to the translated vocabulary
+     * label.
+     *
+     * @param callable(string): string $translate
+     */
+    public static function propertyLabel(
+        string $term,
+        ?string $alternateLabel,
+        string $fallbackLabel,
+        callable $translate
+    ): string {
+        if ($alternateLabel !== null && trim($alternateLabel) !== '') {
+            return $alternateLabel;
+        }
+        if (isset(self::TERM_LABELS[$term])) {
+            return (string) $translate(self::TERM_LABELS[$term]);
+        }
+        return (string) $translate($fallbackLabel);
+    }
+
+    /**
+     * Pick a concise localized biographical summary for a person authority
+     * dossier from its `dcterms:description` values.
+     *
+     * `absorbsRow` is true only when omitting the `dcterms:description` row
+     * from the ledger loses no archival content: every visible value is a
+     * literal, each language appears at most once (a single note or an FR/EN
+     * translation pair), and the chosen text is a single paragraph within
+     * PERSON_SUMMARY_MAX. Otherwise the dossier prints a trimmed excerpt and
+     * keeps the full `dcterms:description` row in the ledger below.
+     *
+     * @param AbstractResourceEntityRepresentation $resource
+     * @return array{
+     *     text: string,
+     *     lang: string,
+     *     valueLang: string,
+     *     isAi: bool,
+     *     isPublic: bool,
+     *     annotation: ?object,
+     *     truncated: bool,
+     *     absorbsRow: bool
+     * }|null
+     */
+    public static function personSummary(object $resource, string $siteLang, bool $filterLocale = false): ?array
+    {
+        if (!method_exists($resource, 'value')) {
+            return null;
+        }
+        $raw = $resource->value('dcterms:description', ['all' => true]);
+        if (!is_array($raw) || !$raw) {
+            return null;
+        }
+        $values = array_values(array_filter($raw, 'is_object'));
+        if ($filterLocale && $siteLang !== '') {
+            $values = array_values(array_filter(
+                $values,
+                static fn (object $value): bool => self::inSiteLanguage(
+                    method_exists($value, 'lang') ? $value->lang() : '',
+                    $siteLang
+                )
+            ));
+        }
+        if (!$values) {
+            return null;
+        }
+
+        $siteMatch = null;
+        $untagged = null;
+        $firstLiteral = null;
+        $allLiterals = true;
+        $seenLangs = [];
+        $duplicateLang = false;
+
+        foreach ($values as $value) {
+            $type = method_exists($value, 'type') ? (string) $value->type() : 'literal';
+            if ($type !== 'literal') {
+                $allLiterals = false;
+                continue;
+            }
+            $text = trim(method_exists($value, 'value')
+                ? (string) $value->value()
+                : ($value instanceof \Stringable ? (string) $value : ''));
+            if ($text === '') {
+                continue;
+            }
+            $vLang = method_exists($value, 'lang') ? trim((string) $value->lang()) : '';
+            $subtag = self::primarySubtag($vLang);
+            if (isset($seenLangs[$subtag])) {
+                $duplicateLang = true;
+            }
+            $seenLangs[$subtag] = true;
+
+            if ($firstLiteral === null) {
+                $firstLiteral = $value;
+            }
+            if ($siteMatch === null && $siteLang !== '' && $subtag === $siteLang) {
+                $siteMatch = $value;
+            } elseif ($untagged === null && $subtag === '') {
+                $untagged = $value;
+            }
+        }
+
+        $chosen = $siteMatch ?? $untagged ?? $firstLiteral;
+        if ($chosen === null) {
+            return null;
+        }
+
+        $fullText = trim(method_exists($chosen, 'value')
+            ? (string) $chosen->value()
+            : ($chosen instanceof \Stringable ? (string) $chosen : ''));
+        $normalized = (string) preg_replace("/\r\n?/", "\n", $fullText);
+        $multiParagraph = preg_match('/\n\s*\n/', $normalized) === 1;
+        $parts = $multiParagraph ? preg_split('/\n\s*\n/', $normalized, 2) : null;
+        $firstParagraph = (is_array($parts) && isset($parts[0])) ? trim($parts[0]) : $normalized;
+        $singleLine = trim((string) preg_replace('/\s+/u', ' ', $firstParagraph));
+        $excerpt = self::conciseExcerpt($singleLine, self::PERSON_SUMMARY_MAX);
+        $truncated = $multiParagraph || $excerpt !== $singleLine;
+
+        $valueLang = method_exists($chosen, 'lang') ? trim((string) $chosen->lang()) : '';
+        $subtag = self::primarySubtag($valueLang);
+        $departingLang = ($valueLang !== '' && $subtag !== $siteLang) ? $valueLang : '';
+
+        $isPublic = method_exists($chosen, 'isPublic') ? (bool) $chosen->isPublic() : true;
+        $annotation = method_exists($chosen, 'valueAnnotation') ? $chosen->valueAnnotation() : null;
+        if (!is_object($annotation)) {
+            $annotation = null;
+        }
+
+        return [
+            'text' => $excerpt,
+            'lang' => $departingLang,
+            'valueLang' => $valueLang,
+            'isAi' => AiGeneratedTerms::isAnnotatedAi($chosen),
+            'isPublic' => $isPublic,
+            'annotation' => $annotation,
+            'truncated' => $truncated,
+            'absorbsRow' => $allLiterals && !$duplicateLang && !$truncated,
+        ];
+    }
+
+    /**
+     * Trim prose to at most $max UTF-8 characters, preferring a sentence
+     * boundary in the latter half of the budget, else a word boundary.
+     */
+    public static function conciseExcerpt(string $text, int $max): string
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+        if ($max <= 0 || mb_strlen($text, 'UTF-8') <= $max) {
+            return $text;
+        }
+        $slice = mb_substr($text, 0, $max, 'UTF-8');
+        $minSentence = (int) floor($max * 0.5);
+        if (preg_match_all('/[.!?…](?=\s|$)/u', $slice, $matches, PREG_OFFSET_CAPTURE)) {
+            foreach (array_reverse($matches[0]) as $hit) {
+                $punct = (string) $hit[0];
+                $byteOffset = (int) $hit[1];
+                $candidate = rtrim(substr($slice, 0, $byteOffset + strlen($punct)));
+                if (mb_strlen($candidate, 'UTF-8') >= $minSentence) {
+                    return $candidate;
+                }
+            }
+        }
+        $wordBound = mb_strrpos($slice, ' ', 0, 'UTF-8');
+        if ($wordBound !== false && $wordBound >= (int) floor($max * 0.4)) {
+            $slice = mb_substr($slice, 0, $wordBound, 'UTF-8');
+        }
+        return rtrim($slice, " \t\n\r\0\x0B,;:") . '…';
     }
 
     /**

@@ -7,9 +7,12 @@ $mediaDecoration = $this->ImageDecoration(true);
 // Which values show, in which language, under which label, and how a long
 // transcript folds: helper/ResourceValues.php, where each rule is documented
 // and tested (test/php/run.php). This template is the markup.
+// Fetch the helper first so Omeka loads the class before any static call.
+$currentResource = isset($resource) && is_object($resource) ? $resource : null;
+$rvHelper = $this->plugin('ResourceValues');
 $rv = \OmekaTheme\Helper\ResourceValues::class;
 
-$context = $this->ResourceValues(isset($resource) && is_object($resource) ? $resource : null);
+$context = $rvHelper($currentResource);
 $labelInfo = $context['labelInfo'];
 $showLocale = $context['showLocale'];
 $filterLocale = $context['filterLocale'];
@@ -28,8 +31,10 @@ $listOpen = false;
 foreach ($values as $term => $propertyData):
     // dcterms:title is always rendered as the resource heading (the h1 on
     // show pages, the block heading in the item-with-metadata block, etc.),
-    // so skip the duplicate "Title" metadata row.
-    if ($term === 'dcterms:title') {
+    // so skip the duplicate "Title" metadata row. A surrounding template (such
+    // as the person authority dossier) may also mark a term omitted when it
+    // has already rendered the property's full content above the ledger.
+    if ($term === 'dcterms:title' || $rvHelper->isOmitted($currentResource, (string) $term)) {
         continue;
     }
     $propertyValues = $propertyData['values'];
@@ -46,7 +51,12 @@ foreach ($values as $term => $propertyData):
         echo "<dl>\n";
     }
     $property = $propertyData['property'];
-    $propertyLabel = $propertyData['alternate_label'] ?: $translate($property->label());
+    $propertyLabel = $rv::propertyLabel(
+        (string) $term,
+        isset($propertyData['alternate_label']) ? (string) $propertyData['alternate_label'] : null,
+        (string) $property->label(),
+        $translate
+    );
     if ('term' === $labelInfo) {
         $propertyTerm = $property->term();
     } elseif ('vocab' === $labelInfo) {
@@ -75,6 +85,88 @@ foreach ($values as $term => $propertyData):
         <span class="field-term">(<?php echo $escape($propertyTerm); ?>)</span>
         <?php endif; ?>
         </dt>
+        <?php if ($rv::isCollapsibleCitations((string) $term, $propertyValues)): ?>
+            <?php
+            // Fetch ExternalIdentifier before calling its static method so
+            // Omeka loads the helper class on demand.
+            $extIdHelper = $this->plugin('ExternalIdentifier');
+            $citesCount = count($propertyValues);
+            $citesMoreTemplate = $citesCount === 1
+                ? $translate('Show %s cited work')
+                : $translate('Show %s cited works');
+            ?>
+            <dd class="value cites">
+                <details class="cites__panel">
+                    <summary class="cites__toggle">
+                        <span class="cites__toggle-label cites__toggle-label--more"><?php
+                            echo $escape(sprintf($citesMoreTemplate, $this->Figure($citesCount)));
+                        ?></span>
+                        <span class="cites__toggle-label cites__toggle-label--less"><?php
+                            echo $escape($translate('Hide cited works'));
+                        ?></span>
+                    </summary>
+                    <ol class="cites__list">
+                        <?php foreach ($propertyValues as $value): ?>
+                            <?php
+                            $valueType = $value->type();
+                            $valueLang = $value->lang();
+                            $valueAnnotation = $value->valueAnnotation();
+                            $valueResource = null;
+                            $itemClass = ['cites__item'];
+                            if ('resource' == $valueType || strpos($valueType, 'resource') !== false) {
+                                $valueResource = $value->valueResource();
+                                $itemClass[] = 'resource';
+                                if ($valueResource) {
+                                    $itemClass[] = $escape($valueResource->resourceName());
+                                }
+                            } elseif ('uri' == $valueType) {
+                                $itemClass[] = 'uri';
+                            } else {
+                                $itemClass[] = 'literal';
+                            }
+                            $citationLink = \OmekaTheme\Helper\ExternalIdentifier::citationLink($value);
+                            $externalId = $citationLink === null ? $extIdHelper($value, $term) : null;
+                            ?>
+                            <li class="<?php echo implode(' ', $itemClass); ?>"<?php echo $valueLang ? ' lang="' . $escapeAttr($valueLang) . '"' : ''; ?>>
+                                <?php if ($citationLink !== null): ?>
+                                    <?php $badgeTitle = $citationLink['label'] . ' ' . $citationLink['id']; ?>
+                                    <span class="value-content" dir="auto"><a class="uri-value-link cites__link cites__link--<?php echo $escapeAttr($citationLink['scheme']); ?>" href="<?php echo $escapeAttr($citationLink['url']); ?>" target="_blank" rel="noopener"><span class="cites__text"><?php echo $escape($citationLink['text']); ?></span><span class="cites__badge" role="img" aria-label="<?php echo $escapeAttr($badgeTitle); ?>" title="<?php echo $escapeAttr($badgeTitle); ?>"></span></a></span>
+                                <?php elseif ($externalId !== null): ?>
+                                    <span class="value-content"><a class="uri-value-link ext-id ext-id--<?php echo $escapeAttr($externalId['scheme']); ?>" href="<?php echo $escapeAttr($externalId['url']); ?>" target="_blank" rel="noopener" dir="ltr"><span class="ext-id__mark" role="img" aria-label="<?php echo $escapeAttr($externalId['label']); ?>" title="<?php echo $escapeAttr($externalId['label']); ?>"></span><span class="ext-id__id" translate="no"><?php echo $escape($externalId['id']); ?></span></a></span>
+                                <?php else: ?>
+                                    <?php
+                                    $valueHtml = $titleLangs !== null ? $value->asHtml(['lang' => $titleLangs]) : $value->asHtml();
+                                    $valueHtml = $rv::mediumThumbnails((string) $valueHtml, $valueResource, $escapeAttr);
+                                    ?>
+                                    <span class="value-content" dir="auto"><?php echo $valueHtml; ?></span>
+                                <?php endif; ?>
+                                <?php if (!$value->isPublic()) : ?>
+                                    <span class="o-icon-private" role="img" title="<?php echo $this->escapeHtmlAttr($translate('Private')); ?>" aria-label="<?php echo $this->escapeHtmlAttr($translate('Private')); ?>"></span>
+                                <?php endif; ?>
+                                <?php if ($valueAnnotation && $showValueAnnotations && $valueAnnotation->values()) : ?>
+                                    <?php
+                                    $annotationId = 'value-annotation-' . (int) $valueAnnotation->id();
+                                    $annotationHeadingId = $annotationId . '-heading';
+                                    ?>
+                                    <div class="annotation-btn">
+                                        <button type="button" class="annotation-trigger" aria-expanded="false" aria-controls="<?php echo $escapeAttr($annotationId); ?>" aria-label="<?php echo $this->escapeHtmlAttr($translate('Show annotation')); ?>">
+                                            <span class="o-icon-annotation" aria-hidden="true"></span>
+                                        </button>
+                                        <div id="<?php echo $escapeAttr($annotationId); ?>" class="annotation-tooltip" role="region" aria-labelledby="<?php echo $escapeAttr($annotationHeadingId); ?>" aria-hidden="true">
+                                            <div class="annotation-tooltip__wrapper">
+                                                <p id="<?php echo $escapeAttr($annotationHeadingId); ?>" class="annotation-tooltip__heading"><?php echo $this->escapeHtml($translate('Value Annotations')); ?></p>
+                                                <?php echo $valueAnnotation->displayValues(); ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+                                <?php $this->trigger('view.show.value', ['value' => $value]); ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                </details>
+            </dd>
+        <?php else: ?>
         <?php foreach ($propertyValues as $value): ?>
             <?php
             $valueType = $value->type();
@@ -202,6 +294,7 @@ foreach ($values as $term => $propertyData):
                 <?php $this->trigger('view.show.value', ['value' => $value]); ?>
             </dd>
         <?php endforeach; ?>
+        <?php endif; ?>
     </div>
 <?php endforeach; ?>
 <?php if ($listOpen): ?>

@@ -32,7 +32,7 @@
 
     // Full-bleed sheet, flush under the masthead rule.
     margin-block-start: 0;
-    margin-block-end: var(--space-10);
+    margin-block-end: var(--space-8);
     border-radius: 0;
 
     // The ground (from the seed, never --primary — see _press-plate.scss).
@@ -101,7 +101,8 @@
         }
     }
 
-    // Content container
+    // Content container — tighter vertical rhythm (~25% shorter hero on
+    // desktop) so the first homepage sections stay visible below the fold.
     &__content {
         display: flex;
         flex-direction: column;
@@ -112,14 +113,14 @@
         max-width: var(--content-max-width);
         color: var(--white);
         z-index: 2;
-        padding: var(--space-12) var(--space-4);
+        padding: var(--space-8) var(--space-4);
 
         @media (min-width: $md) {
-            padding: var(--space-16) var(--space-8);
+            padding: var(--space-10) var(--space-8);
         }
 
         @media (min-width: $lg) {
-            padding: var(--space-20) var(--space-12);
+            padding: var(--space-12) var(--space-12);
         }
 
         &--left {
@@ -154,8 +155,8 @@
         // ≥92% white: the eyebrow sits at the TOP of the scrim where the
         // overlay is lightest — lower alphas dipped under AA for small text.
         color: color-mix(in oklab, var(--white) 92%, transparent);
-        margin-block-end: var(--space-4);
-        padding-block-start: var(--space-3);
+        margin-block-end: var(--space-3);
+        padding-block-start: var(--space-2);
         border-top: 2px solid color-mix(in oklab, var(--white) 80%, transparent);
     }
 
@@ -167,12 +168,12 @@
         font-weight: 800;
         line-height: 1.02;
         max-width: 14em;
-        margin-block-end: var(--space-4);
+        margin-block-end: var(--space-3);
         letter-spacing: var(--tracking-display);
 
         @media (min-width: $md) {
             font-size: var(--text-4xl);
-            margin-block-end: var(--space-6);
+            margin-block-end: var(--space-4);
         }
 
         @media (min-width: $lg) {
@@ -182,7 +183,7 @@
 
     &__description {
         font-size: var(--text-base);
-        line-height: var(--line-height-relaxed);
+        line-height: var(--line-height-normal);
         max-width: var(--measure-narrow);
         margin-block-end: 0;
         margin-block-start: 0;
@@ -212,7 +213,7 @@
         z-index: 2;
         width: 100%;
         max-width: 36rem;
-        margin-block-start: var(--space-6);
+        margin-block-start: var(--space-5);
 
         // The search-form partial renders a bare <form> (input + submit
         // button); style by structure so the masthead CSS is untouched.
@@ -334,52 +335,36 @@
         .banner__content--right &  { margin-inline-start: auto; }
     }
 
-    // Almanac figures: the KPI grammar (2px rule, eyebrow label, Besley
-    // numeral) in white over the duotone. Two tiers:
-    //   .banner__stats    — the four live breadth counts (lead figures)
-    //   .banner__substats — six precomputed corpus-depth figures (smaller, quieter)
+    // Almanac figures: the KPI grammar (2px rule, Besley numeral, sentence-case
+    // caption) in white over the duotone. One ruled row of the four lead counts
+    // (Items, Index, Newspapers, Countries); the seven corpus-depth figures
+    // live on the collection-overview dashboard instead.
     //
-    // Both are CSS grids, not flex-wrap. Each cell carries its own 2px rule, so
-    // a row reads as one continuous ruled strip. The featured figure (total
-    // items) gets the solid-white rule.
-    //
-    // The lead tier holds one row of four from $xs up, and splits 2×2 only at
-    // the layout floor. It used to claim four at EVERY width, on the grounds
-    // that the numerals scale down instead of wrapping to a ragged 2×2 — true
-    // of the numerals, false of the labels, which is what actually sets the
-    // floor. A quarter of a 320px viewport is a 60px cell; REFERENCES sets
-    // 91px there and RÉFÉRENCES the same, so the last label ran past the
-    // container and pushed the document 3-5px wider than the viewport (caught
-    // by the live smoke test's mobile overflow assertion, red 2026-08-17).
-    // Nothing rescues four-across at that width: even at the --text-2xs floor
-    // with the tracking closed the word is 72px, and only a zero gap — which
-    // would fuse the four rules into one line — opens the cell that far.
-    // Breaking the word gives REFERE / NCES (`hyphens: auto` is inert; Chrome
-    // ships no dictionary for either site's lang), which is worse than a second
-    // row. So the strip splits once, at the floor, and every label stays whole.
+    // A 2×2 grid below $sm keeps every linked caption (text + directional icon)
+    // whole at full --text-sm on 320–599px phones with comfortable touch
+    // targets. From $sm up, four columns span the content width (or three when
+    // the data snapshot is absent, so the rules never stop short).
     &__stats {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        // Span the content column. The list is shrink-to-fit, and four across
-        // only ever filled it because four single-word labels out-measured the
-        // space available; at 2-up their max-content is 197px of a 288px
-        // column, which left the ruled strip stopping short of everything
-        // stacked above it. The rules have to reach the same right edge as the
-        // search box or the ledger reads as broken.
         width: 100%;
-        gap: var(--space-5) var(--space-4);
-        margin-block-start: var(--space-8);
+        gap: var(--space-4) var(--space-4);
+        margin-block-start: var(--space-6);
         margin-block-end: 0;
         padding: 0;
         list-style: none;
 
-        @media (min-width: $xs) {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+        @media (min-width: $sm) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+
+            &:has(> :nth-child(4)) {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
         }
 
         @media (min-width: $md) {
-            gap: var(--space-6) var(--space-6);
-            margin-block-start: var(--space-10);
+            gap: var(--space-5) var(--space-6);
+            margin-block-start: var(--space-8);
         }
 
         .banner__content--center & { text-align: center; }
@@ -388,23 +373,27 @@
 
     &__stat {
         min-width: 0; // let the grid cell shrink so 4-up never overflows
-        border-block-start: 2px solid color-mix(in oklab, var(--white) 38%, transparent);
+        border-block-start: 2px solid color-mix(in oklab, var(--white) 42%, transparent);
         padding-block-start: var(--space-2);
+        transition: border-color var(--transition-fast);
 
         &--featured {
             border-block-start-color: var(--white);
         }
+
+        &:has(> .banner__stat-link:hover),
+        &:has(> .banner__stat-link:focus-visible) {
+            border-block-start-color: var(--white);
+        }
     }
 
-    // Three of the four lead figures are doors (Items / Index / References);
-    // Countries has no page and stays a bare figure. The link takes the whole
-    // cell, so the hit area is the figure the eye already reads as one unit —
-    // and at rest it is indistinguishable from the unlinked cell beside it.
-    // The generic link treatment (ink text, primary underline, primary on
-    // hover) is wrong over the duotone plate, where the cell's white type IS
-    // the figure, so hold the colour through every state and let the label
-    // carry the affordance. No lift, no fill, no new animation: an almanac
-    // figure is not a card.
+    // Linked almanac figures are doors into the collection (Items, Index,
+    // Newspapers, and the #collection-countries anchor on IWAC homepages).
+    // The link spans the whole cell so the figure and caption act as one hit
+    // target, while the caption makes the link unmistakable at rest: a white
+    // underline + a Lucide directional mask (chevron-right for section pages,
+    // arrow-down for the in-page anchor). Hover and focus sharpen the top rule
+    // and thicken the underline — no card box, no fill, no hover lift.
     &__stat-link {
         display: block;
         color: inherit;
@@ -416,9 +405,78 @@
             color: inherit;
         }
 
-        &:hover .banner__stat-label {
+        .banner__stat-label {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            max-width: 100%;
+            color: var(--white);
+
+            &::after {
+                @include icon-mask("../img/chevron-right.svg", LinkText);
+                content: "";
+                flex: none;
+                width: 0.9em;
+                height: 0.9em;
+                opacity: 0.85;
+                transition:
+                    opacity var(--transition-fast),
+                    transform var(--transition-fast);
+            }
+        }
+
+        &[href^="#"] .banner__stat-label::after {
+            @include icon-mask("../img/arrow-down.svg", LinkText);
+        }
+
+        [dir="rtl"] & .banner__stat-label::after {
+            transform: scaleX(-1);
+        }
+
+        [dir="rtl"] &[href^="#"] .banner__stat-label::after {
+            transform: none;
+        }
+
+        .banner__stat-label-text {
+            min-width: 0;
             text-decoration: underline;
-            text-underline-offset: 0.25em;
+            text-decoration-color: color-mix(in oklab, var(--white) 68%, transparent);
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.22em;
+            text-decoration-skip-ink: auto;
+            transition:
+                text-decoration-color var(--transition-fast),
+                text-decoration-thickness var(--transition-fast);
+        }
+
+        &:hover,
+        &:focus-visible {
+            .banner__stat-label-text {
+                text-decoration-color: var(--white);
+                text-decoration-thickness: 2px;
+            }
+
+            .banner__stat-label::after {
+                opacity: 1;
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            &:hover .banner__stat-label::after {
+                transform: translateX(2px);
+            }
+
+            &[href^="#"]:hover .banner__stat-label::after {
+                transform: translateY(2px);
+            }
+
+            [dir="rtl"] &:hover .banner__stat-label::after {
+                transform: scaleX(-1) translateX(2px);
+            }
+
+            [dir="rtl"] &[href^="#"]:hover .banner__stat-label::after {
+                transform: translateY(2px);
+            }
         }
 
         // White, not the primary --focus-outline used everywhere else: this
@@ -435,11 +493,8 @@
     &__stat-figure {
         display: block;
         font-family: $font__headings;
-        // Scale the lead numerals across the breakpoints so four stay on one
-        // line down to $xs, where the row splits 2×2. text-lg keeps "14 723"
-        // inside a quarter-viewport cell on small phones; the figure grows to
-        // the full display size on desktop.
-        font-size: var(--text-lg);
+        // Scale cleanly from the 2×2 phone grid into the 4-across desktop row.
+        font-size: var(--text-xl);
         font-weight: 800;
         line-height: 1;
         letter-spacing: var(--tracking-display);
@@ -457,14 +512,12 @@
         font-feature-settings: "kern" 1, "liga" 1, "lnum" 1;
         color: var(--white);
 
-        @media (min-width: $xs) { font-size: var(--text-xl); }
-        @media (min-width: $sm)   { font-size: var(--text-2xl); }
-        @media (min-width: $md)   { font-size: var(--text-3xl); }
-        @media (min-width: $lg)   { font-size: var(--text-4xl); }
+        @media (min-width: $sm) { font-size: var(--text-2xl); }
+        @media (min-width: $md) { font-size: var(--text-3xl); }
     }
 
     // Sentence case since 2.33 (tracked uppercase is rationed to the nav strip
-    // and datelines): "Items", "Total words" — a caption under a figure, not a
+    // and datelines): "Items", "Newspapers" — a caption under a figure, not a
     // dateline. Weight carries the label.
     &__stat-label {
         display: block;
@@ -472,142 +525,8 @@
         font-family: $font__body;
         font-size: var(--text-sm);
         font-weight: 600;
+        line-height: var(--line-height-snug);
         color: color-mix(in oklab, var(--white) 92%, transparent);
-
-        // Between $xs and $sm the row is four across in an 80px cell. In
-        // sentence case "References" sets ~75px at --text-sm, so drop to the
-        // small step for that band only, then take the full size back once
-        // the cell can hold it. The common phone widths (390, 393, 412, 414,
-        // 428) all land in here.
-        @media (min-width: $xs) and (max-width: #{$sm - 1px}) {
-            font-size: var(--text-xs);
-        }
-    }
-
-    // Secondary tier — corpus depth. Smaller numerals, half-weight rules, so it
-    // supports the lead figures without competing.
-    //
-    // The column count follows the NUMBER of figures (banner.phtml sets
-    // --n<count>), because a grid sized for six orphaned the seventh: when
-    // References joined, "10 Languages" sat alone on a third row on desktop
-    // and a fourth on phones. The rule is that no row may hold a lone figure
-    // under a fuller one, for five to eight figures, at any width:
-    //
-    //   count     $sm–$md   $md–$lg   $lg+
-    //   5         3 + 2     5         5
-    //   6         3 + 3     6         6
-    //   7         4 + 3     4 + 3     4 + 3
-    //   8         4 + 4     4 + 4     4 + 4
-    //
-    // Seven and eight stay at four columns even on desktop. Seven across a
-    // 1024px content column is a ~117px cell — exactly what the French
-    // AUDIOVISUELLES sets — and four is also the lead tier's own column
-    // count, so with the same gaps every tier-2 rule starts and ends under a
-    // tier-1 rule: one ledger grid instead of two near-misses.
-    //
-    // Below $sm the tier is not a grid at all but one compact, wrapping run
-    // of figure + label pairs under a single rule. Seven stacked cells there
-    // were four more rows of hero — ~1,000px of figures before the first
-    // content on a 390px phone.
-    &__substats {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-1) var(--space-4);
-        width: 100%;
-        margin-block-start: var(--space-6);
-        margin-block-end: 0;
-        padding: 0;
-        padding-block-start: var(--space-2);
-        border-block-start: 2px solid color-mix(in oklab, var(--white) 26%, transparent);
-        list-style: none;
-
-        @media (min-width: $sm) {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: var(--space-5) var(--space-4);
-            padding-block-start: 0;
-            border-block-start: none;
-        }
-
-        @media (min-width: $md) {
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-
-            // Tier 1's gaps, so four-column rows share its rules' edges.
-            gap: var(--space-5) var(--space-6);
-            margin-block-start: var(--space-8);
-        }
-
-        // Plain declarations rather than a custom property: a component
-        // parameter would join the published token vocabulary (tokens.json
-        // `names`). Below $sm the list is flex, so these only bite from $sm.
-        @each $count, $columns in (1: 1, 2: 2, 4: 4, 7: 4, 8: 4) {
-            &--n#{$count} { grid-template-columns: repeat($columns, minmax(0, 1fr)); }
-        }
-
-        @media (min-width: $md) {
-            &--n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            &--n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-        }
-
-        .banner__content--center & { text-align: center; }
-        .banner__content--right &  { text-align: end; }
-    }
-
-    &__substat {
-        // Phones: one figure + label pair per flex item, so a pair wraps as a
-        // unit; the bold Besley figure marks where each one starts.
-        min-width: 0;
-
-        @media (min-width: $sm) {
-            border-block-start: 2px solid color-mix(in oklab, var(--white) 26%, transparent);
-            padding-block-start: var(--space-2);
-        }
-    }
-
-    &__substat-figure {
-        font-family: $font__headings;
-        font-size: var(--text-base);
-        font-weight: 800;
-        line-height: 1.05;
-        letter-spacing: var(--tracking-display);
-        // Lining, not tabular — Besley 800's broken zero, see __stat-figure.
-        font-feature-settings: "kern" 1, "liga" 1, "lnum" 1;
-        color: var(--white);
-
-        @media (min-width: $sm) {
-            display: block;
-            font-size: var(--text-lg);
-        }
-
-        @media (min-width: $md) { font-size: var(--text-xl); }
-    }
-
-    &__substat-label {
-        // Inline beside its figure on phones; its own line from $sm.
-        margin-inline-start: 0.35em;
-        font-family: $font__body;
-        font-size: var(--text-sm);
-        font-weight: 600;
-        // Small labels over the composited plate need ≥92% white for AA —
-        // the hierarchy vs the lead figures comes from size/weight.
-        color: color-mix(in oklab, var(--white) 92%, transparent);
-
-        @media (min-width: $sm) {
-            display: block;
-            margin-inline-start: 0;
-            margin-block-start: var(--space-1);
-        }
-
-        // Same trade as __stat-label, one tier down: six across from $md is a
-        // ~97px cell at 768, and the French "audiovisuelles" is the longest
-        // word on either site. Only the five- and six-across templates are
-        // that narrow; four across is a ~159px cell.
-        @media (min-width: $md) and (max-width: #{$lg - 1px}) {
-            .banner__substats--n5 &,
-            .banner__substats--n6 & {
-                font-size: var(--text-xs);
-            }
-        }
     }
 }
 
@@ -637,6 +556,12 @@
     .banner__media {
         display: none;
     }
+
+    .banner__stat-link,
+    .banner__stat-link .banner__stat-figure,
+    .banner__stat-link .banner__stat-label {
+        color: LinkText;
+    }
 }
 
 @keyframes bannerFadeIn {
@@ -655,8 +580,7 @@
     .banner__heading,
     .banner__description,
     .banner__search,
-    .banner__stats,
-    .banner__substats {
+    .banner__stats {
         animation: bannerFadeIn 600ms var(--ease-out-quart) both;
     }
 
@@ -664,5 +588,4 @@
     .banner__description    { animation-delay: 180ms; }
     .banner__search         { animation-delay: 260ms; }
     .banner__stats          { animation-delay: 340ms; }
-    .banner__substats       { animation-delay: 420ms; }
 }

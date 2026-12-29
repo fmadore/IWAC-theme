@@ -38,6 +38,14 @@ final class PageHead extends AbstractHelper
 {
     public const TITLE_LAYOUT = 'pageTitle';
 
+    /** Only send the guide script on potential long reads. It counts the
+     * actual editorial headings after excluding widgets in the browser. */
+    public static function needsGuide(string $content): bool
+    {
+        return str_contains($content, 'block-html')
+            && substr_count(strtolower($content), '<h2') >= 4;
+    }
+
     public function __invoke(): self
     {
         return $this;

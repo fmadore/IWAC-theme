@@ -27,6 +27,7 @@ final class PageScripts extends AbstractHelper
         'mirador-theme-sync' => 'mirador',
         // It only ever binds `.block-asset .asset > img`.
         'plate-viewer' => 'block-asset',
+        'reading-guide' => 'data-reading-guide=',
         // common/resource-values.phtml.
         'annotations' => 'annotation-btn',
     ];

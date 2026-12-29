@@ -61,6 +61,38 @@ final class ExternalIdentifier extends AbstractHelper
         return null;
     }
 
+    /**
+     * Labelled external citation link for `bibo:cites`: keeps the human-readable
+     * citation label (`o:label`, returned by `$value->value()`) beside the
+     * recognised Wikidata / OpenAlex / DOI / ORCID scheme instead of collapsing
+     * the link text to the bare identifier. Returns null when the value is not a
+     * recognised URI or carries no distinct human label (falling back to `.ext-id`).
+     *
+     * @param ValueRepresentation|object $value
+     * @return array{scheme:'doi'|'orcid'|'openalex'|'wikidata', id:string, url:string, label:string, text:string}|null
+     */
+    public static function citationLink(object $value): ?array
+    {
+        $type = method_exists($value, 'type') ? (string) $value->type() : '';
+        if ($type !== 'uri' || !method_exists($value, 'uri')) {
+            return null;
+        }
+        $ext = self::fromUri((string) $value->uri());
+        if ($ext === null) {
+            return null;
+        }
+        $text = method_exists($value, 'value') ? trim((string) $value->value()) : '';
+        if (
+            $text === ''
+            || strcasecmp($text, $ext['id']) === 0
+            || strcasecmp($text, $ext['label']) === 0
+            || $text === $ext['url']
+        ) {
+            return null;
+        }
+        return $ext + ['text' => $text];
+    }
+
     /** @return array{scheme:'doi'|'orcid'|'openalex'|'wikidata', id:string, url:string, label:string}|null */
     public static function fromUri(string $uri): ?array
     {

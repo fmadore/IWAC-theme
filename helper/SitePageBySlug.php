@@ -4,9 +4,14 @@ declare(strict_types=1);
 namespace OmekaTheme\Helper;
 
 use Laminas\View\Helper\AbstractHelper;
+use Omeka\Api\Representation\AbstractResourceEntityRepresentation;
 use Omeka\Api\Representation\SitePageRepresentation;
 use Omeka\Api\Representation\SiteRepresentation;
 use Throwable;
+
+// Static calls below: Omeka loads theme helpers on demand, so a helper naming
+// another helper's statics requires it explicitly.
+require_once __DIR__ . '/TypeName.php';
 
 /**
  * Find one of this site's pages by slug — the first of several candidates,
@@ -37,8 +42,31 @@ final class SitePageBySlug extends AbstractHelper
     /** The authority index page: "index" on both sites. */
     public const INDEX = ['index'];
 
+    /** The bibliographic references page: "references" on both sites. */
+    public const REFERENCES = ['references'];
+
     /** The collection-overview dashboard: "collection-overview" (EN), "vue-d-ensemble" (FR). */
     public const OVERVIEW = ['collection-overview', 'vue-d-ensemble'];
+
+    /**
+     * Candidate section-page slugs for a resource's breadcrumb trail, in order
+     * of preference: Index for authority records, References for bibliographic
+     * references, and Browse for articles and everything else (as well as the
+     * fallback whenever a site lacks the specialised section page).
+     *
+     * @param AbstractResourceEntityRepresentation|null $resource
+     * @return list<string>
+     */
+    public static function sectionSlugs(?object $resource): array
+    {
+        if (TypeName::isAuthority($resource, true)) {
+            return array_merge(self::INDEX, self::BROWSE);
+        }
+        if (TypeName::isReference($resource, true)) {
+            return array_merge(self::REFERENCES, self::BROWSE);
+        }
+        return self::BROWSE;
+    }
 
     /** @var array<int,array<string,SitePageRepresentation>> slug => page, per site id */
     private array $pagesBySite = [];

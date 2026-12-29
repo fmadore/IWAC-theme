@@ -257,7 +257,7 @@ if ($layoutIsHomepage) {
 		</script>
 		<a id="skipnav" href="#content"><?php echo $this->escapeHtml($this->translate('Skip to main content')); ?></a>
 
-		<?php echo $this->partial('common/header', ['userBar' => $userBar, 'site' => $site]); ?>
+		<?php echo $this->partial('common/header', ['userBar' => $userBar, 'site' => $site, 'isHomepage' => $layoutIsHomepage]); ?>
 
 		<?php
 		// The hero renders on the site homepage only. A section page that opens
@@ -268,7 +268,10 @@ if ($layoutIsHomepage) {
 		// was decoration above the title, and on a phone the LCP element of
 		// every short-titled page; the plate carries no image below $md.
 		if ($layoutIsHomepage) {
-			echo $this->partial('common/banner', ['srcset' => $defaultBannerSrcset]);
+			echo $this->partial('common/banner', [
+				'srcset' => $defaultBannerSrcset,
+				'hasCountryLinks' => str_contains((string) $this->content, 'id="collection-countries"'),
+			]);
 		}
 		?>
 

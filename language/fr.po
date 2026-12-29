@@ -25,7 +25,7 @@ msgstr "(Privé)"
 msgid "0 results"
 msgstr "0 résultat"
 
-#: view/common/resource-values.phtml:72
+#: view/common/resource-regions.phtml:156 view/common/resource-values.phtml:82
 msgid "AI-generated content — verify against the original source."
 msgstr "Contenu généré par IA — à vérifier avec la source originale."
 
@@ -46,8 +46,8 @@ msgid "An error occurred while processing your request. Please try again later."
 msgstr "Une erreur s’est produite lors du traitement de votre demande. Veuillez réessayer plus tard."
 
 #: view/common/banner.phtml:26
-msgid "An open-access collection of newspapers, Islamic publications, archives, audiovisual sources, and academic references on Islam and Muslims in Benin, Burkina Faso, Côte d'Ivoire, Niger, Nigeria, and Togo."
-msgstr "Une collection en libre accès de journaux, de publications islamiques, d’archives, de sources audiovisuelles et de références scientifiques sur l’islam et les musulmans au Bénin, au Burkina Faso, en Côte d’Ivoire, au Niger, au Nigéria et au Togo."
+msgid "An open-access collection of newspapers, Islamic publications, archives, and references on Islam and Muslims in West Africa."
+msgstr "Presse, publications islamiques, archives et références en libre accès sur l’islam et les musulmans en Afrique de l’Ouest."
 
 #: view/common/linked-resources-search.phtml:88
 msgid "Apply"
@@ -59,25 +59,25 @@ msgid_plural "Archived web pages"
 msgstr[0] "Page web archivée"
 msgstr[1] "Pages web archivées"
 
-#: view/common/banner.phtml:175
-msgid "Archives consulted"
-msgstr "Archives consultées"
-
-#: view/common/banner.phtml:177
-msgid "Audiovisual minutes"
-msgstr "Minutes audiovisuelles"
+#: helper/ResourceValues.php:89 helper/ResourceValues.php:90
+msgid "Author(s)"
+msgstr "Auteur(s)"
 
 #: view/common/language-switcher.phtml:53
 msgid "Available languages"
 msgstr "Langues disponibles"
 
-#: view/layout/layout.phtml:281
+#: view/layout/layout.phtml:284
 msgid "Back to top"
 msgstr "Haut de page"
 
 #: helper/FooterPartners.php:32
 msgid "Berlin Senate Department"
 msgstr "Administration du Sénat de Berlin"
+
+#: view/common/resource-regions.phtml:103
+msgid "Biographical overview"
+msgstr "Aperçu biographique"
 
 #: view/common/breadcrumbs.phtml:68 view/common/page-breadcrumbs.phtml:21
 msgid "Breadcrumb"
@@ -87,7 +87,7 @@ msgstr "Fil d’Ariane"
 msgid "Browse items"
 msgstr "Parcourir les documents"
 
-#: view/common/header.phtml:97
+#: view/common/header.phtml:132
 msgid "Browse sections"
 msgstr "Parcourir les sections"
 
@@ -99,9 +99,13 @@ msgstr "Changer de langue"
 msgid "Citation style"
 msgstr "Style de citation"
 
-#: view/common/item-dateline.phtml:52
+#: view/common/item-dateline.phtml:59
 msgid "Cite"
 msgstr "Citer"
+
+#: helper/ResourceValues.php:100
+msgid "Cited works"
+msgstr "Références citées"
 
 #: view/common/linked-resources-search.phtml:68
 msgid "Clear the search"
@@ -111,17 +115,25 @@ msgstr "Effacer la recherche"
 msgid "Close"
 msgstr ""
 
+#: view/common/header.phtml:47
+msgid "Close search"
+msgstr "Fermer la recherche"
+
 #: view/common/block-layout/asset.phtml:20
 msgid "Close viewer"
 msgstr "Fermer la visionneuse"
 
-#: view/common/resource-values.phtml:146
+#: view/common/resource-values.phtml:238
 msgid "Collapse the full text"
 msgstr "Réduire le texte intégral"
 
-#: view/common/banner.phtml:204
+#: view/common/banner.phtml:182
 msgid "Collection at a glance"
 msgstr "La collection en un coup d’œil"
+
+#: view/common/header.phtml:114
+msgid "Comparisons, language & sentiment"
+msgstr "Comparaisons, langue et attitudes"
 
 #: view/common/citation.phtml:81 view/common/mirador-strings.phtml:14
 msgid "Copied"
@@ -151,19 +163,19 @@ msgstr "Droit d’auteur non évalué"
 msgid "Copyright Undetermined"
 msgstr "Droit d’auteur indéterminé"
 
-#: view/common/banner.phtml:222
-msgid "Corpus in depth"
-msgstr "Le corpus en détail"
-
-#: view/common/banner.phtml:160
+#: view/common/banner.phtml:164
 msgid "Countries"
 msgstr "Pays"
 
-#: view/common/header.phtml:52
+#: helper/ResourceValues.php:95
+msgid "DOI"
+msgstr "DOI"
+
+#: view/common/header.phtml:79
 msgid "Dark theme"
 msgstr "Thème sombre"
 
-#: view/common/header.phtml:49
+#: view/common/header.phtml:76
 msgid "Dark theme active. Activate to switch to system theme."
 msgstr "Thème sombre actif. Activer pour passer au thème système."
 
@@ -171,9 +183,9 @@ msgstr "Thème sombre actif. Activer pour passer au thème système."
 msgid "Date"
 msgstr ""
 
-#: view/common/banner.phtml:176
-msgid "Document types"
-msgstr "Types de documents"
+#: helper/ResourceValues.php:97
+msgid "Date of birth"
+msgstr "Date de naissance"
 
 #: view/common/citation.phtml:89
 msgid "Download"
@@ -182,6 +194,14 @@ msgstr "Télécharger"
 #: view/common/mirador-strings.phtml:16
 msgid "Download PDF"
 msgstr "Télécharger le PDF"
+
+#: helper/ResourceValues.php:98
+msgid "Editor"
+msgstr "Direction de publication"
+
+#: view/common/header.phtml:112
+msgid "Entities & geography"
+msgstr "Entités et géographie"
 
 #: view/error/index.phtml:9
 msgid "Error"
@@ -195,7 +215,7 @@ msgstr "Filtrer par relation"
 msgid "Filter:"
 msgstr "Filtrer :"
 
-#: view/common/pagination.phtml:35
+#: helper/ResourceValues.php:93 view/common/pagination.phtml:35
 msgid "First page"
 msgstr "Première page"
 
@@ -203,7 +223,11 @@ msgstr "Première page"
 msgid "Footer"
 msgstr "Pied de page"
 
-#: view/common/resource-values.phtml:72
+#: helper/ResourceValues.php:96
+msgid "Gender"
+msgstr "Genre"
+
+#: view/common/resource-regions.phtml:156 view/common/resource-values.phtml:82
 msgid "Generated by an AI model. Verify against the original source."
 msgstr "Généré par un modèle d’IA. Vérifiez avec la source originale."
 
@@ -218,6 +242,10 @@ msgstr "Aller à la page"
 #: view/common/browse-toggle.phtml:20
 msgid "Grid"
 msgstr ""
+
+#: view/common/resource-values.phtml:105
+msgid "Hide cited works"
+msgstr "Masquer les références citées"
 
 #: view/common/breadcrumbs.phtml:38
 msgid "Home"
@@ -243,7 +271,7 @@ msgstr "Manifeste IIIF"
 msgid "Image %1 of %2"
 msgstr "Image %1 sur %2"
 
-#: view/common/block-layout/asset.phtml:19
+#: view/common/block-layout/asset.phtml:19 view/common/resource-regions.phtml:212
 msgid "Image viewer"
 msgstr "Visionneuse d’images"
 
@@ -267,7 +295,7 @@ msgstr "Protégé par le droit d’auteur – Utilisation non commerciale autori
 msgid "In Copyright - Rights-holder(s) Unlocatable or Unidentifiable"
 msgstr "Protégé par le droit d’auteur – Titulaire(s) des droits impossible(s) à localiser ou à identifier"
 
-#: view/common/banner.phtml:151
+#: view/common/banner.phtml:155
 msgid "Index"
 msgstr "Index"
 
@@ -275,7 +303,7 @@ msgstr "Index"
 msgid "Install app"
 msgstr "Installer l’application"
 
-#: view/common/banner.phtml:81
+#: view/common/banner.phtml:82
 msgid "Introduction"
 msgstr "Introduction"
 
@@ -291,7 +319,7 @@ msgstr "Collection"
 msgid "Item sets"
 msgstr ""
 
-#: view/common/banner.phtml:150 view/common/block-layout/item-carousel.phtml:189 view/common/linked-resources.phtml:52 view/omeka/site/index/search.phtml:20 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:41
+#: view/common/banner.phtml:154 view/common/block-layout/item-carousel.phtml:189 view/common/linked-resources.phtml:52 view/omeka/site/index/search.phtml:20 view/omeka/site/item/browse.phtml:11 view/omeka/site/item/browse.phtml:41
 msgid "Items"
 msgstr ""
 
@@ -299,11 +327,7 @@ msgstr ""
 msgid "Language"
 msgstr "Langue"
 
-#: view/common/banner.phtml:178
-msgid "Languages"
-msgstr "Langues"
-
-#: view/common/pagination.phtml:70
+#: helper/ResourceValues.php:94 view/common/pagination.phtml:70
 msgid "Last page"
 msgstr "Dernière page"
 
@@ -315,11 +339,11 @@ msgstr "Affichage"
 msgid "Leibniz-Zentrum Moderner Orient"
 msgstr "Leibniz-Zentrum Moderner Orient"
 
-#: view/common/header.phtml:51
+#: view/common/header.phtml:78
 msgid "Light theme"
 msgstr "Thème clair"
 
-#: view/common/header.phtml:48
+#: view/common/header.phtml:75
 msgid "Light theme active. Activate to switch to dark mode."
 msgstr "Thème clair actif. Activer pour passer au mode sombre."
 
@@ -331,7 +355,7 @@ msgstr ""
 msgid "List"
 msgstr ""
 
-#: view/common/header.phtml:81
+#: view/common/header.phtml:110
 msgid "Main navigation"
 msgstr "Navigation principale"
 
@@ -347,7 +371,7 @@ msgstr "Plus récents d’abord"
 msgid "Newspaper covers and archival documents from the collection"
 msgstr "Unes de journaux et documents d’archives de la collection"
 
-#: view/common/banner.phtml:158
+#: view/common/banner.phtml:162
 msgid "Newspapers"
 msgstr "Journaux"
 
@@ -399,13 +423,29 @@ msgstr "Aucun résultat trouvé"
 msgid "Oldest first"
 msgstr "Plus anciens d’abord"
 
-#: view/common/header.phtml:71 view/common/menu-drawer.phtml:13
+#: view/omeka/site/page/show.phtml:50
+msgid "On this page"
+msgstr "Sur cette page"
+
+#: view/common/resource-regions.phtml:101
+msgid "Open image viewer"
+msgstr "Ouvrir la visionneuse"
+
+#: view/common/header.phtml:98 view/common/menu-drawer.phtml:13
 msgid "Open menu"
 msgstr "Ouvrir le menu"
+
+#: view/common/header.phtml:46 view/common/header.phtml:48
+msgid "Open search"
+msgstr "Ouvrir la recherche"
 
 #: view/common/mirador-strings.phtml:12
 msgid "Open the IIIF manifest, or drag this link into another IIIF viewer"
 msgstr "Ouvrir le manifeste IIIF, ou glisser ce lien dans un autre visualiseur IIIF"
+
+#: view/common/header.phtml:111
+msgid "Overview"
+msgstr "Vue d’ensemble"
 
 #: view/common/pagination.phtml:54 view/common/pagination.phtml:55
 msgid "Page"
@@ -415,11 +455,11 @@ msgstr ""
 msgid "Page not found"
 msgstr "Page non trouvée"
 
-#: view/omeka/site/page/browse.phtml:5
+#: helper/ResourceValues.php:91 helper/ResourceValues.php:92 view/omeka/site/page/browse.phtml:5
 msgid "Pages"
 msgstr ""
 
-#: view/omeka/site/page/show.phtml:44
+#: view/omeka/site/page/show.phtml:45
 msgid "Pages in this section"
 msgstr "Pages de cette section"
 
@@ -447,7 +487,7 @@ msgstr "Image précédente"
 msgid "Previous slide"
 msgstr "Diapositive précédente"
 
-#: view/common/resource-values.phtml:172 view/hierarchy/common/block-layout/hierarchy-public.phtml:88
+#: view/common/resource-regions.phtml:159 view/common/resource-values.phtml:144 view/common/resource-values.phtml:264 view/hierarchy/common/block-layout/hierarchy-public.phtml:88
 msgid "Private"
 msgstr ""
 
@@ -455,13 +495,17 @@ msgstr ""
 msgid "Public Domain Mark 1.0"
 msgstr "Marque du domaine public 1.0"
 
-#: view/common/resource-values.phtml:141
+#: view/common/header.phtml:115
+msgid "Publications, audiovisual & references"
+msgstr "Publications, audiovisuel et références"
+
+#: helper/ResourceValues.php:99
+msgid "Publisher"
+msgstr "Maison d’édition"
+
+#: view/common/resource-values.phtml:233
 msgid "Read the full text — %s more words"
 msgstr "Lire le texte intégral — %s mots restants"
-
-#: view/common/banner.phtml:171
-msgid "References"
-msgstr "Références"
 
 #: view/common/linked-resources-table.phtml:34 view/common/linked-resources-table.phtml:93
 msgid "Relation"
@@ -475,7 +519,7 @@ msgstr ""
 msgid "Reuse these images"
 msgstr "Réutiliser ces images"
 
-#: helper/PwaManifest.php:109 view/common/search-form.phtml:63 view/common/search-form.phtml:71 view/common/search-form.phtml:72 view/omeka/site/item/search.phtml:18
+#: helper/PwaManifest.php:109 view/common/search-form.phtml:75 view/omeka/site/item/search.phtml:18
 msgid "Search"
 msgstr "Rechercher"
 
@@ -487,9 +531,13 @@ msgstr "Rechercher par titre…"
 msgid "Search results for “%s”"
 msgstr "Résultats de recherche pour « %s »"
 
-#: view/common/browse-controls.phtml:28 view/common/search-form.phtml:62
+#: view/common/browse-controls.phtml:28 view/common/header.phtml:34 view/common/header.phtml:35 view/common/search-form.phtml:67 view/common/search-form.phtml:68
 msgid "Search the collection"
 msgstr "Rechercher dans la collection"
+
+#: view/common/search-form.phtml:69
+msgid "Search the collection…"
+msgstr "Rechercher dans la collection…"
 
 #: view/omeka/site/item/browse.phtml:117
 msgid "Search the items in this set by title"
@@ -499,7 +547,23 @@ msgstr "Rechercher par titre parmi les contenus de cette collection"
 msgid "Search the linked resources by title"
 msgstr "Rechercher par titre parmi les ressources liées"
 
-#: view/common/resource-values.phtml:187
+#: view/common/search-form.phtml:72
+msgid "Search the site"
+msgstr "Rechercher sur le site"
+
+#: view/common/search-form.phtml:73
+msgid "Search…"
+msgstr "Rechercher…"
+
+#: view/common/resource-values.phtml:95
+msgid "Show %s cited work"
+msgstr "Afficher %s référence citée"
+
+#: view/common/resource-values.phtml:96
+msgid "Show %s cited works"
+msgstr "Afficher les %s références citées"
+
+#: view/common/resource-regions.phtml:167 view/common/resource-values.phtml:152 view/common/resource-values.phtml:279
 msgid "Show annotation"
 msgstr "Afficher l’annotation"
 
@@ -510,6 +574,10 @@ msgstr "Menu du site"
 #: view/omeka/site/index/search.phtml:19
 msgid "Site pages"
 msgstr ""
+
+#: view/common/search-form.phtml:71
+msgid "Site search"
+msgstr "Recherche sur le site"
 
 #: view/layout/layout.phtml:258
 msgid "Skip to main content"
@@ -535,11 +603,11 @@ msgstr "Démarrer le défilement automatique"
 msgid "Stop automatic slideshow"
 msgstr "Arrêter le défilement automatique"
 
-#: view/common/header.phtml:50
+#: view/common/header.phtml:77
 msgid "System theme"
 msgstr "Thème système"
 
-#: view/common/header.phtml:47 view/common/header.phtml:53
+#: view/common/header.phtml:74 view/common/header.phtml:80
 msgid "System theme active. Activate to switch to light mode."
 msgstr "Thème système actif. Activer pour passer au mode clair."
 
@@ -554,6 +622,10 @@ msgstr "Toucher pour agrandir"
 #: view/error/404.phtml:30
 msgid "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable."
 msgstr "La page que vous recherchez a peut-être été supprimée, renommée ou est temporairement indisponible."
+
+#: view/common/header.phtml:113
+msgid "Themes & words"
+msgstr "Thèmes et mots"
 
 #: view/common/linked-resources-table.phtml:27
 msgid "Thumbnail"
@@ -571,25 +643,21 @@ msgstr "Titre (A-Z)"
 msgid "Title (Z-A)"
 msgstr "Titre (Z-A)"
 
-#: view/common/banner.phtml:167
-msgid "Total pages"
-msgstr "Pages totales"
-
-#: view/common/banner.phtml:166
-msgid "Total words"
-msgstr "Mots totaux"
-
 #: view/common/linked-resources-table.phtml:38 view/common/linked-resources-table.phtml:98
 msgid "Type"
 msgstr ""
 
-#: view/common/resource-values.phtml:196
+#: view/common/resource-regions.phtml:172 view/common/resource-values.phtml:157 view/common/resource-values.phtml:288
 msgid "Value Annotations"
 msgstr "Annotations de valeur"
 
 #: view/omeka/site/index/search.phtml:68
 msgid "View all results (%s total)"
 msgstr "Voir tous les résultats (%s au total)"
+
+#: view/common/resource-regions.phtml:101
+msgid "View full image"
+msgstr "Voir l’image en grand"
 
 #: view/common/block-layout/asset.phtml:17
 msgid "View full screen"
@@ -598,6 +666,10 @@ msgstr "Afficher en plein écran"
 #: view/common/block-layout/asset.phtml:18
 msgid "View full screen: %s"
 msgstr "Afficher en plein écran : %s"
+
+#: view/common/resource-regions.phtml:186
+msgid "View linked resources"
+msgstr "Voir les ressources liées"
 
 #: helper/FooterPartners.php:47
 msgid "Volkswagen Foundation"

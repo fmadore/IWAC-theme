@@ -37,20 +37,20 @@ try {
 if ($currentSite) {
     $crumbs[] = ['label' => $translate('Home'), 'url' => $currentSite->siteUrl()];
 
-    // The browse page's slug differs per site (the French site browses at
-    // /parcourir), so resolve it by slug lookup against THIS site's pages
-    // rather than composing a path — the same helper and the same slugs as
-    // banner.phtml's stat links. A site without the page — any non-IWAC
-    // install of the theme — keeps the two-crumb trail: an omitted crumb
-    // beats a 404. The helper is fetched before its constant is named: Omeka
-    // loads the class on that first fetch.
+    // Resolve the section page by slug lookup against THIS site's pages rather
+    // than composing a path — authorities land under Index, bibliographic
+    // references under References, and articles / everything else under Browse
+    // (falling back to Browse whenever a site lacks the specialised page, or
+    // keeping a two-crumb trail on a non-IWAC install). The helper is fetched
+    // before its static method is named: Omeka loads the class on that first
+    // fetch.
     $pageBySlug = $this->plugin('SitePageBySlug');
-    $browsePage = $pageBySlug(\OmekaTheme\Helper\SitePageBySlug::BROWSE, $currentSite);
-    if ($browsePage) {
+    $sectionPage = $pageBySlug(\OmekaTheme\Helper\SitePageBySlug::sectionSlugs($resource), $currentSite);
+    if ($sectionPage) {
         // The page's own title is already in the site's language ("Browse" /
-        // "Parcourir") and matches the section strip, so the crumb needs no
-        // msgid of its own.
-        $crumbs[] = ['label' => $browsePage->title(), 'url' => $browsePage->siteUrl()];
+        // "Parcourir", "Index", "References" / "Références") and matches the
+        // section strip, so the crumb needs no msgid of its own.
+        $crumbs[] = ['label' => $sectionPage->title(), 'url' => $sectionPage->siteUrl()];
     }
 }
 

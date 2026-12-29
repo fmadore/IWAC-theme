@@ -261,4 +261,28 @@ final class LinkedResourcesPaging extends AbstractHelper
         }
         return $chips;
     }
+
+    /**
+     * Detect whether rendered resource-region markup contains a Linked
+     * resources block and read its total count when advertised via
+     * `data-total`. Used by person authority dossiers so the jump link only
+     * appears when linked resources actually exist on the page.
+     *
+     * @return array{fragment: string, count: ?int}|null
+     */
+    public static function renderedSummary(string $html): ?array
+    {
+        if (!preg_match('/\bid=(["\'])resources-linked\1/i', $html)) {
+            return null;
+        }
+        $count = null;
+        if (preg_match('/<div\b[^>]*\bid=(["\'])linked-resources\1[^>]*>/i', $html, $tag)
+            && preg_match('/\bdata-total=(["\'])(\d+)\1/i', $tag[0], $m)) {
+            $count = (int) $m[2];
+        }
+        return [
+            'fragment' => 'resources-linked',
+            'count' => $count,
+        ];
+    }
 }

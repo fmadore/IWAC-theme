@@ -1,0 +1,173 @@
+@use "../../abstracts/abstracts" as *;
+
+// ==========================================================================
+// Cited works (`bibo:cites`) — collapsed-by-default disclosure
+//
+// A scholarly reference can cite 25–100+ works. Printing them open in the
+// metadata ledger pushes the rest of the record and "Linked resources" pages
+// down. Folding the whole list behind a native `<details>` keeps the initial
+// row compact (~1 line), works without JS, stays searchable in the DOM, and
+// expands into a quiet hairline-ruled bibliography matching the broadsheet
+// register.
+// ==========================================================================
+
+.cites {
+    &__panel {
+        margin: 0;
+    }
+
+    &__toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding-block: var(--space-1);
+        font-family: $font__body;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--ink-light);
+        cursor: pointer;
+        list-style: none;
+        transition: color var(--transition-fast);
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            @include icon-mask("../img/chevron-down.svg");
+            content: "";
+            width: 0.85em;
+            height: 0.85em;
+            flex: none;
+            transition: transform var(--transition-fast);
+        }
+
+        &:hover {
+            color: var(--primary);
+        }
+
+        @include focus-ring;
+    }
+
+    &__toggle-label--less {
+        display: none;
+    }
+
+    &__panel[open] &__toggle-label--more {
+        display: none;
+    }
+
+    &__panel[open] &__toggle-label--less {
+        display: inline;
+    }
+
+    &__panel[open] &__toggle::after {
+        transform: rotate(180deg);
+    }
+
+    &__list {
+        margin: var(--space-3) 0 0;
+        padding-inline-start: var(--space-6);
+        max-inline-size: var(--measure-base);
+        font-family: $font__body;
+        font-size: var(--text-sm);
+        line-height: var(--line-height-normal);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__item {
+        padding-block: var(--space-2);
+        border-block-end: 1px solid var(--border-light);
+
+        &:first-child {
+            border-block-start: 1px solid var(--border-light);
+        }
+
+        &:last-child {
+            border-block-end: none;
+            padding-block-end: 0;
+        }
+
+        &::marker {
+            color: var(--muted);
+            font-weight: 600;
+        }
+    }
+
+    // Labelled external citation link (Wikidata / OpenAlex / DOI): readable
+    // bibliographic text followed inline by the source scheme's mark and a
+    // subtle external-link arrow.
+    &__link {
+        display: inline;
+        color: var(--primary);
+        text-decoration: underline;
+        text-decoration-color: color-mix(in oklab, var(--primary) 35%, transparent);
+        text-underline-offset: 0.15em;
+        transition:
+            color var(--transition-fast),
+            text-decoration-color var(--transition-fast);
+
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+
+        @include focus-ring;
+
+        &::after {
+            @include icon-mask("../img/box-arrow-up-right.svg", LinkText);
+            content: "";
+            display: inline-block;
+            width: 0.75em;
+            height: 0.75em;
+            margin-inline-start: 0.25em;
+            vertical-align: -0.05em;
+            opacity: 0.65;
+            transition: opacity var(--transition-fast);
+        }
+
+        &:hover::after {
+            opacity: 1;
+        }
+    }
+
+    &__badge {
+        display: inline-block;
+        vertical-align: middle;
+        background: no-repeat center / contain;
+        margin-inline-start: 0.4em;
+    }
+
+    &__link--wikidata &__badge {
+        background-image: url("../img/wikidata.svg");
+        height: 0.75em;
+        aspect-ratio: 24 / 14.834;
+    }
+
+    &__link--openalex &__badge {
+        @include icon-mask("../img/openalex.svg", LinkText);
+        height: 0.85em;
+        aspect-ratio: 520 / 488;
+    }
+
+    &__link--doi &__badge {
+        background-image: url("../img/doi.svg");
+        width: 0.95em;
+        height: 0.95em;
+    }
+
+    &__link--orcid &__badge {
+        background-image: url("../img/orcid.svg");
+        width: 0.95em;
+        height: 0.95em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__toggle,
+        &__toggle::after,
+        &__link,
+        &__link::after {
+            transition: none;
+        }
+    }
+}

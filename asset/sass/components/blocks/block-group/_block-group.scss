@@ -1,3 +1,4 @@
+@forward "editorial";
 @use "../../../abstracts/abstracts" as *;
 
 // ==========================================================================
@@ -43,8 +44,13 @@ $ruled-section: ".blocks-inner > .block:not(:first-child):not(.block-pageTitle):
 // rules 24px apart; the section's rule is the one kept, so the spacing above
 // stays the grid's.
 #{$ruled-section} > .carousel,
-#{$ruled-section} > .citation {
+#{$ruled-section} > .citation,
+#{$ruled-section} > .exhibit-contents:first-child {
     border-block-start: 0;
+}
+
+#{$ruled-section} > .exhibit-contents:first-child > li:first-child {
+    padding-block-start: 0;
 }
 
 // IwacSearch's page block draws the same 2px rule over its optional title

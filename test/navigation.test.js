@@ -208,3 +208,189 @@ test('leaving the page closes the drawer, so Back does not restore it open (regr
     assert.equal(toggle.getAttribute('aria-expanded'), 'false');
     dom.window.close();
 });
+
+test('mobile section tabs reveal the active tab on load without scrolling the document and update overflow cues', () => {
+    const { dom, document } = navigated('page-about.en', (dom) => {
+        dom.window.Element.prototype.scrollIntoView = function () {
+            throw new Error('scrollIntoView must not be called on section tabs');
+        };
+        const scroller = dom.window.document.querySelector('.section-tabs__scroll');
+        const activeLink = scroller.querySelector('li.active > a');
+        Object.defineProperty(scroller, 'scrollWidth', { configurable: true, value: 600 });
+        Object.defineProperty(scroller, 'clientWidth', { configurable: true, value: 320 });
+        scroller.getBoundingClientRect = () => ({ left: 0, right: 320, top: 0, bottom: 44, width: 320, height: 44 });
+        activeLink.getBoundingClientRect = () => ({ left: 460, right: 540, top: 0, bottom: 44, width: 80, height: 44 });
+    });
+
+    try {
+        const tabs = document.querySelector('.section-tabs');
+        const scroller = tabs.querySelector('.section-tabs__scroll');
+
+        // Active tab was past the right edge (centre 500 vs scroller centre 160 -> clamped to maxScroll 280).
+        assert.equal(scroller.scrollLeft, 280);
+        assert.equal(tabs.classList.contains('has-overflow-start'), true);
+        assert.equal(tabs.classList.contains('has-overflow-end'), false);
+
+        // Scroll to the middle: both edge cues active.
+        scroller.scrollLeft = 120;
+        scroller.dispatchEvent(new dom.window.Event('scroll'));
+        assert.equal(tabs.classList.contains('has-overflow-start'), true);
+        assert.equal(tabs.classList.contains('has-overflow-end'), true);
+
+        // Scroll back to start: only trailing cue active.
+        scroller.scrollLeft = 0;
+        scroller.dispatchEvent(new dom.window.Event('scroll'));
+        assert.equal(tabs.classList.contains('has-overflow-start'), false);
+        assert.equal(tabs.classList.contains('has-overflow-end'), true);
+
+        // When tabs fit without overflow, both cues clear.
+        Object.defineProperty(scroller, 'scrollWidth', { configurable: true, value: 320 });
+        scroller.dispatchEvent(new dom.window.Event('scroll'));
+        assert.equal(tabs.classList.contains('has-overflow-start'), false);
+        assert.equal(tabs.classList.contains('has-overflow-end'), false);
+    } finally {
+        dom.window.close();
+    }
+});
+
+const EN_EXPLORE_ITEMS = [
+    ['collection-overview', 'Collection overview'],
+    ['entity-networks', 'Entity networks'],
+    ['spatial-exploration', 'Spatial exploration'],
+    ['topic-modelling', 'Topic modelling'],
+    ['words-over-time', 'Words over time'],
+    ['comparison', 'Compare newspapers'],
+    ['press-language', 'Languages'],
+    ['sentiment-analysis', 'Sentiment analysis'],
+    ['islamic-publications', 'Islamic publications'],
+    ['audiovisual', 'Audiovisual'],
+    ['references_visualisations', 'References'],
+];
+
+const FR_EXPLORE_ITEMS = [
+    ['vue-d-ensemble', 'Vue d’ensemble de la collection'],
+    ['reseaux-entites', 'Réseaux d’entités'],
+    ['exploration-spatiale', 'Exploration spatiale'],
+    ['topic-modelling', 'Modélisation thématique'],
+    ['mots-dans-le-temps', 'Mots dans le temps'],
+    ['comparaison', 'Comparer les journaux'],
+    ['langue-presse', 'Langues'],
+    ['analyse-sentiment', 'Analyse de sentiment'],
+    ['periodiques-islamiques', 'Publications islamiques'],
+    ['audiovisuel', 'Audiovisuel'],
+    ['references_visualisations', 'Références'],
+];
+
+function injectExploreMenu(document, sitePrefix, topSlug, topLabel, entries) {
+    const ul = document.querySelector('.main-navigation ul.navigation');
+    const li = document.createElement('li');
+    const topLink = document.createElement('a');
+    topLink.href = `${sitePrefix}/page/${topSlug}`;
+    topLink.textContent = topLabel;
+    const sub = document.createElement('ul');
+    for (const [slug, label] of entries) {
+        const subLi = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `${sitePrefix}/page/${slug}`;
+        a.textContent = label;
+        subLi.appendChild(a);
+        sub.appendChild(subLi);
+    }
+    li.append(topLink, sub);
+    ul.prepend(li);
+}
+
+test('Explorer dropdown is visually grouped in current page order on EN and FR sites, desktop and drawer alike', () => {
+    const en = navigated('item.en', (dom) => {
+        injectExploreMenu(dom.window.document, '/s/westafrica', 'explore', 'Explore', EN_EXPLORE_ITEMS);
+    });
+    try {
+        const { document } = en;
+        const desktopSub = document.querySelector('.main-navigation .nav-menu > li > ul');
+        const drawerSub = document.querySelector('#menu-drawer .navigation > li > ul');
+
+        for (const sub of [desktopSub, drawerSub]) {
+            assert.equal(sub.classList.contains('nav-menu__panel--grouped'), true);
+            assert.deepEqual(
+                [...sub.querySelectorAll(':scope > li > a')].map((a) => a.textContent.trim()),
+                EN_EXPLORE_ITEMS.map(([, label]) => label),
+                'every link stays in its exact current page order',
+            );
+            assert.deepEqual(
+                [...sub.querySelectorAll(':scope > li.nav-group-start')].map((li) => [
+                    li.querySelector('.nav-group-label').textContent.trim(),
+                    li.querySelector(':scope > a').textContent.trim(),
+                ]),
+                [
+                    ['Overview', 'Collection overview'],
+                    ['Entities & geography', 'Entity networks'],
+                    ['Themes & words', 'Topic modelling'],
+                    ['Comparisons, language & sentiment', 'Compare newspapers'],
+                    ['Publications, audiovisual & references', 'Islamic publications'],
+                ],
+            );
+        }
+
+        // Other dropdowns (Browse, Exhibits, About) stay untouched.
+        assert.equal(document.querySelectorAll('.main-navigation .nav-menu__panel--grouped').length, 1);
+
+        // Keyboard submenu button and Escape still work on the grouped Explorer item.
+        const exploreItem = desktopSub.parentElement;
+        const exploreBtn = exploreItem.querySelector('.submenu-btn');
+        exploreBtn.click();
+        assert.equal(exploreItem.classList.contains('open'), true);
+        assert.equal(exploreBtn.getAttribute('aria-expanded'), 'true');
+        exploreItem.dispatchEvent(new en.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        assert.equal(exploreItem.classList.contains('open'), false);
+        assert.equal(document.activeElement, exploreBtn);
+    } finally {
+        en.dom.window.close();
+    }
+
+    const fr = navigated('item.fr', (dom) => {
+        const nav = dom.window.document.querySelector('.main-navigation');
+        nav.dataset.exploreGroupOverview = 'Vue d’ensemble';
+        nav.dataset.exploreGroupEntities = 'Entités et géographie';
+        nav.dataset.exploreGroupThemes = 'Thèmes et mots';
+        nav.dataset.exploreGroupComparisons = 'Comparaisons, langue et sentiment';
+        nav.dataset.exploreGroupSources = 'Publications, audiovisuel et références';
+        injectExploreMenu(dom.window.document, '/s/afrique_ouest', 'visualisations', 'Explorer', FR_EXPLORE_ITEMS);
+    });
+    try {
+        const { document } = fr;
+        const desktopSub = document.querySelector('.main-navigation .nav-menu > li > ul');
+        assert.equal(desktopSub.classList.contains('nav-menu__panel--grouped'), true);
+        assert.deepEqual(
+            [...desktopSub.querySelectorAll(':scope > li > a')].map((a) => a.textContent.trim()),
+            FR_EXPLORE_ITEMS.map(([, label]) => label),
+        );
+        assert.deepEqual(
+            [...desktopSub.querySelectorAll(':scope > li.nav-group-start > .nav-group-label')].map((el) => el.textContent.trim()),
+            [
+                'Vue d’ensemble',
+                'Entités et géographie',
+                'Thèmes et mots',
+                'Comparaisons, langue et sentiment',
+                'Publications, audiovisuel et références',
+            ],
+        );
+    } finally {
+        fr.dom.window.close();
+    }
+});
+
+test('a non-IWAC Explore dropdown with only a few generic links is left ungrouped', () => {
+    const { dom, document } = navigated('item.en', (dom) => {
+        injectExploreMenu(dom.window.document, '/s/other', 'explore', 'Explore', [
+            ['collections', 'Collections'],
+            ['map', 'Map'],
+            ['gallery', 'Gallery'],
+        ]);
+    });
+    try {
+        assert.equal(document.querySelectorAll('.nav-menu__panel--grouped').length, 0);
+        assert.equal(document.querySelectorAll('.nav-group-label').length, 0);
+    } finally {
+        dom.window.close();
+    }
+});

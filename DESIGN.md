@@ -608,14 +608,13 @@ opened by a section head on the ink rule, filtered by a hairline-underlined cont
 ### KPI / Almanac Figure (signature)
 2px rule on top, Besley 800 numeral with `"lnum"`, a sentence-case 600 caption; the
 featured figure's rule turns primary (white on the plate). No card boxes, no gradients, no
-hover lift. On the hero the figures sit in two ruled tiers — the four live counts, then a
-quieter tier whose column count follows how many figures the snapshot supplied
-(`banner__substats--n<count>`).
+hover lift. On the hero one row links four figures to the collection. The full breakdown
+belongs in the collection overview, where the source of the figures can be explained.
 
 ### Homepage Hero
 The press plate at full height: a labelled `<section>` named by its `h1`, the collage with
 a one-time Ken Burns settle under a static dot screen, white Besley 800 heading, the
-search, then the almanac tiers.
+search, then the almanac row.
 
 ### Disclosure / "Continued" Rule (signature)
 Progressive disclosure for over-long bodies, on a native `<details>`: the summary is a

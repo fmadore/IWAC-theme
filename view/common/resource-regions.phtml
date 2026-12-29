@@ -27,28 +27,200 @@ if ($mainHasBlocks && $leftSidebarHasBlocks && $rightSidebarHasBlocks) {
 } elseif ($mainHasBlocks && !$leftSidebarHasBlocks && !$rightSidebarHasBlocks) {
     $additionalContainerClasses = 'regions-container--main';
 }
+
+// Person authority records (`foaf:Person`) open with a compact biographical
+// dossier (localized summary, portrait with attribution, and a direct jump to
+// linked resources when present) and relocate the full viewer below the
+// metadata ledger so the first screen isn't a 600px Mirador wall. Fetch each
+// helper via plugin() before calling its static methods (Omeka loads helpers
+// on demand).
+$typeName = $this->plugin('TypeName');
+$isPerson = $typeName::isPerson($resource);
+
+$personSummary = null;
+$personPortrait = null;
+$personViewerHtml = '';
+$linkedSummary = null;
+$rvContext = null;
+$rvHelper = null;
+$omittedDescription = false;
+
+if ($isPerson) {
+    $translate = $this->plugin('translate');
+    $escape = $this->plugin('escapeHtml');
+    $escapeAttr = $this->plugin('escapeHtmlAttr');
+    $rvHelper = $this->plugin('ResourceValues');
+    $rvContext = $rvHelper($resource);
+    $personSummary = $rvHelper::personSummary($resource, $rvContext['siteLang'], $rvContext['filterLocale']);
+
+    $mediaKind = $this->plugin('MediaKind');
+    $portraitObj = $mediaKind::portraitMedia($resource);
+    if ($portraitObj !== null) {
+        $rightsBadge = $this->plugin('RightsBadge');
+        $personPortrait = [
+            'url' => $mediaKind::portraitUrl($portraitObj),
+            'alt' => $mediaKind::portraitAlt($portraitObj),
+            'pageUrl' => method_exists($portraitObj, 'siteUrl') ? trim((string) $portraitObj->siteUrl()) : '',
+            'credit' => $mediaKind::portraitAttribution($portraitObj, $escape, $escapeAttr, $translate, $rightsBadge),
+        ];
+    }
+
+    if ($personSummary !== null && $personSummary['absorbsRow']) {
+        $rvHelper->markOmitted($resource, 'dcterms:description');
+        $omittedDescription = true;
+    }
+}
+
+try {
+    $leftHtml = $leftSidebarHasBlocks ? (string) $leftSidebarBlockContent->getBlocks() : '';
+    $mainHtml = $mainHasBlocks ? (string) $mainBlockContent->getBlocks() : '';
+    $rightHtml = $rightSidebarHasBlocks ? (string) $rightSidebarBlockContent->getBlocks() : '';
+} finally {
+    if ($omittedDescription && $rvHelper !== null) {
+        $rvHelper->clearOmitted($resource, 'dcterms:description');
+    }
+}
+
+if ($isPerson) {
+    $lrPaging = $this->plugin('LinkedResourcesPaging');
+    $linkedSummary = $lrPaging::renderedSummary($leftHtml . "\n" . $mainHtml . "\n" . $rightHtml);
+    if ($personPortrait !== null && $mainHtml !== '') {
+        $extracted = $mediaKind::extractViewerBlocks($mainHtml);
+        $mainHtml = $extracted['remaining'];
+        $personViewerHtml = $extracted['viewer'];
+    }
+}
+
+$hasDossierBody = $personSummary !== null || $linkedSummary !== null;
+$showPersonDossier = $isPerson && ($personPortrait !== null || $hasDossierBody);
 ?>
+<?php if ($showPersonDossier): ?>
+<?php
+    $dossierClasses = 'person-dossier' . ($personPortrait !== null && $hasDossierBody ? ' person-dossier--with-portrait' : '');
+    $portraitHref = $personViewerHtml !== '' ? '#person-viewer' : ($personPortrait['pageUrl'] ?? '');
+    $portraitActionLabel = $personViewerHtml !== '' ? $translate('Open image viewer') : $translate('View full image');
+?>
+<section class="<?php echo $dossierClasses; ?>" aria-label="<?php echo $escapeAttr($translate('Biographical overview')); ?>">
+    <?php if ($personPortrait !== null): ?>
+        <figure class="person-dossier__portrait">
+            <?php if ($portraitHref !== ''): ?>
+                <a class="person-dossier__portrait-link" href="<?php echo $escapeAttr($portraitHref); ?>">
+                    <span class="person-dossier__portrait-frame">
+                        <img src="<?php echo $escapeAttr($personPortrait['url']); ?>"
+                             alt="<?php echo $escapeAttr($personPortrait['alt']); ?>"
+                             loading="eager" decoding="async">
+                    </span>
+                    <span class="person-dossier__viewer-cta"><?php echo $escape($portraitActionLabel); ?></span>
+                </a>
+            <?php else: ?>
+                <span class="person-dossier__portrait-frame">
+                    <img src="<?php echo $escapeAttr($personPortrait['url']); ?>"
+                         alt="<?php echo $escapeAttr($personPortrait['alt']); ?>"
+                         loading="eager" decoding="async">
+                </span>
+            <?php endif; ?>
+            <?php if ($personPortrait['credit'] !== ''): ?>
+                <figcaption class="person-dossier__credit"><?php echo $personPortrait['credit']; ?></figcaption>
+            <?php endif; ?>
+        </figure>
+    <?php endif; ?>
+
+    <?php if ($hasDossierBody): ?>
+    <div class="person-dossier__body">
+        <?php if ($personSummary !== null): ?>
+            <?php
+            $summaryLangAttr = '';
+            if ($personSummary['lang'] !== '') {
+                $summaryLangAttr = ' lang="' . $escapeAttr($personSummary['lang']) . '"';
+            } elseif ($personSummary['valueLang'] === '') {
+                $proseLang = $rvHelper::proseLang($rvContext['recordLang'], '', 'literal', 'dcterms:description');
+                if ($proseLang !== '') {
+                    $summaryLangAttr = ' lang="' . $escapeAttr($proseLang) . '"';
+                }
+            }
+            $showSummaryLangChip = $rvContext['showLocale'] && $personSummary['lang'] !== '';
+            $summaryAnnotation = $personSummary['annotation'];
+            $hasSummaryAnnotation = $personSummary['absorbsRow']
+                && $rvContext['showValueAnnotations']
+                && is_object($summaryAnnotation)
+                && method_exists($summaryAnnotation, 'id')
+                && method_exists($summaryAnnotation, 'values')
+                && method_exists($summaryAnnotation, 'displayValues')
+                && $summaryAnnotation->values();
+            ?>
+            <div class="person-dossier__summary-block">
+                <p class="person-dossier__summary" dir="auto"<?php echo $summaryLangAttr; ?>><?php if ($showSummaryLangChip): ?><span class="language"><?php echo $escape($personSummary['lang']); ?></span> <?php endif; ?><?php echo $escape($personSummary['text']); ?></p>
+                <?php if ($personSummary['isAi'] || !$personSummary['isPublic'] || $hasSummaryAnnotation): ?>
+                    <div class="person-dossier__provenance">
+                        <?php if ($personSummary['isAi']): ?>
+                            <span class="property__ai-eu" role="img" aria-label="<?php echo $escapeAttr($translate('AI-generated content — verify against the original source.')); ?>" title="<?php echo $escapeAttr($translate('Generated by an AI model. Verify against the original source.')); ?>"></span>
+                        <?php endif; ?>
+                        <?php if (!$personSummary['isPublic']): ?>
+                            <span class="o-icon-private" role="img" title="<?php echo $escapeAttr($translate('Private')); ?>" aria-label="<?php echo $escapeAttr($translate('Private')); ?>"></span>
+                        <?php endif; ?>
+                        <?php if ($hasSummaryAnnotation): ?>
+                            <?php
+                            $annotationId = 'value-annotation-' . (int) $summaryAnnotation->id();
+                            $annotationHeadingId = $annotationId . '-heading';
+                            ?>
+                            <div class="annotation-btn">
+                                <button type="button" class="annotation-trigger" aria-expanded="false" aria-controls="<?php echo $escapeAttr($annotationId); ?>" aria-label="<?php echo $escapeAttr($translate('Show annotation')); ?>">
+                                    <span class="o-icon-annotation" aria-hidden="true"></span>
+                                </button>
+                                <div id="<?php echo $escapeAttr($annotationId); ?>" class="annotation-tooltip" role="region" aria-labelledby="<?php echo $escapeAttr($annotationHeadingId); ?>" aria-hidden="true">
+                                    <div class="annotation-tooltip__wrapper">
+                                        <p id="<?php echo $escapeAttr($annotationHeadingId); ?>" class="annotation-tooltip__heading"><?php echo $escape($translate('Value Annotations')); ?></p>
+                                        <?php echo $summaryAnnotation->displayValues(); ?>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($linkedSummary !== null): ?>
+            <div class="person-dossier__actions">
+                <a class="person-dossier__jump" href="#<?php echo $escapeAttr($linkedSummary['fragment']); ?>">
+                    <span class="person-dossier__jump-label"><?php echo $escape($translate('View linked resources')); ?></span>
+                    <?php if ($linkedSummary['count'] !== null && $linkedSummary['count'] > 0): ?>
+                        <span class="person-dossier__jump-count"><?php echo $escape($this->Figure($linkedSummary['count'])); ?></span>
+                    <?php endif; ?>
+                </a>
+            </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
 <div class="regions-container <?php echo $additionalContainerClasses; ?>">
-    <?php if ($leftSidebarHasBlocks && $blockContent = $leftSidebarBlockContent->getBlocks()): ?>
+    <?php if ($leftSidebarHasBlocks && $leftHtml !== ''): ?>
         <div class="sidebar-region sidebar-region--left">
             <div class="metadata">
-                <?php echo $blockContent; ?>
+                <?php echo $leftHtml; ?>
             </div>
         </div>
     <?php endif; ?>
 
-    <?php if ($mainHasBlocks && $blockContent = $mainBlockContent->getBlocks()): ?>
+    <?php if ($mainHasBlocks && (trim($mainHtml) !== '' || $personViewerHtml !== '')): ?>
         <div class="main-region">
             <div class="metadata">
-                <?php echo $blockContent; ?>
+                <?php echo $mainHtml; ?>
+                <?php if ($personViewerHtml !== ''): ?>
+                    <section id="person-viewer" class="person-viewer" aria-labelledby="person-viewer-heading">
+                        <h2 id="person-viewer-heading" class="person-viewer__heading"><?php echo $escape($translate('Image viewer')); ?></h2>
+                        <?php echo $personViewerHtml; ?>
+                    </section>
+                <?php endif; ?>
             </div>
         </div>
     <?php endif; ?>
 
-    <?php if ($rightSidebarHasBlocks && $blockContent = $rightSidebarBlockContent->getBlocks()): ?>
+    <?php if ($rightSidebarHasBlocks && $rightHtml !== ''): ?>
         <div class="sidebar-region sidebar-region--right">
             <div class="metadata">
-                <?php echo $blockContent; ?>
+                <?php echo $rightHtml; ?>
             </div>
         </div>
     <?php endif; ?>

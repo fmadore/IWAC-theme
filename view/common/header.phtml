@@ -2,6 +2,7 @@
 $translate = $this->plugin('translate');
 $navDepthSetting = (int) $this->themeSetting('nav_depth');
 $navDepth = $navDepthSetting ? $navDepthSetting - 1 : -1;
+
 ?>
 
 <header class="main-header">
@@ -23,9 +24,35 @@ $navDepth = $navDepthSetting ? $navDepthSetting - 1 : -1;
 			<a href="<?php echo $this->escapeHtmlAttr($site->siteUrl()); ?>"><?php if ($siteAcronym): ?><span class="main-header__site-title-full"><?php echo $this->escapeHtml($site->title()); ?></span><span class="main-header__site-title-acronym" aria-hidden="true"><?php echo $this->escapeHtml($siteAcronym); ?></span><?php else: echo $this->escapeHtml($site->title()); endif; ?></a>
 		</div>
 		<div class="main-header__tools">
-			<div class="main-header__search-form">
-				<?php echo $this->partial('common/search-form'); ?>
+			<?php if (!empty($isHomepage)): ?>
+			<?php $fallbackSearchUrl = $this->CollectionSearch() ?? ($site->siteUrl() . '/index/search'); ?>
+			<div class="main-header__search-form main-header__search-form--hero-jump">
+				<a class="main-header__search-jump"
+					href="#fulltext-search-hero"
+					data-header-search-jump
+					data-fallback-url="<?php echo $this->escapeHtmlAttr($fallbackSearchUrl); ?>"
+					aria-label="<?php echo $this->escapeHtmlAttr($translate('Search the collection')); ?>"
+					title="<?php echo $this->escapeHtmlAttr($translate('Search the collection')); ?>">
+					<span class="main-header__search-jump-icon" aria-hidden="true"></span>
+				</a>
 			</div>
+			<?php else: ?>
+			<div class="main-header__search-form" data-header-search>
+				<button type="button"
+					class="main-header__search-toggle"
+					data-header-search-toggle
+					aria-expanded="false"
+					aria-controls="header-search-panel"
+					data-label-open="<?php echo $this->escapeHtmlAttr($translate('Open search')); ?>"
+					data-label-close="<?php echo $this->escapeHtmlAttr($translate('Close search')); ?>"
+					aria-label="<?php echo $this->escapeHtmlAttr($translate('Open search')); ?>">
+					<span class="main-header__search-toggle-icon" aria-hidden="true"></span>
+				</button>
+				<div class="main-header__search-panel" id="header-search-panel" data-header-search-panel>
+					<?php echo $this->partial('common/search-form'); ?>
+				</div>
+			</div>
+			<?php endif; ?>
 			<div class="main-header__utilities">
 				<?php // Language switcher, from the Internationalisation module. It lists the
 				      // translations of the page in the address, so for a page that does not
@@ -77,8 +104,15 @@ $navDepth = $navDepthSetting ? $navDepthSetting - 1 : -1;
 	</div>
 
 	<?php // Section strip: the full research IA as a newspaper section bar.
-	      // Visible from $lg; below that the drawer (hamburger above) serves it. ?>
-	<nav class="main-navigation" aria-label="<?php echo $this->escapeHtmlAttr($translate('Main navigation')); ?>">
+	      // Visible from $lg; below that the drawer (hamburger above) serves it.
+	      // Explorer dropdown group labels travel as data-* attributes so
+	      // navigation.js stays free of hardcoded language strings. ?>
+	<nav class="main-navigation" aria-label="<?php echo $this->escapeHtmlAttr($translate('Main navigation')); ?>"
+		data-explore-group-overview="<?php echo $this->escapeHtmlAttr($translate('Overview')); ?>"
+		data-explore-group-entities="<?php echo $this->escapeHtmlAttr($translate('Entities & geography')); ?>"
+		data-explore-group-themes="<?php echo $this->escapeHtmlAttr($translate('Themes & words')); ?>"
+		data-explore-group-comparisons="<?php echo $this->escapeHtmlAttr($translate('Comparisons, language & sentiment')); ?>"
+		data-explore-group-sources="<?php echo $this->escapeHtmlAttr($translate('Publications, audiovisual & references')); ?>">
 		<div class="main-navigation__container container">
 			<?php
 			echo $site->publicNav()->menu()->renderMenu(null, [
@@ -92,12 +126,15 @@ $navDepth = $navDepthSetting ? $navDepthSetting - 1 : -1;
 	<?php // Mobile section tabs — below $lg the section strip is hidden, so
 	      // surface the research IA as a horizontally-scrollable tab row here
 	      // (top-level items only) instead of burying it all in the drawer.
-	      // A distinct class (NOT .main-navigation) so navigation.js leaves it
-	      // alone — the hamburger drawer still carries the full menu. ?>
+	      // A distinct class (NOT .main-navigation) so the desktop dropdown logic
+	      // leaves it alone — navigation.js only reveals the active tab and
+	      // toggles the overflow edge cues. ?>
 	<nav class="section-tabs" aria-label="<?php echo $this->escapeHtmlAttr($translate('Browse sections')); ?>">
 		<div class="section-tabs__scroll container">
 			<?php echo $site->publicNav()->menu()->renderMenu(null, ['addClassToListItem' => true, 'maxDepth' => 0]); ?>
 		</div>
+		<span class="section-tabs__cue section-tabs__cue--start" aria-hidden="true"></span>
+		<span class="section-tabs__cue section-tabs__cue--end" aria-hidden="true"></span>
 	</nav>
 
 </header>

@@ -2395,6 +2395,7 @@ namespace IwacThemeTest {
         $scripts = (new FakeView())->helpers['PageScripts'];
         $always = ['header', 'back-to-top', 'navigation', 'theme-toggle'];
         same($always, $scripts('<p>Text</p>', false));
+        same([...$always, 'reading-guide'], $scripts('<div data-reading-guide="On this page">', false));
         same([...$always, 'pwa-install'], $scripts('<p>Text</p>', true));
         same([...$always, 'mirador-theme-sync', 'annotations'], $scripts('<div class="Mirador viewer"></div><div class="annotation-btn">', false));
         same([...$always, 'pagination-scroll', 'plate-viewer'], $scripts('<nav class="pagination" aria-label="Page"></nav><div class="block block-asset">', false));
@@ -2607,6 +2608,7 @@ namespace IwacThemeTest {
         $ai = \OmekaTheme\Helper\AiGeneratedTerms::class;
         $drafted = annotatedValue('Une notice.', 'fr', 'iwac:descriptionModel');
         same(true, $ai::isAnnotatedAi($drafted));
+        same(true, $ai::isAnnotatedAi(annotatedValue('Coulon (1983).', '', 'iwac:citationModel')));
         same(true, $ai::marksValues([$drafted, annotatedValue('A note.', 'en', 'iwac:descriptionModel')]));
         // Another annotation (a summary model on a lede, a curator's note) is not this mark.
         same(false, $ai::isAnnotatedAi(annotatedValue('Lien.', '', 'iwac:nerModel')));
@@ -2752,17 +2754,14 @@ namespace IwacThemeTest {
         check(!is_file(ROOT . '/asset/img/banner-strip-768.webp'), 'the compact band assets are no longer shipped');
     });
 
-    test('the corpus tier carries its figure count for the column template (T-07)', function () {
+    test('the seven detailed measures belong to the overview, even when a snapshot is present', function () {
         $summary = [
             'total_words' => 9876543, 'total_pages' => 34567, 'references_count' => 1200,
             'unique_sources' => 88, 'document_types' => 7, 'audiovisual_minutes' => 1234, 'languages' => 5,
         ];
         $html = renderBanner([], $summary);
-        check(str_contains($html, 'class="banner__substats banner__substats--n7"'), 'seven figures, --n7');
-        same(7, substr_count($html, 'class="banner__substat"'));
-
-        unset($summary['languages'], $summary['document_types']);
-        check(str_contains(renderBanner([], $summary), 'banner__substats--n5'), 'five figures, --n5');
+        check(!str_contains($html, 'banner__substat'), 'the secondary tier is back');
+        check(!str_contains($html, '9 876 543'), 'word count escaped the overview');
         check(!str_contains(renderBanner([]), 'banner__substats'), 'no snapshot, no tier');
     });
 
@@ -3250,6 +3249,58 @@ namespace IwacThemeTest {
         same(4, substr_count($html, 'ext-id__mark'), 'one mark per recognised identifier');
     });
 
+    test('ExternalIdentifier::citationLink preserves human citation labels on Wikidata, OpenAlex and DOI URIs', function () {
+        $ext = \OmekaTheme\Helper\ExternalIdentifier::class;
+        $wd = $ext::citationLink(fakeUri('https://www.wikidata.org/wiki/Q114056706', 'Heilbrunn (1993). Social Origins.'));
+        same('wikidata', $wd['scheme'] ?? null);
+        same('Q114056706', $wd['id'] ?? null);
+        same('Heilbrunn (1993). Social Origins.', $wd['text'] ?? null);
+
+        $oa = $ext::citationLink(fakeUri('https://openalex.org/W2910891603', 'Masquelier & Soares (2016). Introduction.'));
+        same('openalex', $oa['scheme'] ?? null);
+        same('Masquelier & Soares (2016). Introduction.', $oa['text'] ?? null);
+
+        // Bare IDs or scheme names as labels fall back to standard .ext-id rendering.
+        same(null, $ext::citationLink(fakeUri('https://www.wikidata.org/wiki/Q114056706', 'Q114056706')));
+        same(null, $ext::citationLink(fakeUri('https://www.wikidata.org/wiki/Q114056706', 'Wikidata')));
+        same(null, $ext::citationLink(fakeUri('https://example.org/article', 'Some article')));
+        same(null, $ext::citationLink(fakeValue('Plain literal citation')));
+    });
+
+    test('bibo:cites renders collapsed by default with labelled external links, literals and AI mark', function () {
+        $fake = new FakeView();
+        $values = valueRows([
+            'bibo:cites' => ['cites', [
+                fakeUri('https://www.wikidata.org/wiki/Q114056706', 'Heilbrunn, John R. (1993). Social Origins.'),
+                fakeUri('https://openalex.org/W2910891603', 'Masquelier & Soares (2016). Introduction.'),
+                fakeValue('INSAE (2016). Principaux indicateurs.'),
+            ], null],
+        ]);
+        $html = $fake->render('common/resource-values.phtml', ['values' => $values, 'resource' => null]);
+        // Label harmonised via TERM_LABELS, closed <details> by default (no `open` attribute).
+        check(str_contains($html, '<dt>') && str_contains($html, 'Cited works'), 'harmonised Cited works label');
+        check(str_contains($html, '<details class="cites__panel">'), 'bibo:cites must be closed by default');
+        check(str_contains($html, 'Show 3 cited works'), 'count summary label');
+        check(str_contains($html, 'Hide cited works'), 'collapse label');
+        // Human citation labels preserved alongside Wikidata/OpenAlex badges, not replaced with bare IDs.
+        check(str_contains($html, '<span class="cites__text">Heilbrunn, John R. (1993). Social Origins.</span>'), 'Wikidata citation text preserved');
+        check(str_contains($html, 'class="uri-value-link cites__link cites__link--wikidata" href="https://www.wikidata.org/wiki/Q114056706"'), 'Wikidata citation link');
+        check(str_contains($html, 'aria-label="Wikidata Q114056706"'), 'Wikidata badge accessible name');
+        check(str_contains($html, 'class="uri-value-link cites__link cites__link--openalex" href="https://openalex.org/W2910891603"'), 'OpenAlex citation link');
+        check(str_contains($html, 'INSAE (2016). Principaux indicateurs.'), 'literal citation rendered');
+        same(3, substr_count($html, '<li class="cites__item'), 'one list item per cited work');
+
+        // Singular count + iwac:citationModel annotation sets the EU AI mark on the row.
+        $aiValues = valueRows([
+            'bibo:cites' => ['cites', [
+                annotatedValue('Coulon (1983). Le réseau islamique.', '', 'iwac:citationModel'),
+            ], null],
+        ]);
+        $aiHtml = $fake->render('common/resource-values.phtml', ['values' => $aiValues, 'resource' => null]);
+        check(str_contains($aiHtml, 'Show 1 cited work<'), 'singular toggle wording');
+        check(str_contains($aiHtml, 'class="property property--ai" data-property-term="bibo:cites"'), 'AI class on annotated bibo:cites');
+    });
+
     // ---- RightsBadge: rights statements and licences (issue #13) ---------------
 
     /** A value stored by the RightsStatements module: its own data type, the same uri(). */
@@ -3361,6 +3412,14 @@ namespace IwacThemeTest {
     });
 
     // ---- PageHead: the plate page head of section pages -----------------------
+
+    test('only long pages with editorial blocks offer a reading guide', function () {
+        $head = \OmekaTheme\Helper\PageHead::class;
+        $section = '<div class="block-html"><h2>Section</h2></div>';
+        check($head::needsGuide(str_repeat($section, 4)), 'unexpected reading guide eligibility');
+        check(!$head::needsGuide(str_repeat($section, 3)), 'unexpected reading guide eligibility');
+        check(!$head::needsGuide(str_repeat('<h2>Chart</h2>', 5)), 'unexpected reading guide eligibility');
+    });
 
     /** A Laminas navigation page, or (no label) its container. */
     function fakeNavPage(?string $label, ?string $href = null, ?object $parent = null): object

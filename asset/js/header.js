@@ -115,9 +115,110 @@ function initHeader() {
 
     let userBarHeight = 0;
 
+    // Narrow-mobile (320px) expandable header search on non-home pages.
+    const headerSearch = mainHeader ? mainHeader.querySelector('[data-header-search]') : null;
+    const headerSearchToggle = headerSearch ? headerSearch.querySelector('[data-header-search-toggle]') : null;
+    const headerSearchPanel = headerSearch ? headerSearch.querySelector('[data-header-search-panel]') : null;
+
+    function setHeaderSearchOpen(open, options = {}) {
+        if (!headerSearch || !headerSearchToggle) {
+            return;
+        }
+        const wasOpen = headerSearch.classList.contains('is-open');
+        headerSearch.classList.toggle('is-open', open);
+        headerSearchToggle.setAttribute('aria-expanded', String(open));
+        const openLabel = headerSearchToggle.dataset.labelOpen || 'Open search';
+        const closeLabel = headerSearchToggle.dataset.labelClose || 'Close search';
+        headerSearchToggle.setAttribute('aria-label', open ? closeLabel : openLabel);
+
+        if (open) {
+            const input = headerSearchPanel
+                && headerSearchPanel.querySelector('input[type="text"], input[type="search"], input');
+            if (input) {
+                input.focus({ preventScroll: true });
+            }
+        } else if (wasOpen && options.restoreFocus) {
+            headerSearchToggle.focus();
+        }
+
+        if (mainHeader && (!document.activeElement || !mainHeader.contains(document.activeElement))) {
+            refreshScrollPadding();
+        }
+        syncMenuDrawer();
+    }
+
+    if (headerSearch && headerSearchToggle) {
+        // Claim the disclosure so the no-JS :focus-within fallback stops
+        // fighting click/Escape state (mirrors initLanguageSwitcher below).
+        headerSearch.classList.add('js-enhanced');
+
+        headerSearchToggle.addEventListener('click', () => {
+            setHeaderSearchOpen(!headerSearch.classList.contains('is-open'));
+        });
+
+        // Capture phase: the language switcher's toggle calls stopPropagation(),
+        // so listening in capture ensures opening it closes an open search bar.
+        document.addEventListener('click', (event) => {
+            if (headerSearch.classList.contains('is-open') && !headerSearch.contains(event.target)) {
+                setHeaderSearchOpen(false);
+            }
+        }, true);
+
+        document.addEventListener('keydown', (event) => {
+            if ((event.key === 'Escape' || event.key === 'Esc')
+                && !event.defaultPrevented
+                && headerSearch.classList.contains('is-open')) {
+                setHeaderSearchOpen(false, { restoreFocus: true });
+            }
+        });
+    }
+
+    // Homepage compact search loupe: scroll smoothly to the existing hero
+    // search below the sticky header and move focus straight into the input.
+    // If a custom homepage omits #fulltext-search-hero, point the link at the
+    // collection search page so the control stays functional.
+    const searchJump = mainHeader ? mainHeader.querySelector('[data-header-search-jump]') : null;
+    if (searchJump) {
+        if (!document.getElementById('fulltext-search-hero')) {
+            if (searchJump.dataset.fallbackUrl) {
+                searchJump.setAttribute('href', searchJump.dataset.fallbackUrl);
+            }
+        } else {
+            searchJump.addEventListener('click', (event) => {
+                const heroInput = document.getElementById('fulltext-search-hero');
+                if (!heroInput) {
+                    return;
+                }
+                event.preventDefault();
+                const target = heroInput.closest('.banner__search') || heroInput;
+                const headerOffset = mainHeader ? mainHeader.offsetHeight + 16 : 0;
+                const rect = target.getBoundingClientRect();
+                const needsScroll = rect.top < headerOffset || rect.bottom > window.innerHeight;
+                if (needsScroll && typeof window.scrollTo === 'function') {
+                    const reduceMotion = Boolean(
+                        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    );
+                    const top = Math.max(0, window.scrollY + rect.top - headerOffset);
+                    try {
+                        window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+                    } catch (error) {
+                        // Environments without ScrollToOptions
+                    }
+                }
+                heroInput.focus({ preventScroll: true });
+            });
+        }
+    }
+
     function onResize() {
         if (!mainHeader || !mainHeaderMainBar) {
             return;
+        }
+        if (headerSearch && headerSearchToggle
+            && headerSearch.classList.contains('is-open')
+            && window.getComputedStyle
+            && window.getComputedStyle(headerSearchToggle).display === 'none') {
+            setHeaderSearchOpen(false);
         }
         getUserBarHeight();
         refreshScrollPadding();
@@ -180,9 +281,17 @@ function initHeader() {
 
     // The drawer is opened by navigation.js (it adds .toggled). Watch for that
     // rather than reaching across files, so the first sync happens the moment
-    // it opens instead of waiting for the next scroll frame.
+    // it opens instead of waiting for the next scroll frame — and close an open
+    // mobile search bar first so the drawer docks beneath the resting masthead.
     if (menuDrawer) {
-        new MutationObserver(syncMenuDrawer).observe(menuDrawer, {
+        new MutationObserver(() => {
+            if (menuDrawer.classList.contains('toggled')
+                && headerSearch
+                && headerSearch.classList.contains('is-open')) {
+                setHeaderSearchOpen(false);
+            }
+            syncMenuDrawer();
+        }).observe(menuDrawer, {
             attributes: true,
             attributeFilter: ['class'],
         });

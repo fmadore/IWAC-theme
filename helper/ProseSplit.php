@@ -37,6 +37,17 @@ use Laminas\View\Helper\AbstractHelper;
  */
 final class ProseSplit extends AbstractHelper
 {
+    /** Only the standalone fallback list opts into the module's illustrated index.
+     * Leave blocks with additional curatorial text intact.
+     */
+    public static function isExhibitionIndex(string $html): bool
+    {
+        $html = trim($html);
+        return str_starts_with($html, '<ul class="exhibit-contents">')
+            && str_ends_with($html, '</ul>')
+            && substr_count($html, '</ul>') === 1;
+    }
+
     /** Elements that keep a block un-split so they can claim the full container width. */
     public const BLOCKING_ELEMENTS = [
         'table', 'figure', 'img', 'picture', 'iframe', 'video', 'audio',

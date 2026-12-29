@@ -31,7 +31,7 @@ final class AiGeneratedTerms extends AbstractHelper
     ];
 
     /** Value annotations that say the annotated value itself was written by a model. */
-    public const AI_VALUE_ANNOTATIONS = ['iwac:descriptionModel'];
+    public const AI_VALUE_ANNOTATIONS = ['iwac:descriptionModel', 'iwac:citationModel'];
 
     /**
      * @param AbstractResourceEntityRepresentation|null $resource

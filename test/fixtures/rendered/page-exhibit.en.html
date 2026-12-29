@@ -65,13 +65,25 @@
 						<a href="/s/westafrica"><span class="main-header__site-title-full">Islam West Africa Collection</span><span class="main-header__site-title-acronym" aria-hidden="true">IWAC</span></a>
 		</div>
 		<div class="main-header__tools">
-			<div class="main-header__search-form">
-				<form action="/s/westafrica/search/everything" method="get" data-iwac-header-search id="search-form" aria-label="Search" role="search">
-        <input type="text" id="fulltext-search" name="q" value="" placeholder="Search" aria-label="Search">
+						<div class="main-header__search-form" data-header-search>
+				<button type="button"
+					class="main-header__search-toggle"
+					data-header-search-toggle
+					aria-expanded="false"
+					aria-controls="header-search-panel"
+					data-label-open="Open search"
+					data-label-close="Close search"
+					aria-label="Open search">
+					<span class="main-header__search-toggle-icon" aria-hidden="true"></span>
+				</button>
+				<div class="main-header__search-panel" id="header-search-panel" data-header-search-panel>
+					<form action="/s/westafrica/search/everything" method="get" data-iwac-header-search id="search-form" aria-label="Site search" role="search">
+        <input type="text" id="fulltext-search" name="q" value="" placeholder="Search…" aria-label="Search the site" enterkeyhint="search">
     <button id="search-submit" type="submit" aria-label="Search" title="Search"></button>
 </form>
+				</div>
 			</div>
-			<div class="main-header__utilities">
+						<div class="main-header__utilities">
 								
 <div class="language-switcher language-switcher--dropdown" data-language-switcher>
     <button class="language-switcher__toggle" type="button" aria-expanded="false"
@@ -122,7 +134,12 @@
 		</div>
 	</div>
 
-		<nav class="main-navigation" aria-label="Main navigation">
+		<nav class="main-navigation" aria-label="Main navigation"
+		data-explore-group-overview="Overview"
+		data-explore-group-entities="Entities &amp; geography"
+		data-explore-group-themes="Themes &amp; words"
+		data-explore-group-comparisons="Comparisons, language &amp; sentiment"
+		data-explore-group-sources="Publications, audiovisual &amp; references">
 		<div class="main-navigation__container container">
 			<ul class="navigation">
     <li>
@@ -189,6 +206,8 @@
         <a href="/s/westafrica/page/about">About</a>
     </li>
 </ul>		</div>
+		<span class="section-tabs__cue section-tabs__cue--start" aria-hidden="true"></span>
+		<span class="section-tabs__cue section-tabs__cue--end" aria-hidden="true"></span>
 	</nav>
 
 </header>
