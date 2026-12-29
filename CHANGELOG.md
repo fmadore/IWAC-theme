@@ -11,6 +11,8 @@ create.
 
 ## [Unreleased]
 
+## [2.47.2] - 2026-12-29
+
 ### Fixed
 
 - Italic text inside a link in a page's HTML block now changes colour with the
@@ -541,7 +543,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.47.1...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.47.2...HEAD
+[2.47.2]: https://github.com/fmadore/IWAC-theme/compare/v2.47.1...v2.47.2
 [2.47.1]: https://github.com/fmadore/IWAC-theme/compare/v2.47.0...v2.47.1
 [2.47.0]: https://github.com/fmadore/IWAC-theme/compare/v2.46.0...v2.47.0
 [2.46.0]: https://github.com/fmadore/IWAC-theme/compare/v2.45.1...v2.46.0
