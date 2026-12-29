@@ -11,6 +11,13 @@ create.
 
 ## [Unreleased]
 
+## [2.48.1] - 2026-12-29
+
+### Fixed
+
+- Clicking the homepage search loupe on 320px screens no longer collapses the masthead tools row on focus before the click lands on `#fulltext-search-hero`.
+- Removed a redundant `$depth > 0` guard in `MediaKind::findDivClose()` flagged by PHPStan and normalized `asset/js/navigation.js` line endings for deterministic source maps.
+
 ## [2.48.0] - 2026-12-29
 
 ### Changed
@@ -552,7 +559,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.48.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.48.1...HEAD
+[2.48.1]: https://github.com/fmadore/IWAC-theme/compare/v2.48.0...v2.48.1
 [2.48.0]: https://github.com/fmadore/IWAC-theme/compare/v2.47.2...v2.48.0
 [2.47.2]: https://github.com/fmadore/IWAC-theme/compare/v2.47.1...v2.47.2
 [2.47.1]: https://github.com/fmadore/IWAC-theme/compare/v2.47.0...v2.47.1

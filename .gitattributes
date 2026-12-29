@@ -97,6 +97,7 @@
 /asset/js/pagination-scroll.js export-ignore
 /asset/js/plate-viewer.js export-ignore
 /asset/js/pwa-install.js export-ignore
+/asset/js/reading-guide.js export-ignore
 /asset/js/theme-toggle.js export-ignore
 /asset/js/utils.js export-ignore
 # Image masters the build derives served files from (gen-banner-images.js,

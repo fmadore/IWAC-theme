@@ -505,8 +505,8 @@
             }
         }
 
-        .main-header__main-bar:has(.main-header__search-form.is-open),
-        .main-header__main-bar:has(.main-header__search-form:not(.js-enhanced):focus-within) {
+        .main-header__main-bar:has(.main-header__search-form:not(.main-header__search-form--hero-jump).is-open),
+        .main-header__main-bar:has(.main-header__search-form:not(.main-header__search-form--hero-jump):not(.js-enhanced):focus-within) {
             flex-wrap: wrap;
             row-gap: var(--space-2);
             column-gap: var(--space-1);

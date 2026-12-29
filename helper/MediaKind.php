@@ -350,7 +350,7 @@ final class MediaKind extends AbstractHelper
         $depth = 1;
         $pos = $offset;
         $pattern = '/<!--.*?-->|<script\b[^>]*>.*?<\/script\s*>|<div\b[^>]*>|<\/div\s*>/is';
-        while ($depth > 0 && preg_match($pattern, $html, $m, PREG_OFFSET_CAPTURE, $pos)) {
+        while (preg_match($pattern, $html, $m, PREG_OFFSET_CAPTURE, $pos)) {
             [$token, $at] = $m[0];
             $pos = $at + strlen($token);
             $lower = strtolower($token);
