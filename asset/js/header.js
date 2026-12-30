@@ -230,15 +230,17 @@ function initHeader() {
     // Anchor jumps must land below the sticky chrome. NOTE: this same
     // scroll-padding makes Chromium fight the caret when typing into an
     // input that sits INSIDE the sticky header (every keystroke nudges the
-    // page up trying to clear the padding) — so it is zeroed while focus is
-    // within the header (see focusin/focusout below).
+    // page up trying to clear the padding). Only suspend it for text entry:
+    // Firefox and WebKit can jump to a section before the guide link blurs.
     function refreshScrollPadding() {
         document.documentElement.style.scrollPaddingTop = (mainHeader.offsetHeight + 16) + 'px';
     }
 
     if (mainHeader) {
         mainHeader.addEventListener('focusin', (event) => {
-            document.documentElement.style.scrollPaddingTop = '0px';
+            if (event.target.matches('input, textarea') || event.target.isContentEditable) {
+                document.documentElement.style.scrollPaddingTop = '0px';
+            }
             // Tabbing (or Shift+Tabbing) into a masthead that slid away on
             // scroll brings it back, so the focused control is on screen.
             // A click does not: see hasKeyboardFocus().

@@ -126,6 +126,7 @@ test('non-home header keeps the search form and supports accessible expandable s
         assert.equal(toggle.getAttribute('aria-expanded'), 'true');
         assert.equal(toggle.getAttribute('aria-label'), 'Close search');
         assert.equal(document.activeElement, input);
+        assert.equal(document.documentElement.style.scrollPaddingTop, '0px', 'typing avoids caret scroll corrections');
 
         // A prevented Escape (e.g. typeahead popup closing) leaves the search bar open.
         const preventedEsc = new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
@@ -139,6 +140,7 @@ test('non-home header keeps the search form and supports accessible expandable s
         assert.equal(toggle.getAttribute('aria-expanded'), 'false');
         assert.equal(toggle.getAttribute('aria-label'), 'Open search');
         assert.equal(document.activeElement, toggle);
+        assert.equal(document.documentElement.style.scrollPaddingTop, '120px', 'header controls retain the anchor offset');
 
         // Clicking the language switcher (which stops propagation) closes open search.
         toggle.click();

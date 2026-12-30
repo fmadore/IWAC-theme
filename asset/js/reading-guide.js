@@ -86,6 +86,9 @@
         document.fonts?.ready.then(schedule);
         observer?.observe(page);
         if (header) observer?.observe(header);
+        // WebKit can defer the first animation frame until slow images finish.
+        // Position the guide before its first synchronous section measurement.
+        align();
         schedule();
     }
 
@@ -96,6 +99,8 @@
         for (const heading of headings) {
             const link = document.createElement('a');
             link.href = '#' + encodeURIComponent(heading.id);
+            // WebKit on Windows otherwise tabs from the toggle straight to Back to top.
+            link.tabIndex = 0;
             link.textContent = heading.textContent.trim();
             const entry = document.createElement('li');
             entry.append(link);
@@ -444,6 +449,7 @@
         }
 
         syncDisclosure();
+        restoreInitialFragment(page, header);
         sync();
         if (typeof ResizeObserver === 'function') {
             const observer = new ResizeObserver(scheduleSync);
@@ -459,7 +465,7 @@
             initEditorialIndex(page);
         } else {
             initLegacyGuide(page);
+            restoreInitialFragment(page, document.querySelector('.main-header'));
         }
-        restoreInitialFragment(page, document.querySelector('.main-header'));
     });
 })();

@@ -21,6 +21,7 @@ create.
 ### Fixed
 
 - Direct links to essay sections stay aligned as newspaper thumbnails load. Two- and three-document rows also work with the standard Omeka media block.
+- Following a section link with the keyboard keeps the heading visible below the sticky header in Firefox and Safari.
 - Mobile navigation no longer shows fragments of neighbouring labels or carousel captions. Single-document captions are centred with the image.
 
 ## [2.49.0] - 2026-12-30
