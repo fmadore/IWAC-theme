@@ -161,6 +161,25 @@ body.item-set {
         }
     }
 
+    .place-overview.person-dossier {
+        padding: var(--space-4) 0;
+        background: transparent;
+        gap: var(--space-4);
+
+        .person-dossier__portrait-frame {
+            aspect-ratio: 3 / 2;
+
+            img {
+                object-fit: contain;
+                object-position: center;
+            }
+        }
+
+        .person-dossier__portrait {
+            max-inline-size: 9rem;
+        }
+    }
+
     .person-dossier {
         display: grid;
         grid-template-columns: minmax(0, 1fr);

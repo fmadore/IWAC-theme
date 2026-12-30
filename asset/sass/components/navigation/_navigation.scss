@@ -448,6 +448,7 @@
 
     &__scroll {
         overflow-x: auto;
+        scroll-padding-inline: var(--space-6);
         overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
         // Quiet strip — it scrolls by swipe; no chrome scrollbar.
@@ -525,6 +526,11 @@
             margin-bottom: 0;
 
             > a {
+                &.is-clipped:not(:focus) {
+                    opacity: 0;
+                    pointer-events: none;
+                }
+
                 display: block;
                 white-space: nowrap;
                 text-decoration: none;

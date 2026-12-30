@@ -48,6 +48,58 @@ namespace IwacThemeTest {
 
     // ---- Helpers ------------------------------------------------------------
 
+    test('only one previewable place illustration qualifies for the compact viewer', function () {
+        $kind = (new FakeView())->helpers['MediaKind'];
+        $place = new class {
+            public array $files = [];
+            public function media(): array { return $this->files; }
+        };
+        $image = new class {
+            public string $type = 'image/png';
+            public string $preview = '/flag.png';
+            public function mediaType(): string { return $this->type; }
+            public function thumbnailDisplayUrl(string $type): string { return $this->preview; }
+        };
+        same(null, $kind::placeIllustration($place));
+        $place->files = [$image, $image];
+        same(null, $kind::placeIllustration($place));
+        $place->files = [$image];
+        same($image, $kind::placeIllustration($place));
+        $image->type = 'application/pdf';
+        same(null, $kind::placeIllustration($place));
+        $image->type = 'image/png';
+        $image->preview = '';
+        same(null, $kind::placeIllustration($place));
+    });
+
+    test('a place keeps its full viewer below its metadata, while an article opens with the viewer', function () {
+        $view = new FakeView();
+        $record = new class {
+            public string $term = 'dcterms:Location';
+            public function resourceClass(): object { return $this; }
+            public function term(): string { return $this->term; }
+            public function media(): array { return [$this]; }
+            public function mediaType(): string { return 'image/png'; }
+            public function thumbnailDisplayUrl(string $type): string { return '/flag.png'; }
+            public function value(string $term, array $opts = []): array { return []; }
+        };
+        $view->helpers['resourcePageBlocks'] = static fn ($resource, $region = 'main') => new class($region) {
+            public function __construct(private string $region) {}
+            public function hasBlocks(): bool { return $this->region === 'main'; }
+            public function getBlocks(): string {
+                return '<div class="block resource-block block-mirador"><div class="mirador viewer"></div></div><dl></dl>';
+            }
+        };
+        $render = static fn () => $view->render('common/resource-regions.phtml', ['resource' => $record]);
+        $html = $render();
+        check(str_contains($html, 'href="#place-viewer"') && str_contains($html, 'src="/flag.png"'), 'missing place preview');
+        same(1, substr_count($html, 'class="mirador viewer"'));
+        check(strpos($html, '<dl>') < strpos($html, 'id="place-viewer"'), 'viewer displaced the metadata');
+        $record->term = 'bibo:Article';
+        $html = $render();
+        check(!str_contains($html, 'place-viewer') && strpos($html, 'block-mirador') < strpos($html, '<dl>'), 'article order changed');
+    });
+
     test('FrenchSpacing binds high punctuation with a narrow no-break space', function () {
         $fs = (new FakeView())->helpers['FrenchSpacing'];
         $nnbsp = "\u{202F}";

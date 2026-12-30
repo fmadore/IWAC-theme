@@ -107,6 +107,28 @@ final class MediaKind extends AbstractHelper
     }
 
     /**
+     * A single illustration on a place record can sit alongside its summary.
+     * Multiple images, documents and players keep the full viewer first.
+     */
+    public static function placeIllustration(object $resource): ?object
+    {
+        if (!method_exists($resource, 'media')) {
+            return null;
+        }
+        $media = $resource->media();
+        if (!is_array($media) || count($media) !== 1) {
+            return null;
+        }
+        $image = reset($media);
+        if (!is_object($image) || !method_exists($image, 'mediaType')
+            || !str_starts_with(strtolower((string) $image->mediaType()), 'image/')
+            || self::classifyObject($image) !== self::VIEWER || self::portraitUrl($image) === '') {
+            return null;
+        }
+        return $image;
+    }
+
+    /**
      * Pick a compact portrait image media for a person authority record:
      * prefers primaryMedia(), then scans media(), keeping only VIEWER-kind
      * image media that provide a thumbnail URL (never YouTube, web archives,

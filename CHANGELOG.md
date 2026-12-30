@@ -11,6 +11,18 @@ create.
 
 ## [Unreleased]
 
+## [2.50.0] - 2026-12-30
+
+### Changed
+
+- Long reads keep “On this page” and the current section within reach in the sticky header. On mobile, the return button shares that row or the section tabs so it no longer covers the last words of a line.
+- A place with one illustration now opens with a small uncropped image, its attribution and a link to the full viewer. Scanned documents and groups of images keep their original viewer.
+
+### Fixed
+
+- Direct links to essay sections stay aligned as newspaper thumbnails load. Two- and three-document rows also work with the standard Omeka media block.
+- Mobile navigation no longer shows fragments of neighbouring labels or carousel captions. Single-document captions are centred with the image.
+
 ## [2.49.0] - 2026-12-30
 
 ### Added
@@ -571,7 +583,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.49.0...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.50.0...HEAD
+[2.50.0]: https://github.com/fmadore/IWAC-theme/compare/v2.49.0...v2.50.0
 [2.49.0]: https://github.com/fmadore/IWAC-theme/compare/v2.48.1...v2.49.0
 [2.48.1]: https://github.com/fmadore/IWAC-theme/compare/v2.48.0...v2.48.1
 [2.48.0]: https://github.com/fmadore/IWAC-theme/compare/v2.47.2...v2.48.0

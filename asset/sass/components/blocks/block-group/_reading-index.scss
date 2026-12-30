@@ -7,19 +7,16 @@
 // One <nav> and one <ol> serve all four modes without duplicating links:
 //   1. Desktop in-flow margin (>= $lg, inside .editorial-intro): column 1,
 //      spanning all rows — a numbered, hairline-ruled contents list.
-//   2. Desktop floating disclosure (>= $lg, scrolled past intro / standalone
-//      anchor): compact lower-left control opening upward as an opaque panel.
-//   3. Mobile in-flow disclosure (< $lg, inside .editorial-intro): collapsed
+//   2. Mobile in-flow disclosure (< $lg, inside .editorial-intro): collapsed
 //      bar above the intro copy.
-//   4. Standalone fallback (no .editorial-intro): compact disclosure bar
+//   3. Standalone fallback (no .editorial-intro): compact disclosure bar
 //      inserted directly below the plate page head.
+//   4. Masthead disclosure once past the intro, replacing the mobile tabs.
 //
-// Scoped under .blocks[data-editorial] so specificity (0,3,1+) beats
-// _block-group.scss (.block-blockGroup .block-html p/ol) and base button
-// rules regardless of @forward order.
+// The two scopes cover the same nav as it moves between the page and header.
 // ==========================================================================
 
-.blocks[data-editorial] nav.reading-index {
+:is(.blocks[data-editorial], .main-header.has-reading-index) nav.reading-index {
     font-family: $font__body;
     min-width: 0;
 
@@ -235,14 +232,14 @@
 // --------------------------------------------------------------------------
 // In-flow placement: below $lg above intro, and standalone fallback below plate
 // --------------------------------------------------------------------------
-.blocks[data-editorial] .editorial-intro > nav.reading-index {
+.blocks[data-editorial] .editorial-intro > .reading-index-slot {
     @media (max-width: #{$lg - 1px}) {
         max-inline-size: var(--measure-base);
         margin-block: 0 var(--space-6);
     }
 }
 
-.blocks[data-editorial] nav.reading-index.reading-index--standalone {
+.blocks[data-editorial] .reading-index-slot--standalone {
     grid-column: 1 / -1;
     max-inline-size: var(--measure-base);
     margin-block: 0;
@@ -253,97 +250,83 @@
 }
 
 // --------------------------------------------------------------------------
-// Desktop ($lg+): margin contents list in .editorial-intro column 1, and
-// compact lower-left floating disclosure once scrolled past the intro/anchor.
+// Desktop ($lg+): margin contents list in .editorial-intro column 1.
 // --------------------------------------------------------------------------
 @media (min-width: $lg) {
-    .blocks[data-editorial] .editorial-intro > nav.reading-index {
+    .blocks[data-editorial] .editorial-intro > .reading-index-slot {
         grid-column: 1;
         grid-row: 1 / -1;
         align-self: start;
         max-inline-size: none;
         margin-block: 0;
 
-        &:not(.is-floating) {
-            .reading-index__dock {
-                padding-block: var(--space-3) var(--space-2);
-            }
-
-            .reading-index__toggle {
-                display: none;
-            }
-
-            .reading-index__title {
-                display: block;
-            }
-
-            .reading-index__panel {
-                display: block;
-                padding-block: 0;
-                border-block-start: 0;
-            }
-        }
-    }
-
-    .blocks[data-editorial] nav.reading-index.is-floating {
         .reading-index__dock {
-            position: fixed;
-            inset-block-end: var(--space-6);
-            inset-inline-start: var(--space-6);
-            z-index: var(--z-sticky);
-            inline-size: fit-content;
-            max-inline-size: calc(100vw - var(--space-12));
-            padding: 0;
-            border: 0;
+            padding-block: var(--space-3) var(--space-2);
         }
 
         .reading-index__toggle {
-            display: inline-flex;
-            inline-size: auto;
-            padding: var(--space-2) var(--space-4);
-            background: var(--surface);
-            border: 1px solid var(--border-strong);
-            box-shadow: var(--shadow-lg);
-            white-space: nowrap;
-
-            // Anchored at the viewport foot: chevron points up at rest, down when open.
-            &::after {
-                transform: rotate(180deg);
-            }
-
-            &:hover {
-                background: var(--surface-raised);
-                border-color: var(--ink-strong);
-                color: var(--primary);
-            }
-
-            &:active {
-                background: var(--surface-raised);
-                border-color: var(--ink-strong);
-            }
-
-            &[aria-expanded="true"] {
-                background: var(--surface-raised);
-                border-color: var(--ink-strong);
-                color: var(--primary);
-
-                &::after {
-                    transform: rotate(0deg);
-                }
-            }
+            display: none;
         }
 
         .reading-index__title {
+            display: block;
+        }
+
+        .reading-index__panel {
+            display: block;
+            padding-block: 0;
+            border-block-start: 0;
+        }
+    }
+}
+
+.main-header.has-reading-index {
+    @media (max-width: #{$lg - 1px}) {
+        > .section-tabs {
             display: none;
+        }
+    }
+
+    nav.reading-index--docked {
+        border-block-start: 1px solid var(--border-light);
+
+        .reading-index__dock {
+            position: relative;
+            max-inline-size: 1440px;
+            margin-inline: auto;
+            border: 0;
+        }
+
+        .reading-index__row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+        }
+
+        .reading-index__toggle {
+            flex: 1 1 auto;
+            inline-size: auto;
+
+            @media (min-width: $lg) {
+                flex: 0 1 auto;
+                min-block-size: var(--size-control-sm);
+            }
+        }
+
+        .reading-index__toggle-label {
+            flex: 0 1 auto;
+            overflow-wrap: anywhere;
         }
 
         .reading-index__panel {
             position: absolute;
-            inset-block-end: calc(100% + var(--space-2));
-            inset-inline-start: 0;
-            inline-size: min(20rem, calc(100vw - var(--space-12)));
-            max-block-size: min(26rem, calc(100vh - var(--header-height-lg) - var(--space-20)));
-            max-block-size: min(26rem, calc(100dvh - var(--header-height-lg) - var(--space-20)));
+            inset-block-start: 100%;
+            inset-inline-start: var(--space-4);
+            z-index: 1;
+            inline-size: min(24rem, calc(100% - var(--space-8)));
+            max-block-size: min(26rem, calc(100vh - var(--header-height-lg) - var(--space-16)));
+            max-block-size: min(26rem, calc(100dvh - var(--header-height-lg) - var(--space-16)));
             overflow-y: auto;
             overscroll-behavior: contain;
             padding: var(--space-2) var(--space-4);
@@ -351,6 +334,10 @@
             border: 1px solid var(--border-strong);
             border-block-start: 2px solid var(--ink-strong);
             box-shadow: var(--shadow-lg);
+
+            @media (min-width: $md) {
+                inset-inline-start: var(--space-8);
+            }
 
             a:focus-visible {
                 outline: var(--focus-outline);
@@ -364,7 +351,7 @@
 // Forced colours, reduced motion, and print
 // --------------------------------------------------------------------------
 @media (forced-colors: active) {
-    .blocks[data-editorial] nav.reading-index .reading-index__list > li > a[aria-current="location"] {
+    nav.reading-index .reading-index__list > li > a[aria-current="location"] {
         text-decoration: underline;
 
         &::after {
@@ -374,7 +361,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .blocks[data-editorial] nav.reading-index {
+    nav.reading-index {
         .reading-index__toggle,
         .reading-index__toggle::after,
         .reading-index__list > li::before,
@@ -386,8 +373,8 @@
 }
 
 @media print {
-    .blocks[data-editorial] nav.reading-index {
-        display: none !important;
-        min-block-size: 0 !important;
+    .reading-index-slot,
+    nav.reading-index {
+        display: none;
     }
 }

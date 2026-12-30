@@ -36,6 +36,13 @@ if ($mainHasBlocks && $leftSidebarHasBlocks && $rightSidebarHasBlocks) {
 // on demand).
 $typeName = $this->plugin('TypeName');
 $isPerson = $typeName::isPerson($resource);
+$isPlace = $typeName::classTerm($resource) === 'dcterms:Location';
+$placeImage = null;
+if ($isPlace) {
+    $mediaKind = $this->plugin('MediaKind');
+    $placeImage = $mediaKind::placeIllustration($resource);
+}
+$compact = $isPerson || $placeImage !== null;
 
 $personSummary = null;
 $personPortrait = null;
@@ -45,7 +52,7 @@ $rvContext = null;
 $rvHelper = null;
 $omittedDescription = false;
 
-if ($isPerson) {
+if ($compact) {
     $translate = $this->plugin('translate');
     $escape = $this->plugin('escapeHtml');
     $escapeAttr = $this->plugin('escapeHtmlAttr');
@@ -54,7 +61,7 @@ if ($isPerson) {
     $personSummary = $rvHelper::personSummary($resource, $rvContext['siteLang'], $rvContext['filterLocale']);
 
     $mediaKind = $this->plugin('MediaKind');
-    $portraitObj = $mediaKind::portraitMedia($resource);
+    $portraitObj = $placeImage ?? $mediaKind::portraitMedia($resource);
     if ($portraitObj !== null) {
         $rightsBadge = $this->plugin('RightsBadge');
         $personPortrait = [
@@ -81,7 +88,7 @@ try {
     }
 }
 
-if ($isPerson) {
+if ($compact) {
     $lrPaging = $this->plugin('LinkedResourcesPaging');
     $linkedSummary = $lrPaging::renderedSummary($leftHtml . "\n" . $mainHtml . "\n" . $rightHtml);
     if ($personPortrait !== null && $mainHtml !== '') {
@@ -92,15 +99,19 @@ if ($isPerson) {
 }
 
 $hasDossierBody = $personSummary !== null || $linkedSummary !== null;
-$showPersonDossier = $isPerson && ($personPortrait !== null || $hasDossierBody);
+$showPersonDossier = $compact && ($personPortrait !== null || $hasDossierBody);
+$viewerId = $isPlace ? 'place-viewer' : 'person-viewer';
 ?>
 <?php if ($showPersonDossier): ?>
 <?php
     $dossierClasses = 'person-dossier' . ($personPortrait !== null && $hasDossierBody ? ' person-dossier--with-portrait' : '');
-    $portraitHref = $personViewerHtml !== '' ? '#person-viewer' : ($personPortrait['pageUrl'] ?? '');
+    if ($isPlace) {
+        $dossierClasses .= ' place-overview';
+    }
+    $portraitHref = $personViewerHtml !== '' ? '#' . $viewerId : ($personPortrait['pageUrl'] ?? '');
     $portraitActionLabel = $personViewerHtml !== '' ? $translate('Open image viewer') : $translate('View full image');
 ?>
-<section class="<?php echo $dossierClasses; ?>" aria-label="<?php echo $escapeAttr($translate('Biographical overview')); ?>">
+<section class="<?php echo $dossierClasses; ?>" aria-label="<?php echo $escapeAttr($isPlace ? $typeName($resource) : $translate('Biographical overview')); ?>">
     <?php if ($personPortrait !== null): ?>
         <figure class="person-dossier__portrait">
             <?php if ($portraitHref !== ''): ?>
@@ -208,8 +219,8 @@ $showPersonDossier = $isPerson && ($personPortrait !== null || $hasDossierBody);
             <div class="metadata">
                 <?php echo $mainHtml; ?>
                 <?php if ($personViewerHtml !== ''): ?>
-                    <section id="person-viewer" class="person-viewer" aria-labelledby="person-viewer-heading">
-                        <h2 id="person-viewer-heading" class="person-viewer__heading"><?php echo $escape($translate('Image viewer')); ?></h2>
+                    <section id="<?php echo $viewerId; ?>" class="person-viewer" aria-labelledby="<?php echo $viewerId; ?>-heading">
+                        <h2 id="<?php echo $viewerId; ?>-heading" class="person-viewer__heading"><?php echo $escape($translate('Image viewer')); ?></h2>
                         <?php echo $personViewerHtml; ?>
                     </section>
                 <?php endif; ?>

@@ -455,6 +455,13 @@
         }
     }
 
+    // At a fractional snap point, reveal the next image but keep its caption
+    // for the next stop. A keyboard focus always brings the caption back.
+    .carousel__slide.is-peeking:not(:focus-within) .carousel__text {
+        opacity: 0;
+        pointer-events: none;
+    }
+
     // 1 slide: single large uncropped archival illustration with its existing
     // caption or title, and no scroll or redundant navigation even on mobile.
     .carousel:has(> .carousel__track > .carousel__slide:only-child) {
@@ -482,7 +489,7 @@
             inline-size: 100%;
             min-inline-size: 0;
             scroll-snap-align: none;
-            text-align: start;
+            text-align: center;
             overflow-wrap: break-word;
         }
 
@@ -507,6 +514,7 @@
 
         .carousel__text {
             max-inline-size: var(--measure-base);
+            margin-inline: auto;
         }
     }
 

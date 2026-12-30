@@ -24,6 +24,7 @@
 		'.main-header__utilities',
 		'.main-navigation',
 		'.section-tabs',
+		'.reading-index--docked',
 	].join(', ');
 
 	const FOCUSABLE_SELECTOR = [
@@ -310,20 +311,37 @@
 		const EPSILON = 2;
 		let userScrolled = false;
 		let scrollTicking = false;
+		const links = [...scroller.querySelectorAll('.navigation > li > a')];
 
 		function isRtl() {
 			return Boolean(window.getComputedStyle && window.getComputedStyle(scroller).direction === 'rtl');
 		}
 
 		function syncOverflow() {
+			if (!scroller.clientWidth) return;
 			const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
 			if (maxScroll <= EPSILON) {
 				tabsNav.classList.remove('has-overflow-start', 'has-overflow-end');
+				links.forEach(link => link.classList.remove('is-clipped'));
 				return;
 			}
 			const offset = isRtl() ? Math.abs(scroller.scrollLeft) : scroller.scrollLeft;
 			tabsNav.classList.toggle('has-overflow-start', offset > EPSILON);
 			tabsNav.classList.toggle('has-overflow-end', offset < maxScroll - EPSILON);
+
+			// A cue must never cut through the middle of a label. Allow the
+			// padding to sit underneath, and leave the full hit area for focus.
+			const edge = scroller.getBoundingClientRect();
+			const start = tabsNav.querySelector('.section-tabs__cue--start')?.offsetWidth || 0;
+			const end = tabsNav.querySelector('.section-tabs__cue--end')?.offsetWidth || 0;
+			const left = edge.left + (isRtl() ? end : start);
+			const right = edge.right - (isRtl() ? start : end);
+			for (const link of links) {
+				const box = link.getBoundingClientRect();
+				const padding = parseFloat(getComputedStyle(link).paddingLeft) || 0;
+				link.classList.toggle('is-clipped', box.left + padding < left - EPSILON
+					|| box.right - padding > right + EPSILON);
+			}
 		}
 
 		function revealActiveTab() {
@@ -362,7 +380,18 @@
 			});
 		}, { passive: true });
 
-		window.addEventListener('resize', IWACUtils.debounce(syncOverflow, 150));
+		scroller.addEventListener('focusin', ({ target }) => {
+			if (!links.includes(target)) return;
+			const edge = scroller.getBoundingClientRect();
+			const box = target.getBoundingClientRect();
+			if (box.left < edge.left + 24 || box.right > edge.right - 24) {
+				scroller.scrollLeft += (box.left + box.right - edge.left - edge.right) / 2;
+				syncOverflow();
+			}
+		});
+		const refresh = () => userScrolled ? syncOverflow() : revealActiveTab();
+		window.addEventListener('resize', IWACUtils.debounce(refresh, 150));
+		if (window.ResizeObserver) new ResizeObserver(refresh).observe(scroller);
 		desktopNavigation.addEventListener('change', (event) => {
 			if (!event.matches) {
 				if (!userScrolled) revealActiveTab();

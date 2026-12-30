@@ -303,6 +303,14 @@ function initHeader() {
         }
     }
 
+    // The reading guide can dock without a viewport resize.
+    if (mainHeader && window.ResizeObserver) {
+        new ResizeObserver(() => {
+            if (!mainHeader.contains(document.activeElement)) refreshScrollPadding();
+            syncMenuDrawer();
+        }).observe(mainHeader);
+    }
+
     // Initial header sync. Must stay LAST: onResize() reaches through onScroll
     // into syncMenuDrawer, so every `let` above has to be past its temporal
     // dead zone before it runs. Only the `function` declarations hoist.

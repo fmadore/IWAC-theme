@@ -13,8 +13,8 @@ async function openEssay(page, locale) {
         const group = (html) => `<div class="block block-blockGroup block-group-grid grid-span-12">${html}</div>`;
         const intro = '<div class="block block-html grid-span-12 grid-position-auto"><p>Introduction</p></div>';
         const continuation = '<div class="block block-html grid-span-12 grid-position-auto"><h3>Alif</h3><p>Suite.</p></div>';
-        const media = '<div class="block block-media"><div class="media-embed layout-horizontal attachment-count-2">'
-            + '<div class="item resource">A</div><div class="item resource">B</div></div></div>';
+        const media = '<div class="block block-media"><div class="media-embed layout-horizontal media-display-thumbnail multiple-attachments">'
+            + '<div class="item resource"><a><img alt=""></a></div><div class="item resource">B</div></div></div>';
         grid.innerHTML = group(intro) + group(section('Presse') + media + continuation)
             + group(section('Documents') + '<div class="block-carousel"></div>' + section('Sources'))
             + group(section('Archives') + '<aside><h2>Widget</h2></aside>');
@@ -37,10 +37,32 @@ test('editorial prose keeps its measure through nested groups and media, with eq
     await expect(page.locator('.block-html > h3')).toHaveCSS('font-size', '24px');
     await expect(page.locator('.block-carousel')).toBeHidden();
     const gallery = page.locator('.media-embed');
+    const plate = await gallery.locator('img').boundingBox();
+    expect(plate.height).toBeGreaterThan(200);
+    await expect(gallery.locator('img')).toHaveCSS('object-fit', 'contain');
     const row = await gallery.boundingBox();
     const last = await gallery.locator('.item').last().boundingBox();
     expect(last.width).toBeGreaterThan(row.width * 0.45);
     expect(Math.abs(last.x + last.width - row.x - row.width)).toBeLessThan(1);
+});
+
+test('mobile captions follow the visible plate and the return button stays off the text', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await openFixture(page, 'page-about.en');
+    const slides = page.locator('[data-carousel-slide]');
+    await expect(slides.nth(1).locator('.carousel__text')).toHaveCSS('opacity', '0');
+    await page.locator('[data-carousel-next]').click();
+    await expect(slides.nth(1).locator('.carousel__text')).toHaveCSS('opacity', '1');
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect(page.locator('.section-tabs > #back-to-top')).toBeInViewport();
+    const clipped = await page.locator('.section-tabs__scroll').evaluate(el => {
+        const edge = el.getBoundingClientRect();
+        return [...el.querySelectorAll('.navigation > li > a')].filter(a => {
+            const box = a.getBoundingClientRect();
+            return getComputedStyle(a).opacity === '1' && (box.left + 12 < edge.left || box.right - 12 > edge.right);
+        }).length;
+    });
+    expect(clipped).toBe(0);
 });
 
 test('the guide indexes only prose, follows the reader and folds on phones', async ({ page }) => {

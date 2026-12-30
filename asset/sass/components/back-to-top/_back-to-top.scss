@@ -60,3 +60,43 @@
         transform: none;
     }
 }
+
+.main-navigation__container,
+.section-tabs,
+.reading-index__row {
+    > .back-to-top {
+        position: static;
+        flex: none;
+        border: 0;
+        border-inline-start: var(--panel-border);
+        box-shadow: none;
+        transition: none;
+        transform: none;
+    }
+}
+
+@media screen and (min-width: $lg) {
+    .main-navigation__container:has(> .back-to-top) {
+        display: flex;
+        justify-content: space-between;
+
+        > .back-to-top {
+            height: auto;
+        }
+    }
+}
+
+.section-tabs:has(> .back-to-top) {
+    padding-inline-end: var(--size-control-lg);
+
+    > .back-to-top {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        height: 100%;
+    }
+
+    .section-tabs__cue--end {
+        inset-inline-end: var(--size-control-lg);
+    }
+}

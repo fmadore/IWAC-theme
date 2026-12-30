@@ -66,6 +66,16 @@
             return;
         }
 
+        if (window.IntersectionObserver && slides.length > 1 && root.closest('[data-editorial]')) {
+            var visibility = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    entry.target.classList.toggle('is-peeking',
+                        entry.intersectionRect.width < entry.boundingClientRect.width * 0.8);
+                });
+            }, { root: track, threshold: [0, 0.8, 1] });
+            slides.forEach(function (slide) { visibility.observe(slide); });
+        }
+
         var nav = root.querySelector('[data-carousel-nav]');
         var counter = root.querySelector('[data-carousel-counter]');
         var rule = root.querySelector('[data-carousel-rule]');
