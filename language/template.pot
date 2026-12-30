@@ -424,7 +424,7 @@ msgstr ""
 msgid "Oldest first"
 msgstr ""
 
-#: view/omeka/site/page/show.phtml:50
+#: view/omeka/site/page/show.phtml:53
 msgid "On this page"
 msgstr ""
 
@@ -460,7 +460,7 @@ msgstr ""
 msgid "Pages"
 msgstr ""
 
-#: view/omeka/site/page/show.phtml:45
+#: view/omeka/site/page/show.phtml:48
 msgid "Pages in this section"
 msgstr ""
 

@@ -3413,9 +3413,23 @@ namespace IwacThemeTest {
 
     // ---- PageHead: the plate page head of section pages -----------------------
 
+    test('the exhibition and essay layout follows both sites and leaves their indexes alone', function () {
+        $head = \OmekaTheme\Helper\PageHead::class;
+        foreach (['about', 'a-propos', 'why_newspapers', 'journaux', 'integrisme-cote-d-ivoire',
+            'hajj-bf', 'hadj-bf', 'student-activism-bf', 'militantisme-islamique-etudiant',
+            'secularism', 'laicite', 'albani-zaria-sermons', 'sermons-albani-zaria'] as $slug) {
+            check($head::isEditorial($slug), "missing editorial page $slug");
+        }
+        foreach (['', 'home', 'exhibits', 'expositions', 'explore', 'team', 'about-extra'] as $slug) {
+            check(!$head::isEditorial($slug), "unexpected editorial page $slug");
+        }
+    });
+
     test('only long pages with editorial blocks offer a reading guide', function () {
         $head = \OmekaTheme\Helper\PageHead::class;
         $section = '<div class="block-html"><h2>Section</h2></div>';
+        check($head::needsGuide($section . $section, true), 'short editorial guide missing');
+        check(!$head::needsGuide($section, true), 'a single section has no guide');
         check($head::needsGuide(str_repeat($section, 4)), 'unexpected reading guide eligibility');
         check(!$head::needsGuide(str_repeat($section, 3)), 'unexpected reading guide eligibility');
         check(!$head::needsGuide(str_repeat('<h2>Chart</h2>', 5)), 'unexpected reading guide eligibility');

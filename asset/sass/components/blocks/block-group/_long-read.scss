@@ -1,0 +1,178 @@
+@use "../../../abstracts/abstracts" as *;
+
+// An essay's measure and left edge survive changes of Omeka block.
+// Only automatic full-width text and paired illustrations participate.
+// Embedded charts and explicit grid placements keep their own tracks.
+$measure: 47.5rem;
+$rail: max(15rem, 24%);
+$copy: ".block-html.grid-position-auto.grid-span-12:not(:where(.block-group-grid[class*='grid-span-']:not(.grid-span-12) *))";
+
+@mixin reading-text {
+    font-family: var(--font-serif-text);
+    font-size: var(--text-base);
+    line-height: $font__base-line-height;
+    overflow-wrap: anywhere;
+
+    @media (min-width: $lg) {
+        font-size: var(--text-lg);
+    }
+
+    a {
+        font-weight: inherit;
+        text-decoration-thickness: 1px;
+    }
+}
+
+.blocks[data-editorial] {
+    #{$copy},
+    .block-asset + .block-html.grid-position-auto:is(.grid-span-9, .grid-span-10) {
+        :is(p, li, blockquote):not(:where(nav *)) {
+            @include reading-text;
+
+            max-inline-size: $measure;
+        }
+
+        p:not(:where(nav *)) {
+            margin-block: 0 var(--space-4);
+        }
+
+        blockquote {
+            display: block;
+            margin-inline: var(--space-5);
+        }
+
+        h3 {
+            max-inline-size: $measure;
+            font-size: var(--text-xl);
+            line-height: var(--line-height-tight);
+            margin-block: var(--space-6) var(--space-3);
+            text-wrap: balance;
+        }
+    }
+
+    // Same weight for a paragraph after a plate as for one after a heading.
+    #{$copy} > p:first-of-type {
+        @include reading-text;
+    }
+
+    #{$copy} > h3:first-child {
+        border-block-start: var(--panel-border);
+        padding-block-start: var(--space-5);
+        margin-block-start: 0;
+    }
+
+    .block-pageTitle + #{$copy},
+    .block-pageTitle + .block-blockGroup > #{$copy}:first-child {
+        > p:first-child,
+        > .editorial-copy > p:first-child {
+            font-size: var(--text-lg);
+            line-height: var(--line-height-normal);
+            color: var(--ink-strong);
+
+            @media (min-width: $lg) {
+                font-size: var(--text-xl);
+            }
+        }
+    }
+
+    @media (min-width: $lg) {
+        #{$copy} > .prose-split,
+        .block-group-grid > #{$copy}:has(+ .block-asset) > .prose-split:only-child,
+        .editorial-intro,
+        .iwac-vis-block-header:has(> .iwac-vis-block-header__desc) {
+            display: grid;
+            grid-template-columns: $rail minmax(0, $measure);
+            column-gap: var(--space-10);
+            align-items: start;
+        }
+
+        .editorial-copy {
+            grid-column: 2;
+            grid-row: 1;
+            min-width: 0;
+        }
+
+        // About pairs photographs with text in both 2+10 and 3+9 rows.
+        // Keep the full width for section introductions and continuations.
+        .block-group-grid.grid-span-12:has(> .block-asset + .block-html):not(:has(> .block:not(
+            .block-asset.grid-position-auto:is(.grid-span-2, .grid-span-3),
+            .block-html.grid-position-auto:is(.grid-span-9, .grid-span-10, .grid-span-12)
+        ))) {
+            grid-template-columns: $rail minmax(0, 1fr);
+            column-gap: var(--space-10);
+
+            > .block-html.grid-span-12 {
+                grid-column: 1 / -1;
+            }
+
+            > .block-asset {
+                grid-column: 1;
+
+                &.grid-span-2 .asset {
+                    max-inline-size: 12rem;
+                }
+            }
+
+            > .block-html:is(.grid-span-9, .grid-span-10) {
+                grid-column: 2;
+                max-inline-size: $measure;
+            }
+        }
+
+        // Also works before JS loads and when the guide is unavailable.
+        #{$copy}:not(:has(h2, figure, table, iframe, img, video, .editorial-copy)) {
+            > :is(p, h3, h4, ul, ol, blockquote, div:has(> p)) {
+                margin-inline-start: calc(#{$rail} + var(--space-10));
+                max-inline-size: $measure;
+            }
+        }
+
+        // A related-exhibition link follows the description in the same
+        // column. The controls and the chart below keep the whole grid.
+        .iwac-vis-block-header:has(> .iwac-vis-block-header__desc) {
+            > .iwac-vis-block-header__title {
+                margin: 0;
+                font-size: var(--text-xl);
+                text-wrap: balance;
+            }
+
+            > :not(.iwac-vis-block-header__title) {
+                grid-column: 2;
+            }
+        }
+    }
+
+    // The narrative passages belong to the same exhibition as the essay.
+    // Leave chart labels, navigation, captions and source lists in Public Sans.
+    .iwac-vis-timeline__prose,
+    .iwac-vis-timeline__prose p,
+    .iwac-vis-albani__lead,
+    .iwac-vis-pipeline__lede,
+    .iwac-vis-block-header .iwac-vis-block-header__desc {
+        @include reading-text;
+
+        max-inline-size: $measure;
+    }
+
+    // Omeka's horizontal media block is separate from Item Carousel.
+    // Match its important grid override, filling only the occupied tracks.
+    .block-media .media-embed.layout-horizontal {
+        @media (min-width: $sm) {
+            &.attachment-count-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        @media (min-width: $md) {
+            &.attachment-count-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            }
+        }
+
+        > .item:only-child {
+            grid-column: 1 / -1;
+            justify-self: center;
+            max-inline-size: $measure;
+        }
+    }
+}

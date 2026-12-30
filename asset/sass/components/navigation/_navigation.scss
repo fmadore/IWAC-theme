@@ -192,6 +192,10 @@
                 // asks for 24; the padding-only box was 21×21) while the
                 // chevron stays 12px, centred: 8px after the label, where it
                 // always sat.
+                // Keep the button box neutral, borderless, unshaded and
+                // transition-free across rest, hover, mouse focus and active
+                // states so base `_buttons.scss` quiet-button fills/borders
+                // never flash or interpolate around the chevron.
                 button {
                     display: inline-flex;
                     align-items: center;
@@ -199,14 +203,20 @@
                     align-self: center;
                     min-inline-size: var(--size-control-xs);
                     min-block-size: var(--size-control-xs);
-                    background-color: transparent;
-                    border: none;
+                    -webkit-appearance: none;
+                    appearance: none;
+                    -webkit-tap-highlight-color: transparent;
+                    background: transparent;
+                    border: 0 none transparent;
+                    outline-width: 0;
+                    border-radius: var(--radius-sm);
+                    color: inherit;
                     line-height: 1;
                     padding: var(--space-1);
                     margin-inline-start: 0;
                     box-shadow: none;
                     cursor: pointer;
-                    transition: transform var(--transition-fast);
+                    transition: none;
 
                     &::after {
                         @include icon-mask("../img/chevron-down.svg", ButtonText);
@@ -215,18 +225,30 @@
                         width: var(--text-xs);
                         height: var(--text-xs);
                         color: var(--muted);
-                        transition: color var(--transition-fast), transform var(--transition-fast);
+                        // Keep the mask on its pixel grid when the panel opens.
+                        transition: color var(--transition-fast);
                     }
 
-                    &:hover {
+                    &:hover,
+                    &:focus,
+                    &:active,
+                    &:focus-visible {
                         background: transparent;
-                        transform: none;
+                        border: 0 none transparent;
                         box-shadow: none;
-
-                        &::after {
-                            color: var(--primary);
-                        }
+                        color: inherit;
+                        transform: none;
                     }
+
+                    &:hover::after {
+                        color: var(--primary);
+                    }
+
+                    &:focus:not(:focus-visible) {
+                        outline-style: none;
+                    }
+
+                    @include focus-ring;
                 }
 
                 // Rotate chevron when menu is open

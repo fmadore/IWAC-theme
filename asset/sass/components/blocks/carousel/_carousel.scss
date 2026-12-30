@@ -394,6 +394,229 @@
 }
 
 // --------------------------------------------------------------------------
+// Editorial long-read treatment (.blocks[data-editorial])
+//
+// Long-read pages mix single archival illustrations, pairs, triads and longer
+// runs in Item Carousel blocks, plus occasional empty wrappers left behind by
+// removed attachments. Everything here is scoped to `.blocks[data-editorial]`
+// so standard pages keep their existing layout.
+//
+// Count detection uses `:has()` on the rendered `.carousel__slide` elements so
+// no PHP override is needed. Column overrides rewrite the derived
+// `--carousel-per` custom property (and track/slide layout for static 1/2/3
+// figures) rather than the inline `--carousel-per-xs/-sm/-lg` variables, so
+// they win without `!important` while keeping carousel.js's overflow check,
+// arrows, counter and progress rule working whenever slides actually overflow.
+// --------------------------------------------------------------------------
+.blocks[data-editorial] {
+    // 0 slides: hide empty carousel wrappers and any block group (including
+    // nested groups) whose only block descendants are empty carousels, leaving
+    // no stray section rule, margin or grid gap behind.
+    .block-carousel:not(:has(.carousel__slide)),
+    .carousel:not(:has(.carousel__slide)),
+    .block-blockGroup:has(.block-carousel):not(:has(.carousel__slide)):not(:has(.block:not(.block-carousel):not(.block-blockGroup))) {
+        display: none;
+    }
+
+    // Inside block groups, drop the standalone bottom margin so the group's
+    // grid row-gap (desktop) or stacked block margin (mobile) owns the rhythm.
+    .block-blockGroup {
+        .block-carousel:last-child,
+        &.block-group-grid > .block-carousel {
+            margin-block-end: 0;
+        }
+
+        // On stacked phones, a hidden leading empty carousel (or empty nested
+        // carousel group) must not push down the first visible sibling.
+        &.block-group-grid {
+            @media (max-width: #{$md - 1px}) {
+                > .block-carousel:first-child:not(:has(.carousel__slide)) + .block,
+                > .block-blockGroup:first-child:has(.block-carousel):not(:has(.carousel__slide)):not(:has(.block:not(.block-carousel):not(.block-blockGroup))) + .block {
+                    margin-block-start: 0;
+                }
+            }
+        }
+    }
+
+    // Focus ring when a titleless slide makes the plate link the only stop.
+    .carousel__plate:focus-visible {
+        outline: var(--focus-outline);
+        outline-offset: 2px;
+    }
+
+    // Collapse the control bar (and the opening rule glued to it) whenever a
+    // block has neither a heading nor visible overflow controls, so static
+    // editorial plates carry no empty bar padding above them.
+    .carousel:not(:has(.carousel__heading)):not(:has([data-carousel-nav]:not([hidden]))):not(:has([data-carousel-counter]:not([hidden]))) {
+        border-block-start: 0;
+
+        > .carousel__bar {
+            display: none;
+        }
+    }
+
+    // 1 slide: single large uncropped archival illustration with its existing
+    // caption or title, and no scroll or redundant navigation even on mobile.
+    .carousel:has(> .carousel__track > .carousel__slide:only-child) {
+        --carousel-per: 1;
+
+        &:not(:has(.carousel__heading)) {
+            border-block-start: 0;
+        }
+
+        > .carousel__bar:not(:has(.carousel__heading)),
+        .carousel__nav,
+        .carousel__counter,
+        .carousel__rule {
+            display: none;
+        }
+
+        > .carousel__track {
+            display: block;
+            overflow: visible;
+            scroll-snap-type: none;
+            overscroll-behavior-x: auto;
+        }
+
+        .carousel__slide {
+            inline-size: 100%;
+            min-inline-size: 0;
+            scroll-snap-align: none;
+            text-align: start;
+            overflow-wrap: break-word;
+        }
+
+        .carousel__plate {
+            block-size: auto;
+            padding: var(--space-3);
+
+            @media (min-width: $md) {
+                padding: var(--space-5);
+            }
+
+            img {
+                inline-size: auto;
+                block-size: auto;
+                max-inline-size: 100%;
+                max-block-size: min(72vh, 40rem);
+                // Override inline --carousel-fit directly so a single archival
+                // illustration stays uncropped even under "Fill entire slide".
+                object-fit: contain;
+            }
+        }
+
+        .carousel__text {
+            max-inline-size: var(--measure-base);
+        }
+    }
+
+    // 2 slides: swipeable on phones, balanced equal diptych from $sm upward.
+    .carousel:has(> .carousel__track > .carousel__slide:nth-child(2):last-child) {
+        --carousel-per: 1.2;
+
+        @media screen and (min-width: $sm) {
+            --carousel-per: 2;
+            --carousel-plate-h: 15rem;
+
+            &:not(:has(.carousel__heading)) {
+                border-block-start: 0;
+            }
+
+            > .carousel__bar:not(:has(.carousel__heading)),
+            .carousel__nav,
+            .carousel__counter,
+            .carousel__rule {
+                display: none;
+            }
+
+            > .carousel__track {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                overflow: visible;
+                scroll-snap-type: none;
+                overscroll-behavior-x: auto;
+            }
+
+            .carousel__slide {
+                inline-size: auto;
+                min-inline-size: 0;
+                scroll-snap-align: none;
+                overflow-wrap: break-word;
+            }
+        }
+
+        @media screen and (min-width: $md) {
+            --carousel-gap: var(--space-5);
+            --carousel-plate-h: 18rem;
+        }
+
+        @media screen and (min-width: $lg) {
+            --carousel-gap: var(--space-6);
+            --carousel-plate-h: 21rem;
+        }
+    }
+
+    // 3 slides: swipeable on phones (1.2) and tablets (2), equal triptych on
+    // desktop ($lg+).
+    .carousel:has(> .carousel__track > .carousel__slide:nth-child(3):last-child) {
+        --carousel-per: 1.2;
+
+        @media screen and (min-width: $sm) {
+            --carousel-per: 2;
+        }
+
+        @media screen and (min-width: $lg) {
+            --carousel-per: 3;
+            --carousel-gap: var(--space-6);
+            --carousel-plate-h: 16rem;
+
+            &:not(:has(.carousel__heading)) {
+                border-block-start: 0;
+            }
+
+            > .carousel__bar:not(:has(.carousel__heading)),
+            .carousel__nav,
+            .carousel__counter,
+            .carousel__rule {
+                display: none;
+            }
+
+            > .carousel__track {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                overflow: visible;
+                scroll-snap-type: none;
+                overscroll-behavior-x: auto;
+            }
+
+            .carousel__slide {
+                inline-size: auto;
+                min-inline-size: 0;
+                scroll-snap-align: none;
+                overflow-wrap: break-word;
+            }
+        }
+    }
+
+    // 4+ slides: cap at 3 columns on desktop (2 on tablet, 1.2 on phones) so
+    // an admin setting of 4+ per slide still overflows into a true carousel
+    // with existing navigation, counter, progress rule and mobile swipe.
+    .carousel:has(> .carousel__track > .carousel__slide:nth-child(4)) {
+        --carousel-per: min(var(--carousel-per-xs, 1.2), 1.2);
+
+        @media (min-width: $sm) {
+            --carousel-per: min(var(--carousel-per-sm, 2), 2);
+        }
+
+        @media (min-width: $lg) {
+            --carousel-per: min(var(--carousel-per-lg, 3), 3);
+            --carousel-gap: var(--space-6);
+            --carousel-plate-h: 16rem;
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
 // Print — a carousel has no reader on paper. Unfold the run into a plain
 // column so a printed page carries every plate rather than the first three.
 // --------------------------------------------------------------------------

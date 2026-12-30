@@ -1,0 +1,393 @@
+@use "../../../abstracts/abstracts" as *;
+
+// ==========================================================================
+// Editorial reading index (<nav class="reading-index">)
+//
+// Inserted by asset/js/reading-guide.js on .blocks[data-editorial][data-reading-guide].
+// One <nav> and one <ol> serve all four modes without duplicating links:
+//   1. Desktop in-flow margin (>= $lg, inside .editorial-intro): column 1,
+//      spanning all rows — a numbered, hairline-ruled contents list.
+//   2. Desktop floating disclosure (>= $lg, scrolled past intro / standalone
+//      anchor): compact lower-left control opening upward as an opaque panel.
+//   3. Mobile in-flow disclosure (< $lg, inside .editorial-intro): collapsed
+//      bar above the intro copy.
+//   4. Standalone fallback (no .editorial-intro): compact disclosure bar
+//      inserted directly below the plate page head.
+//
+// Scoped under .blocks[data-editorial] so specificity (0,3,1+) beats
+// _block-group.scss (.block-blockGroup .block-html p/ol) and base button
+// rules regardless of @forward order.
+// ==========================================================================
+
+.blocks[data-editorial] nav.reading-index {
+    font-family: $font__body;
+    min-width: 0;
+
+    .reading-index__dock {
+        border-block-start: 2px solid var(--ink-strong);
+        border-block-end: 1px solid var(--border);
+    }
+
+    .reading-index__toggle {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        inline-size: 100%;
+        min-block-size: var(--size-control-lg);
+        padding: var(--space-2) 0;
+        background: transparent;
+        border: 0;
+        border-radius: var(--radius-sm);
+        box-shadow: none;
+        font-family: $font__body;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        line-height: var(--line-height-snug);
+        letter-spacing: var(--tracking-normal);
+        color: var(--ink-strong);
+        text-align: start;
+        cursor: pointer;
+        transition:
+            color var(--transition-fast),
+            background-color var(--transition-fast),
+            border-color var(--transition-fast);
+
+        &::after {
+            @include icon-mask("../img/chevron-down.svg", ButtonText);
+            content: "";
+            inline-size: 0.9em;
+            block-size: 0.9em;
+            flex-shrink: 0;
+            color: var(--ink-light);
+            transition:
+                transform var(--transition-fast),
+                color var(--transition-fast);
+        }
+
+        &:hover {
+            background: transparent;
+            border-color: transparent;
+            color: var(--primary);
+
+            &::after {
+                color: var(--primary);
+            }
+        }
+
+        &:active {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        &[aria-expanded="true"] {
+            color: var(--primary);
+
+            &::after {
+                transform: rotate(180deg);
+                color: var(--primary);
+            }
+        }
+
+        @include focus-ring;
+    }
+
+    .reading-index__toggle-label {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .reading-index__toggle-progress {
+        flex-shrink: 0;
+        font-size: var(--text-xs);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        color: var(--muted);
+    }
+
+    .reading-index__toggle-current {
+        color: var(--primary);
+    }
+
+    .reading-index__title {
+        display: none;
+        max-inline-size: none;
+        margin: 0 0 var(--space-3);
+        font-family: $font__body;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        line-height: var(--line-height-snug);
+        letter-spacing: var(--tracking-normal);
+        color: var(--ink-strong);
+    }
+
+    .reading-index__panel {
+        padding-block: var(--space-1) var(--space-2);
+        border-block-start: 1px solid var(--border-light);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .reading-index__list {
+        counter-reset: reading-index;
+        list-style: none;
+        max-inline-size: none;
+        margin: 0;
+        padding: 0;
+
+        > li {
+            counter-increment: reading-index;
+            display: grid;
+            grid-template-columns: 1.5rem minmax(0, 1fr);
+            column-gap: var(--space-2);
+            align-items: baseline;
+            margin: 0;
+            padding: 0;
+            border-block-start: 1px solid var(--border-light);
+
+            &:first-child {
+                border-block-start: 0;
+            }
+
+            &::before {
+                content: counter(reading-index, decimal-leading-zero);
+                padding-block: var(--space-2);
+                font-family: $font__body;
+                font-size: var(--text-xs);
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+                line-height: 1;
+                color: var(--muted);
+                transition: color var(--transition-fast);
+            }
+
+            &:has(> a:hover)::before,
+            &:has(> a:focus-visible)::before,
+            &:has(> a[aria-current="location"])::before {
+                color: var(--primary);
+            }
+
+            > a {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: var(--space-2);
+                min-width: 0;
+                padding-block: var(--space-2);
+                font-family: $font__body;
+                font-size: var(--text-sm);
+                font-weight: 500;
+                line-height: var(--line-height-snug);
+                color: var(--ink);
+                text-decoration: none;
+                overflow-wrap: break-word;
+                transition: color var(--transition-fast);
+
+                // Reserve the active dot slot so scroll updates never re-wrap lines.
+                &::after {
+                    content: "";
+                    flex-shrink: 0;
+                    align-self: start;
+                    inline-size: 0.375rem;
+                    block-size: 0.375rem;
+                    margin-block-start: 0.5em;
+                    border-radius: var(--radius-full);
+                    background-color: var(--primary);
+                    opacity: 0;
+                    transition: opacity var(--transition-fast);
+                }
+
+                &:visited {
+                    color: var(--ink-light);
+                }
+
+                &:hover {
+                    color: var(--primary);
+                    text-decoration: underline;
+                    text-decoration-color: var(--primary);
+                    text-decoration-thickness: 0.09em;
+                    text-underline-offset: 0.2em;
+                }
+
+                &:visited:hover {
+                    color: var(--primary-hover);
+                    text-decoration-color: var(--primary-hover);
+                }
+
+                &[aria-current="location"],
+                &[aria-current="location"]:visited {
+                    color: var(--primary);
+                    font-weight: 600;
+
+                    &::after {
+                        opacity: 1;
+                    }
+                }
+
+                @include focus-ring;
+            }
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
+// In-flow placement: below $lg above intro, and standalone fallback below plate
+// --------------------------------------------------------------------------
+.blocks[data-editorial] .editorial-intro > nav.reading-index {
+    @media (max-width: #{$lg - 1px}) {
+        max-inline-size: var(--measure-base);
+        margin-block: 0 var(--space-6);
+    }
+}
+
+.blocks[data-editorial] nav.reading-index.reading-index--standalone {
+    grid-column: 1 / -1;
+    max-inline-size: var(--measure-base);
+    margin-block: 0;
+
+    @media (min-width: $lg) {
+        max-inline-size: 24rem;
+    }
+}
+
+// --------------------------------------------------------------------------
+// Desktop ($lg+): margin contents list in .editorial-intro column 1, and
+// compact lower-left floating disclosure once scrolled past the intro/anchor.
+// --------------------------------------------------------------------------
+@media (min-width: $lg) {
+    .blocks[data-editorial] .editorial-intro > nav.reading-index {
+        grid-column: 1;
+        grid-row: 1 / -1;
+        align-self: start;
+        max-inline-size: none;
+        margin-block: 0;
+
+        &:not(.is-floating) {
+            .reading-index__dock {
+                padding-block: var(--space-3) var(--space-2);
+            }
+
+            .reading-index__toggle {
+                display: none;
+            }
+
+            .reading-index__title {
+                display: block;
+            }
+
+            .reading-index__panel {
+                display: block;
+                padding-block: 0;
+                border-block-start: 0;
+            }
+        }
+    }
+
+    .blocks[data-editorial] nav.reading-index.is-floating {
+        .reading-index__dock {
+            position: fixed;
+            inset-block-end: var(--space-6);
+            inset-inline-start: var(--space-6);
+            z-index: var(--z-sticky);
+            inline-size: fit-content;
+            max-inline-size: calc(100vw - var(--space-12));
+            padding: 0;
+            border: 0;
+        }
+
+        .reading-index__toggle {
+            display: inline-flex;
+            inline-size: auto;
+            padding: var(--space-2) var(--space-4);
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-lg);
+            white-space: nowrap;
+
+            // Anchored at the viewport foot: chevron points up at rest, down when open.
+            &::after {
+                transform: rotate(180deg);
+            }
+
+            &:hover {
+                background: var(--surface-raised);
+                border-color: var(--ink-strong);
+                color: var(--primary);
+            }
+
+            &:active {
+                background: var(--surface-raised);
+                border-color: var(--ink-strong);
+            }
+
+            &[aria-expanded="true"] {
+                background: var(--surface-raised);
+                border-color: var(--ink-strong);
+                color: var(--primary);
+
+                &::after {
+                    transform: rotate(0deg);
+                }
+            }
+        }
+
+        .reading-index__title {
+            display: none;
+        }
+
+        .reading-index__panel {
+            position: absolute;
+            inset-block-end: calc(100% + var(--space-2));
+            inset-inline-start: 0;
+            inline-size: min(20rem, calc(100vw - var(--space-12)));
+            max-block-size: min(26rem, calc(100vh - var(--header-height-lg) - var(--space-20)));
+            max-block-size: min(26rem, calc(100dvh - var(--header-height-lg) - var(--space-20)));
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: var(--space-2) var(--space-4);
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-block-start: 2px solid var(--ink-strong);
+            box-shadow: var(--shadow-lg);
+
+            a:focus-visible {
+                outline: var(--focus-outline);
+                outline-offset: -2px;
+            }
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
+// Forced colours, reduced motion, and print
+// --------------------------------------------------------------------------
+@media (forced-colors: active) {
+    .blocks[data-editorial] nav.reading-index .reading-index__list > li > a[aria-current="location"] {
+        text-decoration: underline;
+
+        &::after {
+            background-color: Highlight;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blocks[data-editorial] nav.reading-index {
+        .reading-index__toggle,
+        .reading-index__toggle::after,
+        .reading-index__list > li::before,
+        .reading-index__list > li > a,
+        .reading-index__list > li > a::after {
+            transition: none;
+        }
+    }
+}
+
+@media print {
+    .blocks[data-editorial] nav.reading-index {
+        display: none !important;
+        min-block-size: 0 !important;
+    }
+}

@@ -11,6 +11,18 @@ create.
 
 ## [Unreleased]
 
+## [2.49.0] - 2026-12-30
+
+### Added
+
+- The five exhibitions, About and Why newspapers share a reading layout in English and French. The text keeps its place across Omeka blocks. Interactive exhibits retain their event and chapter navigation.
+- Long essays have a numbered section guide with a current-section indicator and a collapsible contents list on phones.
+
+### Fixed
+
+- Exhibition carousels adapt to the number of available documents. Empty blocks leave no gap, and small newspaper galleries use the whole row.
+- Desktop menu arrows keep a clear background on hover and retain their keyboard focus indicator.
+
 ## [2.48.1] - 2026-12-29
 
 ### Fixed
@@ -559,7 +571,8 @@ Releases before 2.25.0 are described in their
 [GitHub release notes](https://github.com/fmadore/IWAC-theme/releases) and the commit
 history.
 
-[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.48.1...HEAD
+[Unreleased]: https://github.com/fmadore/IWAC-theme/compare/v2.49.0...HEAD
+[2.49.0]: https://github.com/fmadore/IWAC-theme/compare/v2.48.1...v2.49.0
 [2.48.1]: https://github.com/fmadore/IWAC-theme/compare/v2.48.0...v2.48.1
 [2.48.0]: https://github.com/fmadore/IWAC-theme/compare/v2.47.2...v2.48.0
 [2.47.2]: https://github.com/fmadore/IWAC-theme/compare/v2.47.1...v2.47.2

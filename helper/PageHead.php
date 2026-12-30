@@ -38,12 +38,27 @@ final class PageHead extends AbstractHelper
 {
     public const TITLE_LAYOUT = 'pageTitle';
 
+    /** Paired public page slugs. Keep the exhibition index and utility pages
+     * on the ordinary block grid, even when they happen to have many headings. */
+    public static function isEditorial(string $slug): bool
+    {
+        return in_array($slug, [
+            'integrisme-cote-d-ivoire',
+            'hajj-bf', 'hadj-bf',
+            'student-activism-bf', 'militantisme-islamique-etudiant',
+            'secularism', 'laicite',
+            'albani-zaria-sermons', 'sermons-albani-zaria',
+            'why_newspapers', 'journaux',
+            'about', 'a-propos',
+        ], true);
+    }
+
     /** Only send the guide script on potential long reads. It counts the
      * actual editorial headings after excluding widgets in the browser. */
-    public static function needsGuide(string $content): bool
+    public static function needsGuide(string $content, bool $editorial = false): bool
     {
         return str_contains($content, 'block-html')
-            && substr_count(strtolower($content), '<h2') >= 4;
+            && substr_count(strtolower($content), '<h2') >= ($editorial ? 2 : 4);
     }
 
     public function __invoke(): self

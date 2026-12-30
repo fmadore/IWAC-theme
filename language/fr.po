@@ -423,7 +423,7 @@ msgstr "Aucun résultat trouvé"
 msgid "Oldest first"
 msgstr "Plus anciens d’abord"
 
-#: view/omeka/site/page/show.phtml:50
+#: view/omeka/site/page/show.phtml:53
 msgid "On this page"
 msgstr "Sur cette page"
 
@@ -459,7 +459,7 @@ msgstr "Page non trouvée"
 msgid "Pages"
 msgstr ""
 
-#: view/omeka/site/page/show.phtml:45
+#: view/omeka/site/page/show.phtml:48
 msgid "Pages in this section"
 msgstr "Pages de cette section"
 
