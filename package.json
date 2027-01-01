@@ -61,15 +61,15 @@
     "cssnano": "^10.2.0",
     "esbuild": "0.28.2",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "lighthouse": "13.9.1",
     "postcss": "^8.5.35",
     "postcss-scss": "^4.0.9",
-    "sass": "^2.2.0",
+    "sass": "^2.3.0",
     "sharp": "^0.35.6",
-    "stylelint": "^18.2.0",
-    "stylelint-scss": "^7.5.0"
+    "stylelint": "^18.3.0",
+    "stylelint-scss": "^7.6.1"
   },
   "browserslist": [
     "last 2 versions",
